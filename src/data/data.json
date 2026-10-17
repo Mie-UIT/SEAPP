@@ -1,0 +1,1308 @@
+{
+  "ingredients": [
+    {
+      "id": "ing_001",
+      "name": "Rau ngót",
+      "category": "Rau củ",
+      "safe_days": 7,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_002",
+      "name": "Thịt nạc",
+      "category": "Thịt",
+      "safe_days": 3,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_003",
+      "name": "Hành tím",
+      "category": "Rau củ",
+      "safe_days": 30,
+      "default_unit": "củ"
+    },
+    {
+      "id": "ing_004",
+      "name": "Tỏi",
+      "category": "Rau củ",
+      "safe_days": 180,
+      "default_unit": "tép"
+    },
+    {
+      "id": "ing_005",
+      "name": "Thịt ba chỉ",
+      "category": "Thịt",
+      "safe_days": 3,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_006",
+      "name": "Trứng cút",
+      "category": "Trứng",
+      "safe_days": 28,
+      "default_unit": "quả"
+    },
+    {
+      "id": "ing_007",
+      "name": "Hành lá",
+      "category": "Rau củ",
+      "safe_days": 15,
+      "default_unit": "nhánh"
+    },
+    {
+      "id": "ing_008",
+      "name": "Ớt sừng",
+      "category": "Rau củ",
+      "safe_days": 7,
+      "default_unit": "quả"
+    },
+    {
+      "id": "ing_009",
+      "name": "Rau cải thìa",
+      "category": "Rau củ",
+      "safe_days": 7,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_010",
+      "name": "Thịt heo băm",
+      "category": "Thịt",
+      "safe_days": 3,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_011",
+      "name": "Gừng",
+      "category": "Rau củ",
+      "safe_days": 30,
+      "default_unit": "nhánh"
+    },
+    {
+      "id": "ing_012",
+      "name": "Rau muống",
+      "category": "Rau củ",
+      "safe_days": 4,
+      "default_unit": "bó"
+    },
+    {
+      "id": "ing_013",
+      "name": "Dưa leo",
+      "category": "Rau củ",
+      "safe_days": 7,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_014",
+      "name": "Cà rốt",
+      "category": "Rau củ",
+      "safe_days": 14,
+      "default_unit": "củ"
+    },
+    {
+      "id": "ing_015",
+      "name": "Cá thu tươi",
+      "category": "Hải sản",
+      "safe_days": 2,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_016",
+      "name": "Thơm (Dứa)",
+      "category": "Rau củ",
+      "safe_days": 5,
+      "default_unit": "trái"
+    },
+    {
+      "id": "ing_017",
+      "name": "Cá bông lau",
+      "category": "Hải sản",
+      "safe_days": 2,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_018",
+      "name": "Giá đỗ",
+      "category": "Rau củ",
+      "safe_days": 3,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_019",
+      "name": "Cà chua",
+      "category": "Rau củ",
+      "safe_days": 5,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_020",
+      "name": "Bạc hà (Dọc mùng)",
+      "category": "Rau củ",
+      "safe_days": 4,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_021",
+      "name": "Ngò om",
+      "category": "Rau củ",
+      "safe_days": 3,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_022",
+      "name": "Bún tươi",
+      "category": "Khác",
+      "safe_days": 1,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_023",
+      "name": "Cà pháo",
+      "category": "Rau củ",
+      "safe_days": 10,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_024",
+      "name": "Chanh",
+      "category": "Rau củ",
+      "safe_days": 14,
+      "default_unit": "quả"
+    },
+    {
+      "id": "ing_025",
+      "name": "Trứng vịt/Trứng gà",
+      "category": "Trứng",
+      "safe_days": 15,
+      "default_unit": "quả"
+    },
+    {
+      "id": "ing_026",
+      "name": "Nước dừa",
+      "category": "Khác",
+      "safe_days": 3,
+      "default_unit": "ml"
+    },
+    {
+      "id": "ing_027",
+      "name": "Tôm tươi",
+      "category": "Hải sản",
+      "safe_days": 2,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_028",
+      "name": "Rau mồng tơi",
+      "category": "Rau củ",
+      "safe_days": 4,
+      "default_unit": "bó"
+    },
+    {
+      "id": "ing_029",
+      "name": "Ngò rí",
+      "category": "Rau củ",
+      "safe_days": 5,
+      "default_unit": "nhánh"
+    },
+    {
+      "id": "ing_030",
+      "name": "Cá điêu hồng",
+      "category": "Hải sản",
+      "safe_days": 2,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_031",
+      "name": "Thịt bò",
+      "category": "Thịt",
+      "safe_days": 3,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_032",
+      "name": "Bông cải trắng",
+      "category": "Rau củ",
+      "safe_days": 5,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_033",
+      "name": "Bông cải xanh",
+      "category": "Rau củ",
+      "safe_days": 5,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_034",
+      "name": "Nấm rơm",
+      "category": "Rau củ",
+      "safe_days": 3,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_035",
+      "name": "Bí đỏ",
+      "category": "Rau củ",
+      "safe_days": 14,
+      "default_unit": "quả"
+    },
+    {
+      "id": "ing_036",
+      "name": "Nấm tuyết khô",
+      "category": "Đồ khô",
+      "safe_days": 90,
+      "default_unit": "bông"
+    },
+    {
+      "id": "ing_037",
+      "name": "Sườn heo",
+      "category": "Thịt",
+      "safe_days": 3,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_038",
+      "name": "Khoai tây",
+      "category": "Rau củ",
+      "safe_days": 14,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_039",
+      "name": "Đậu hũ",
+      "category": "Khác",
+      "safe_days": 3,
+      "default_unit": "miếng"
+    },
+    {
+      "id": "ing_040",
+      "name": "Nấm đùi gà",
+      "category": "Rau củ",
+      "safe_days": 5,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_041",
+      "name": "Đậu đũa",
+      "category": "Rau củ",
+      "safe_days": 5,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_042",
+      "name": "Rong biển khô",
+      "category": "Đồ khô",
+      "safe_days": 180,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_043",
+      "name": "Thịt gà (nguyên con)",
+      "category": "Thịt",
+      "safe_days": 3,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_044",
+      "name": "Lá chanh",
+      "category": "Rau củ",
+      "safe_days": 7,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_045",
+      "name": "Sả",
+      "category": "Rau củ",
+      "safe_days": 14,
+      "default_unit": "cây"
+    },
+    {
+      "id": "ing_046",
+      "name": "Hành tây",
+      "category": "Rau củ",
+      "safe_days": 30,
+      "default_unit": "củ"
+    },
+    {
+      "id": "ing_047",
+      "name": "Rau răm",
+      "category": "Rau củ",
+      "safe_days": 4,
+      "default_unit": "bó"
+    },
+    {
+      "id": "ing_048",
+      "name": "Rau húng lủi",
+      "category": "Rau củ",
+      "safe_days": 4,
+      "default_unit": "bó"
+    },
+    {
+      "id": "ing_049",
+      "name": "Chân giò heo",
+      "category": "Thịt",
+      "safe_days": 3,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_050",
+      "name": "Măng",
+      "category": "Rau củ",
+      "safe_days": 7,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_051",
+      "name": "Cá nục",
+      "category": "Hải sản",
+      "safe_days": 2,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_052",
+      "name": "Mía cây",
+      "category": "Rau củ",
+      "safe_days": 7,
+      "default_unit": "khúc"
+    },
+    {
+      "id": "ing_053",
+      "name": "Bí đao",
+      "category": "Rau củ",
+      "safe_days": 10,
+      "default_unit": "quả"
+    },
+    {
+      "id": "ing_054",
+      "name": "Rau dền",
+      "category": "Rau củ",
+      "safe_days": 4,
+      "default_unit": "bó"
+    },
+    {
+      "id": "ing_055",
+      "name": "Vè mực",
+      "category": "Hải sản",
+      "safe_days": 3,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_056",
+      "name": "Khoai tây",
+      "category": "Rau củ",
+      "safe_days": 14,
+      "default_unit": "củ"
+    },
+    {
+      "id": "ing_057",
+      "name": "Giò sống",
+      "category": "Thịt",
+      "safe_days": 2,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_058",
+      "name": "Đậu phộng rang",
+      "category": "Hạt",
+      "safe_days": 30,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_059",
+      "name": "Đậu bắp",
+      "category": "Rau củ",
+      "safe_days": 5,
+      "default_unit": "quả"
+    },
+    {
+      "id": "ing_060",
+      "name": "Đùi gà",
+      "category": "Thịt",
+      "safe_days": 3,
+      "default_unit": "cái"
+    },
+    {
+      "id": "ing_061",
+      "name": "Ớt chuông",
+      "category": "Rau củ",
+      "safe_days": 7,
+      "default_unit": "quả"
+    },
+    {
+      "id": "ing_062",
+      "name": "Dưa leo",
+      "category": "Rau củ",
+      "safe_days": 7,
+      "default_unit": "quả"
+    },
+    {
+      "id": "ing_063",
+      "name": "Nấm đông cô",
+      "category": "Nấm",
+      "safe_days": 5,
+      "default_unit": "g"
+    },
+    {
+      "id": "ing_064",
+      "name": "Xúc xích",
+      "category": "Thịt",
+      "safe_days": 14,
+      "default_unit": "cây"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "rec_001",
+      "name": "Canh rau ngót nấu thịt nạc",
+      "recipe_type": "Món canh",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 385,
+        "protein": 50,
+        "fat": 12.5,
+        "carbs": 12.2
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_001", "amount": 300 },
+        { "ingredient_id": "ing_002", "amount": 150 },
+        { "ingredient_id": "ing_003", "amount": 1 },
+        { "ingredient_id": "ing_004", "amount": 2 }
+      ]
+    },
+    {
+      "id": "rec_002",
+      "name": "Thịt ba chỉ kho trứng cút",
+      "recipe_type": "Món mặn",
+      "base_portion": 4,
+      "nutrition_per_portion": {
+        "calories": 1306,
+        "protein": 74,
+        "fat": 108,
+        "carbs": 13
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_005", "amount": 300 },
+        { "ingredient_id": "ing_006", "amount": 20 },
+        { "ingredient_id": "ing_007", "amount": 1 },
+        { "ingredient_id": "ing_008", "amount": 1 }
+      ]
+    },
+    {
+      "id": "rec_003",
+      "name": "Canh rau cải thìa thịt bằm",
+      "recipe_type": "Món canh",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 560,
+        "protein": 38.5,
+        "fat": 42.6,
+        "carbs": 6.5
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_009", "amount": 300 },
+        { "ingredient_id": "ing_010", "amount": 200 },
+        { "ingredient_id": "ing_007", "amount": 1 },
+        { "ingredient_id": "ing_003", "amount": 1 },
+        { "ingredient_id": "ing_011", "amount": 1 }
+      ]
+    },
+    {
+      "id": "rec_004",
+      "name": "Rau muống xào tỏi",
+      "recipe_type": "Món rau",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 352,
+        "protein": 7,
+        "fat": 28.6,
+        "carbs": 21.6
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_012", "amount": 1 },
+        { "ingredient_id": "ing_004", "amount": 5 }
+      ]
+    },
+    {
+      "id": "rec_005",
+      "name": "Dưa leo muối chua ngọt",
+      "recipe_type": "Món ăn kèm",
+      "base_portion": 10,
+      "nutrition_per_portion": {
+        "calories": 1304,
+        "protein": 22,
+        "fat": 3.1,
+        "carbs": 324
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_013", "amount": 2000 },
+        { "ingredient_id": "ing_014", "amount": 1 },
+        { "ingredient_id": "ing_004", "amount": 25 },
+        { "ingredient_id": "ing_008", "amount": 10 }
+      ]
+    },
+    {
+      "id": "rec_006",
+      "name": "Cá thu kho thơm",
+      "recipe_type": "Món mặn",
+      "base_portion": 4,
+      "nutrition_per_portion": {
+        "calories": 1220,
+        "protein": 78,
+        "fat": 66.5,
+        "carbs": 77
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_015", "amount": 400 },
+        { "ingredient_id": "ing_016", "amount": 0.5 },
+        { "ingredient_id": "ing_003", "amount": 2 },
+        { "ingredient_id": "ing_004", "amount": 3 },
+        { "ingredient_id": "ing_008", "amount": 2 },
+        { "ingredient_id": "ing_007", "amount": 2 }
+      ]
+    },
+    {
+      "id": "rec_007",
+      "name": "Canh chua cá bông lau",
+      "recipe_type": "Món canh",
+      "base_portion": 6,
+      "nutrition_per_portion": {
+        "calories": 2850,
+        "protein": 195,
+        "fat": 115,
+        "carbs": 260
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_017", "amount": 1000 },
+        { "ingredient_id": "ing_018", "amount": 200 },
+        { "ingredient_id": "ing_016", "amount": 0.2 },
+        { "ingredient_id": "ing_019", "amount": 100 },
+        { "ingredient_id": "ing_004", "amount": 2 },
+        { "ingredient_id": "ing_008", "amount": 1 },
+        { "ingredient_id": "ing_020", "amount": 200 },
+        { "ingredient_id": "ing_021", "amount": 100 },
+        { "ingredient_id": "ing_022", "amount": 1000 }
+      ]
+    },
+    {
+      "id": "rec_008",
+      "name": "Cà pháo muối xổi",
+      "recipe_type": "Món ăn kèm",
+      "base_portion": 10,
+      "nutrition_per_portion": {
+        "calories": 250,
+        "protein": 5,
+        "fat": 1,
+        "carbs": 55
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_023", "amount": 500 },
+        { "ingredient_id": "ing_024", "amount": 1 },
+        { "ingredient_id": "ing_004", "amount": 10 },
+        { "ingredient_id": "ing_008", "amount": 5 }
+      ]
+    },
+    {
+      "id": "rec_009",
+      "name": "Thịt kho tàu",
+      "recipe_type": "Món mặn",
+      "base_portion": 5,
+      "nutrition_per_portion": {
+        "calories": 2850,
+        "protein": 110,
+        "fat": 250,
+        "carbs": 25
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_005", "amount": 500 },
+        { "ingredient_id": "ing_025", "amount": 5 },
+        { "ingredient_id": "ing_026", "amount": 400 },
+        { "ingredient_id": "ing_003", "amount": 3 },
+        { "ingredient_id": "ing_004", "amount": 3 },
+        { "ingredient_id": "ing_007", "amount": 1 }
+      ]
+    },
+    {
+      "id": "rec_010",
+      "name": "Canh mồng tơi nấu tôm",
+      "recipe_type": "Món canh",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 280,
+        "protein": 30,
+        "fat": 15,
+        "carbs": 10
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_027", "amount": 100 },
+        { "ingredient_id": "ing_028", "amount": 1 },
+        { "ingredient_id": "ing_003", "amount": 1 },
+        { "ingredient_id": "ing_007", "amount": 1 },
+        { "ingredient_id": "ing_029", "amount": 1 }
+      ]
+    },
+    {
+      "id": "rec_011",
+      "name": "Cá điêu hồng chiên giòn",
+      "recipe_type": "Món mặn",
+      "base_portion": 4,
+      "nutrition_per_portion": {
+        "calories": 800,
+        "protein": 100,
+        "fat": 38,
+        "carbs": 10
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_030", "amount": 500 },
+        { "ingredient_id": "ing_011", "amount": 1 },
+        { "ingredient_id": "ing_024", "amount": 1 }
+      ]
+    },
+    {
+      "id": "rec_012",
+      "name": "Bông cải xào thịt bò",
+      "recipe_type": "Món rau",
+      "base_portion": 4,
+      "nutrition_per_portion": {
+        "calories": 760,
+        "protein": 72,
+        "fat": 34,
+        "carbs": 38
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_031", "amount": 250 },
+        { "ingredient_id": "ing_032", "amount": 200 },
+        { "ingredient_id": "ing_033", "amount": 200 },
+        { "ingredient_id": "ing_014", "amount": 1 },
+        { "ingredient_id": "ing_004", "amount": 10 },
+        { "ingredient_id": "ing_007", "amount": 2 }
+      ]
+    },
+    {
+      "id": "rec_013",
+      "name": "Trứng hấp nấm rơm thịt băm",
+      "recipe_type": "Món mặn",
+      "base_portion": 4,
+      "nutrition_per_portion": {
+        "calories": 850,
+        "protein": 85,
+        "fat": 52,
+        "carbs": 12
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_025", "amount": 6 },
+        { "ingredient_id": "ing_034", "amount": 100 },
+        { "ingredient_id": "ing_010", "amount": 150 },
+        { "ingredient_id": "ing_003", "amount": 2 },
+        { "ingredient_id": "ing_004", "amount": 2 },
+        { "ingredient_id": "ing_007", "amount": 1 }
+      ]
+    },
+    {
+      "id": "rec_014",
+      "name": "Canh bí đỏ nấu tôm",
+      "recipe_type": "Món canh",
+      "base_portion": 4,
+      "nutrition_per_portion": {
+        "calories": 620,
+        "protein": 65,
+        "fat": 15,
+        "carbs": 55
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_035", "amount": 1 },
+        { "ingredient_id": "ing_027", "amount": 300 },
+        { "ingredient_id": "ing_036", "amount": 1 },
+        { "ingredient_id": "ing_003", "amount": 2 },
+        { "ingredient_id": "ing_007", "amount": 2 }
+      ]
+    },
+    {
+      "id": "rec_015",
+      "name": "Thịt kho tiêu",
+      "recipe_type": "Món mặn",
+      "base_portion": 4,
+      "nutrition_per_portion": {
+        "calories": 1150,
+        "protein": 60,
+        "fat": 100,
+        "carbs": 15
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_005", "amount": 400 },
+        { "ingredient_id": "ing_007", "amount": 2 },
+        { "ingredient_id": "ing_003", "amount": 2 },
+        { "ingredient_id": "ing_004", "amount": 3 },
+        { "ingredient_id": "ing_008", "amount": 2 }
+      ]
+    },
+    {
+      "id": "rec_016",
+      "name": "Canh sườn nấu khoai tây cà rốt",
+      "recipe_type": "Món canh",
+      "base_portion": 5,
+      "nutrition_per_portion": {
+        "calories": 2250,
+        "protein": 105,
+        "fat": 110,
+        "carbs": 185
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_037", "amount": 500 },
+        { "ingredient_id": "ing_038", "amount": 1000 },
+        { "ingredient_id": "ing_014", "amount": 2 },
+        { "ingredient_id": "ing_003", "amount": 2 },
+        { "ingredient_id": "ing_029", "amount": 3 }
+      ]
+    },
+    {
+      "id": "rec_017",
+      "name": "Cải thìa xào dầu hào",
+      "recipe_type": "Món rau",
+      "base_portion": 2,
+      "nutrition_per_portion": {
+        "calories": 180,
+        "protein": 5,
+        "fat": 12,
+        "carbs": 15
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_009", "amount": 300 },
+        { "ingredient_id": "ing_014", "amount": 1 },
+        { "ingredient_id": "ing_004", "amount": 5 }
+      ]
+    },
+    {
+      "id": "rec_018",
+      "name": "Đậu hũ non sốt cà chua",
+      "recipe_type": "Món mặn",
+      "base_portion": 2,
+      "nutrition_per_portion": {
+        "calories": 250,
+        "protein": 14,
+        "fat": 12,
+        "carbs": 22
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_039", "amount": 2 },
+        { "ingredient_id": "ing_019", "amount": 200 },
+        { "ingredient_id": "ing_003", "amount": 1 },
+        { "ingredient_id": "ing_004", "amount": 2 },
+        { "ingredient_id": "ing_007", "amount": 1 },
+        { "ingredient_id": "ing_029", "amount": 1 }
+      ]
+    },
+    {
+      "id": "rec_019",
+      "name": "Nấm đùi gà xào rau củ",
+      "recipe_type": "Món rau",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 210,
+        "protein": 8,
+        "fat": 12,
+        "carbs": 24
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_040", "amount": 250 },
+        { "ingredient_id": "ing_041", "amount": 200 },
+        { "ingredient_id": "ing_014", "amount": 1 },
+        { "ingredient_id": "ing_007", "amount": 2 }
+      ]
+    },
+    {
+      "id": "rec_020",
+      "name": "Canh rong biển đậu hũ",
+      "recipe_type": "Món canh",
+      "base_portion": 4,
+      "nutrition_per_portion": {
+        "calories": 110,
+        "protein": 8,
+        "fat": 5,
+        "carbs": 12
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_042", "amount": 50 },
+        { "ingredient_id": "ing_039", "amount": 2 },
+        { "ingredient_id": "ing_004", "amount": 3 },
+        { "ingredient_id": "ing_007", "amount": 5 }
+      ]
+    },
+    {
+      "id": "rec_021",
+      "name": "Gà hấp lá chanh",
+      "recipe_type": "Món mặn",
+      "base_portion": 5,
+      "nutrition_per_portion": {
+        "calories": 710,
+        "protein": 80,
+        "fat": 42,
+        "carbs": 2
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_043", "amount": 1500 },
+        { "ingredient_id": "ing_044", "amount": 50 },
+        { "ingredient_id": "ing_045", "amount": 3 },
+        { "ingredient_id": "ing_008", "amount": 2 },
+        { "ingredient_id": "ing_011", "amount": 1 },
+        { "ingredient_id": "ing_003", "amount": 4 },
+        { "ingredient_id": "ing_024", "amount": 1 }
+      ]
+    },
+    {
+      "id": "rec_022",
+      "name": "Gỏi gà rau răm",
+      "recipe_type": "Món ăn kèm",
+      "base_portion": 5,
+      "nutrition_per_portion": {
+        "calories": 750,
+        "protein": 82,
+        "fat": 40,
+        "carbs": 12
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_043", "amount": 1500 },
+        { "ingredient_id": "ing_014", "amount": 1 },
+        { "ingredient_id": "ing_046", "amount": 1 },
+        { "ingredient_id": "ing_024", "amount": 0.5 },
+        { "ingredient_id": "ing_047", "amount": 1 },
+        { "ingredient_id": "ing_048", "amount": 1 },
+        { "ingredient_id": "ing_004", "amount": 3 },
+        { "ingredient_id": "ing_008", "amount": 2 }
+      ]
+    },
+    {
+      "id": "rec_023",
+      "name": "Giò heo hầm măng",
+      "recipe_type": "Món canh",
+      "base_portion": 5,
+      "nutrition_per_portion": {
+        "calories": 2150,
+        "protein": 125,
+        "fat": 170,
+        "carbs": 40
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_049", "amount": 600 },
+        { "ingredient_id": "ing_050", "amount": 800 },
+        { "ingredient_id": "ing_007", "amount": 2 },
+        { "ingredient_id": "ing_029", "amount": 2 },
+        { "ingredient_id": "ing_003", "amount": 3 }
+      ]
+    },
+    {
+      "id": "rec_024",
+      "name": "Rau muống luộc",
+      "recipe_type": "Món rau",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 75,
+        "protein": 6,
+        "fat": 0,
+        "carbs": 12
+      },
+      "ingredients_required": [{ "ingredient_id": "ing_012", "amount": 1 }]
+    },
+    {
+      "id": "rec_025",
+      "name": "Trứng chiên",
+      "recipe_type": "Món mặn",
+      "base_portion": 2,
+      "nutrition_per_portion": {
+        "calories": 400,
+        "protein": 18,
+        "fat": 32,
+        "carbs": 5
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_025", "amount": 3 },
+        { "ingredient_id": "ing_003", "amount": 2 },
+        { "ingredient_id": "ing_007", "amount": 2 }
+      ]
+    },
+    {
+      "id": "rec_026",
+      "name": "Cá nục kho cà chua",
+      "recipe_type": "Món mặn",
+      "base_portion": 4,
+      "nutrition_per_portion": {
+        "calories": 1050,
+        "protein": 105,
+        "fat": 35,
+        "carbs": 60
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_051", "amount": 500 },
+        { "ingredient_id": "ing_052", "amount": 2 },
+        { "ingredient_id": "ing_019", "amount": 200 },
+        { "ingredient_id": "ing_026", "amount": 500 },
+        { "ingredient_id": "ing_003", "amount": 2 },
+        { "ingredient_id": "ing_004", "amount": 3 },
+        { "ingredient_id": "ing_008", "amount": 2 }
+      ]
+    },
+    {
+      "id": "rec_027",
+      "name": "Gà hấp hành",
+      "recipe_type": "Món mặn",
+      "base_portion": 4,
+      "nutrition_per_portion": {
+        "calories": 2000,
+        "protein": 220,
+        "fat": 120,
+        "carbs": 5
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_043", "amount": 1200 },
+        { "ingredient_id": "ing_011", "amount": 1 },
+        { "ingredient_id": "ing_003", "amount": 2 },
+        { "ingredient_id": "ing_007", "amount": 10 }
+      ]
+    },
+    {
+      "id": "rec_028",
+      "name": "Canh bí đao nấu tôm",
+      "recipe_type": "Món canh",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 250,
+        "protein": 28,
+        "fat": 10,
+        "carbs": 15
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_053", "amount": 1 },
+        { "ingredient_id": "ing_027", "amount": 100 },
+        { "ingredient_id": "ing_003", "amount": 2 },
+        { "ingredient_id": "ing_007", "amount": 2 },
+        { "ingredient_id": "ing_029", "amount": 2 }
+      ]
+    },
+    {
+      "id": "rec_029",
+      "name": "Thịt nạc kho rim",
+      "recipe_type": "Món mặn",
+      "base_portion": 4,
+      "nutrition_per_portion": {
+        "calories": 1100,
+        "protein": 105,
+        "fat": 45,
+        "carbs": 40
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_002", "amount": 500 },
+        { "ingredient_id": "ing_007", "amount": 2 },
+        { "ingredient_id": "ing_003", "amount": 2 },
+        { "ingredient_id": "ing_008", "amount": 2 }
+      ]
+    },
+    {
+      "id": "rec_030",
+      "name": "Canh rau dền nấu tôm",
+      "recipe_type": "Món canh",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 160,
+        "protein": 24,
+        "fat": 5,
+        "carbs": 10
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_054", "amount": 1 },
+        { "ingredient_id": "ing_027", "amount": 100 },
+        { "ingredient_id": "ing_007", "amount": 2 },
+        { "ingredient_id": "ing_029", "amount": 2 },
+        { "ingredient_id": "ing_003", "amount": 1 },
+        { "ingredient_id": "ing_004", "amount": 2 }
+      ]
+    },
+    {
+      "id": "rec_031",
+      "name": "Đậu hũ chiên sả",
+      "recipe_type": "Món mặn",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 600,
+        "protein": 45,
+        "fat": 45,
+        "carbs": 15
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_039", "amount": 5 },
+        { "ingredient_id": "ing_045", "amount": 3 },
+        { "ingredient_id": "ing_004", "amount": 5 },
+        { "ingredient_id": "ing_008", "amount": 2 }
+      ]
+    },
+    {
+      "id": "rec_032",
+      "name": "Tôm chiên sả",
+      "recipe_type": "Món mặn",
+      "base_portion": 4,
+      "nutrition_per_portion": {
+        "calories": 780,
+        "protein": 105,
+        "fat": 38,
+        "carbs": 8
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_027", "amount": 500 },
+        { "ingredient_id": "ing_045", "amount": 4 }
+      ]
+    },
+    {
+      "id": "rec_033",
+      "name": "Trứng luộc",
+      "recipe_type": "Món mặn",
+      "base_portion": 2,
+      "nutrition_per_portion": {
+        "calories": 280,
+        "protein": 24,
+        "fat": 20,
+        "carbs": 2
+      },
+      "ingredients_required": [{ "ingredient_id": "ing_025", "amount": 4 }]
+    },
+    {
+      "id": "rec_034",
+      "name": "Thịt heo quay chảo",
+      "recipe_type": "Món mặn",
+      "base_portion": 6,
+      "nutrition_per_portion": {
+        "calories": 5200,
+        "protein": 150,
+        "fat": 500,
+        "carbs": 15
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_005", "amount": 1000 },
+        { "ingredient_id": "ing_004", "amount": 3 },
+        { "ingredient_id": "ing_024", "amount": 0.5 },
+        { "ingredient_id": "ing_011", "amount": 1 },
+        { "ingredient_id": "ing_003", "amount": 2 },
+        { "ingredient_id": "ing_046", "amount": 0.5 }
+      ]
+    },
+    {
+      "id": "rec_035",
+      "name": "Vè mực nướng sa tế",
+      "recipe_type": "Món mặn",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 480,
+        "protein": 85,
+        "fat": 12,
+        "carbs": 5
+      },
+      "ingredients_required": [{ "ingredient_id": "ing_055", "amount": 500 }]
+    },
+    {
+      "id": "rec_036",
+      "name": "Cá nục chiên nước mắm",
+      "recipe_type": "Món mặn",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 760,
+        "protein": 85,
+        "fat": 42,
+        "carbs": 12
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_051", "amount": 400 },
+        { "ingredient_id": "ing_008", "amount": 1 },
+        { "ingredient_id": "ing_004", "amount": 3 },
+        { "ingredient_id": "ing_003", "amount": 1 },
+        { "ingredient_id": "ing_011", "amount": 0.5 }
+      ]
+    },
+    {
+      "id": "rec_037",
+      "name": "Trứng chiên thịt bằm",
+      "recipe_type": "Món mặn",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 650,
+        "protein": 42,
+        "fat": 50,
+        "carbs": 6
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_006", "amount": 100 },
+        { "ingredient_id": "ing_025", "amount": 4 },
+        { "ingredient_id": "ing_007", "amount": 2 },
+        { "ingredient_id": "ing_003", "amount": 2 }
+      ]
+    },
+    {
+      "id": "rec_038",
+      "name": "Bò xào khoai tây",
+      "recipe_type": "Món xào",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 330,
+        "protein": 18,
+        "fat": 12,
+        "carbs": 35
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_001", "amount": 200 },
+        { "ingredient_id": "ing_056", "amount": 3 },
+        { "ingredient_id": "ing_004", "amount": 10 },
+        { "ingredient_id": "ing_007", "amount": 2 }
+      ]
+    },
+    {
+      "id": "rec_039",
+      "name": "Bắp cải cuộn thịt",
+      "recipe_type": "Món mặn",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 320,
+        "protein": 18,
+        "fat": 22,
+        "carbs": 12
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_006", "amount": 300 },
+        { "ingredient_id": "ing_015", "amount": 0.5 },
+        { "ingredient_id": "ing_007", "amount": 5 },
+        { "ingredient_id": "ing_003", "amount": 3 }
+      ]
+    },
+    {
+      "id": "rec_040",
+      "name": "Mực nhồi thịt",
+      "recipe_type": "Món mặn",
+      "base_portion": 2,
+      "nutrition_per_portion": {
+        "calories": 450,
+        "protein": 52,
+        "fat": 20,
+        "carbs": 8
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_028", "amount": 2 },
+        { "ingredient_id": "ing_027", "amount": 50 },
+        { "ingredient_id": "ing_006", "amount": 100 },
+        { "ingredient_id": "ing_057", "amount": 100 },
+        { "ingredient_id": "ing_040", "amount": 20 },
+        { "ingredient_id": "ing_007", "amount": 2 },
+        { "ingredient_id": "ing_003", "amount": 2 }
+      ]
+    },
+    {
+      "id": "rec_041",
+      "name": "Tôm rim thịt",
+      "recipe_type": "Món mặn",
+      "base_portion": 4,
+      "nutrition_per_portion": {
+        "calories": 825,
+        "protein": 35,
+        "fat": 75,
+        "carbs": 5
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_005", "amount": 600 },
+        { "ingredient_id": "ing_027", "amount": 200 },
+        { "ingredient_id": "ing_008", "amount": 2 },
+        { "ingredient_id": "ing_004", "amount": 5 }
+      ]
+    },
+    {
+      "id": "rec_042",
+      "name": "Đậu phụ tẩm hành",
+      "recipe_type": "Món mặn",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 350,
+        "protein": 15,
+        "fat": 28,
+        "carbs": 8
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_039", "amount": 6 },
+        { "ingredient_id": "ing_007", "amount": 20 },
+        { "ingredient_id": "ing_008", "amount": 2 },
+        { "ingredient_id": "ing_058", "amount": 30 }
+      ]
+    },
+    {
+      "id": "rec_043",
+      "name": "Canh chua cá nục",
+      "recipe_type": "Món canh",
+      "base_portion": 4,
+      "nutrition_per_portion": {
+        "calories": 280,
+        "protein": 32,
+        "fat": 6,
+        "carbs": 18
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_051", "amount": 600 },
+        { "ingredient_id": "ing_019", "amount": 100 },
+        { "ingredient_id": "ing_020", "amount": 0.25 },
+        { "ingredient_id": "ing_059", "amount": 4 },
+        { "ingredient_id": "ing_007", "amount": 4 }
+      ]
+    },
+    {
+      "id": "rec_044",
+      "name": "Gà chiên mắm tỏi",
+      "recipe_type": "Món mặn",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 750,
+        "protein": 45,
+        "fat": 42,
+        "carbs": 15
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_060", "amount": 6 },
+        { "ingredient_id": "ing_004", "amount": 10 },
+        { "ingredient_id": "ing_008", "amount": 1 },
+        { "ingredient_id": "ing_003", "amount": 2 },
+        { "ingredient_id": "ing_045", "amount": 1 }
+      ]
+    },
+    {
+      "id": "rec_045",
+      "name": "Cơm trộn Hàn Quốc chay",
+      "recipe_type": "Món chính",
+      "base_portion": 2,
+      "nutrition_per_portion": {
+        "calories": 780,
+        "protein": 42,
+        "fat": 35,
+        "carbs": 85
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_038", "amount": 200 },
+        { "ingredient_id": "ing_039", "amount": 5 },
+        { "ingredient_id": "ing_025", "amount": 4 },
+        { "ingredient_id": "ing_061", "amount": 0.5 },
+        { "ingredient_id": "ing_062", "amount": 1 },
+        { "ingredient_id": "ing_021", "amount": 0.5 },
+        { "ingredient_id": "ing_063", "amount": 100 },
+        { "ingredient_id": "ing_030", "amount": 1 }
+      ]
+    },
+    {
+      "id": "rec_046",
+      "name": "Kimbap",
+      "recipe_type": "Món chính",
+      "base_portion": 2,
+      "nutrition_per_portion": {
+        "calories": 450,
+        "protein": 17,
+        "fat": 19,
+        "carbs": 48
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_038", "amount": 100 },
+        { "ingredient_id": "ing_022", "amount": 40 },
+        { "ingredient_id": "ing_064", "amount": 2 },
+        { "ingredient_id": "ing_025", "amount": 2 },
+        { "ingredient_id": "ing_021", "amount": 0.5 },
+        { "ingredient_id": "ing_062", "amount": 0.5 }
+      ]
+    }
+  ]
+}
