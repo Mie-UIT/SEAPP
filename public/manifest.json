@@ -1,0 +1,22 @@
+{
+  "short_name": "SmartBếp",
+  "name": "SmartBếp",
+  "description": "Quản lý tủ lạnh thông minh – Nấu ngon, Tránh lãng phí",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#10B981",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192x192.png?text=App+Icon",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "https://via.placeholder.com/512x512.png?text=App+Icon",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <!-- Cấu hình chuẩn Viewport cho Mobile App -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SmartBếp</title>
+
+  <!-- Khai báo Manifest & iOS Meta Tags -->
+  <link rel="manifest" href="./public/manifest.json">
+  <meta name="theme-color" content="#10B981">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="SmartBếp">
+</head>
+<body>
+
+  <div id="app">
+    <header style="text-align: center; padding: 20px;">
+      <h1> Mobile Web App Tủ Lạnh</h1>
+      <p>Trạng thái: <b>PWA đã sẵn sàng!</b> Đang chờ UI layout...</p>
+    </header>
+  </div>
+
+  <!-- Đăng ký Service Worker -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./ServiceWorker.js', { scope: '/' }).then((reg) => 
+        {
+            console.log('PWA Service Worker đã đăng ký thành công tại scope:', reg.scope);
+        })
+        .catch((err) => {
+            console.error('Đăng ký Service Worker thất bại:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
