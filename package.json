@@ -1,0 +1,9 @@
+{
+  "name": "smartbep-seapp",
+  "version": "1.0.0",
+  "description": "Quản lý tủ lạnh thông minh – Nấu ngon, Tránh lãng phí",
+  "type": "module",
+  "scripts": {
+    "test": "node --test src/services/fridgeService.test.js"
+  }
+}

@@ -1,6 +1,8 @@
 /**
  * Nghiệp vụ Quản lý Kho Thực Phẩm / Tủ Lạnh:
- * Thêm / Sửa / Xóa thực phẩm vào kho (LocalStorage) dựa trên danh mục 64 nguyên liệu trong src/data/data.json.
+ * 1. Thêm / Sửa / Xóa thực phẩm vào kho (LocalStorage).
+ * 2. Tự động so sánh ngày hết hạn (chuẩn DD-MM-YYYY) để gán nhãn màu Đỏ / Vàng / Xanh.
+ * 3. Xử lý phân loại Đồ ăn thừa (Leftovers) chỉ cảnh báo hạn dùng (warning_only: true).
  */
 
 import {
@@ -16,23 +18,41 @@ import {
 
 let itemSequence = 0;
 
+/**
+ * Sinh mã định danh duy nhất cho từng lô thực phẩm trong tủ lạnh
+ * @returns {string}
+ */
 function generateItemId() {
     itemSequence += 1;
     return `item_${Date.now()}_${itemSequence}`;
 }
 
+/**
+ * Tìm nguyên liệu trong danh mục ingredients của data.json theo ingredient_id
+ * @param {string} ingredientId
+ * @param {Array} ingredientsCatalog
+ * @returns {Object|null}
+ */
 export function findIngredientById(ingredientId, ingredientsCatalog = []) {
     if (!ingredientId || !Array.isArray(ingredientsCatalog)) return null;
     return ingredientsCatalog.find(ing => ing.id === ingredientId) || null;
 }
 
+/**
+ * Làm mới thông tin remaining_days, status (danger/warning/safe) và color_label (Đỏ/Vàng/Xanh)
+ * của một item theo ngày đối chiếu
+ * @param {Object} item
+ * @param {string|Date} [referenceDate=new Date()]
+ * @returns {Object}
+ */
 export function refreshItemStatus(item, referenceDate = new Date()) {
+    const isLeftoverFlag = Boolean(item.is_leftover);
     const normalizedAdded = item.added_date ? formatDate(item.added_date) : formatDate(referenceDate);
     const normalizedExpiry = formatDate(item.expiry_date);
     const { remaining_days, status, color_label } = evaluateExpiryByDate(
         normalizedExpiry,
         referenceDate,
-        false
+        isLeftoverFlag
     );
 
     return {
@@ -41,16 +61,66 @@ export function refreshItemStatus(item, referenceDate = new Date()) {
         expiry_date: normalizedExpiry,
         remaining_days,
         status,
-        color_label
+        color_label,
+        is_leftover: isLeftoverFlag,
+        warning_only: isLeftoverFlag // Đồ ăn thừa chỉ cảnh báo hạn dùng
     };
 }
 
+/**
+ * Lấy danh sách tất cả thực phẩm trong kho, đã cập nhật số ngày còn lại và sắp xếp ưu tiên đồ sắp hết hạn lên đầu
+ * @param {string|Date} [referenceDate=new Date()]
+ * @returns {Array}
+ */
 export function listFridgeItems(referenceDate = new Date()) {
     const items = getStoredFridgeItems().map(item => refreshItemStatus(item, referenceDate));
-    items.sort((a, b) => a.remaining_days - b.remaining_days);
+    // Sắp xếp: Đồ ăn thừa lên trước, sau đó theo remaining_days tăng dần (sắp hết hạn lên đầu)
+    items.sort((a, b) => {
+        if (Boolean(a.is_leftover) !== Boolean(b.is_leftover)) {
+            return a.is_leftover ? -1 : 1;
+        }
+        return a.remaining_days - b.remaining_days;
+    });
     return items;
 }
 
+/**
+ * Lấy riêng danh sách Đồ ăn thừa (Leftovers) - nhóm chỉ cảnh báo hạn dùng
+ * @param {string|Date} [referenceDate=new Date()]
+ * @returns {Array}
+ */
+export function getLeftoverItems(referenceDate = new Date()) {
+    return listFridgeItems(referenceDate).filter(item => item.is_leftover);
+}
+
+/**
+ * Lấy riêng danh sách Nguyên liệu tươi sống/nguyên liệu thô trong kho
+ * @param {string|Date} [referenceDate=new Date()]
+ * @returns {Array}
+ */
+export function getRawIngredientItems(referenceDate = new Date()) {
+    return listFridgeItems(referenceDate).filter(item => !item.is_leftover);
+}
+
+/**
+ * 1. THÊM THỰC PHẨM VÀO KHO (CREATE)
+ * - Với Nguyên liệu thô (is_leftover = false): Tự động ánh xạ name, category, default_unit, safe_days từ data.json.
+ * - Với Đồ ăn thừa (is_leftover = true): Cho phép truyền tên món thừa tự do (payload.name) hoặc ingredient_id,
+ *   mặc định hạn bảo quản tối đa 2 ngày, gán warning_only = true (chỉ cảnh báo hạn dùng).
+ *
+ * @param {Object} payload
+ * @param {string} [payload.ingredient_id] - Mã nguyên liệu chuẩn trong data.json (bắt buộc nếu là nguyên liệu thô)
+ * @param {string} [payload.name] - Tên thực phẩm / tên món đồ ăn thừa
+ * @param {number} payload.amount - Số lượng thực phẩm (> 0)
+ * @param {string} [payload.unit] - Đơn vị tính (nếu là đồ ăn thừa tự nhập, mặc định 'phần')
+ * @param {string|Date} [payload.added_date] - Ngày nhập kho (DD-MM-YYYY, mặc định là hôm nay)
+ * @param {string|Date} [payload.expiry_date] - Ngày hết hạn (DD-MM-YYYY, nếu bỏ trống sẽ tự tính từ added_date + safe_days)
+ * @param {boolean} [payload.is_leftover=false] - Đánh dấu là đồ ăn thừa (chỉ cảnh báo hạn dùng)
+ * @param {boolean} [payload.merge_if_exists=false] - Nếu true, cộng dồn số lượng vào nguyên liệu cùng loại đã có
+ * @param {Array} [ingredientsCatalog=[]] - Danh sách ingredients từ src/data/data.json
+ * @param {string|Date} [referenceDate=new Date()] - Ngày tham chiếu để tính remaining_days
+ * @returns {Object} Thực phẩm vừa được thêm hoặc cập nhật trong kho
+ */
 export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = new Date()) {
     if (!payload || typeof payload !== 'object') {
         throw new Error('Dữ liệu thực phẩm thêm vào không hợp lệ.');
@@ -63,11 +133,18 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
         unit,
         added_date,
         expiry_date,
+        is_leftover = false,
         merge_if_exists = false
     } = payload;
 
-    if (!ingredient_id || typeof ingredient_id !== 'string') {
+    const isLeftoverFlag = Boolean(is_leftover);
+
+    // Nếu là nguyên liệu thô thì bắt buộc phải có ingredient_id; nếu là Đồ ăn thừa thì có thể chỉ cần name hoặc ingredient_id
+    if (!isLeftoverFlag && (!ingredient_id || typeof ingredient_id !== 'string')) {
         throw new Error('Nguyên liệu nấu ăn bắt buộc phải có mã nguyên liệu (ingredient_id).');
+    }
+    if (isLeftoverFlag && !ingredient_id && (!name || !String(name).trim())) {
+        throw new Error('Đồ ăn thừa cần có tên món ăn (name) hoặc mã nguyên liệu (ingredient_id).');
     }
 
     const numericAmount = Number(amount);
@@ -75,31 +152,51 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
         throw new Error('Số lượng thực phẩm (amount) phải là một số lớn hơn 0.');
     }
 
-    const catalogItem = findIngredientById(ingredient_id, ingredientsCatalog);
-    if (ingredientsCatalog.length > 0 && !catalogItem) {
+    // Tra cứu thông tin chuẩn từ data.json (nếu có ingredient_id)
+    const catalogItem = ingredient_id ? findIngredientById(ingredient_id, ingredientsCatalog) : null;
+    if (!isLeftoverFlag && ingredientsCatalog.length > 0 && !catalogItem) {
         throw new Error(`Nguyên liệu "${ingredient_id}" không tồn tại trong danh mục data.json.`);
     }
 
     const normalizedAddedDate = formatDate(added_date || referenceDate);
-    const defaultSafeDays = catalogItem ? catalogItem.safe_days : 3;
+
+    // Đồ ăn thừa mặc định hạn dùng an toàn là 2 ngày nếu không chỉ định expiry_date riêng
+    const defaultSafeDays = catalogItem ? catalogItem.safe_days : 2;
+    const effectiveSafeDays = isLeftoverFlag ? Math.min(2, defaultSafeDays) : defaultSafeDays;
 
     const normalizedExpiryDate = expiry_date
         ? formatDate(expiry_date)
-        : calculateExpiryDate(normalizedAddedDate, defaultSafeDays);
+        : calculateExpiryDate(normalizedAddedDate, effectiveSafeDays);
 
     const { remaining_days, status, color_label } = evaluateExpiryByDate(
         normalizedExpiryDate,
         referenceDate,
-        false
+        isLeftoverFlag
     );
+
+    const resolvedIngredientId = ingredient_id || `leftover_${Date.now()}`;
+    const resolvedName = name
+        ? String(name).trim()
+        : (catalogItem ? catalogItem.name : resolvedIngredientId);
+    const resolvedCategory = isLeftoverFlag
+        ? 'Đồ ăn thừa'
+        : (catalogItem ? catalogItem.category : (payload.category || 'Khác'));
+    const resolvedUnit = unit
+        ? String(unit).trim()
+        : (catalogItem ? catalogItem.default_unit : (isLeftoverFlag ? 'phần' : 'g'));
 
     const currentItems = getStoredFridgeItems();
 
-    if (merge_if_exists) {
-        const existingIndex = currentItems.findIndex(item => item.ingredient_id === ingredient_id);
+    // Trường hợp gộp (merge) nếu cùng ingredient_id và cùng trạng thái is_leftover
+    if (merge_if_exists && ingredient_id) {
+        const existingIndex = currentItems.findIndex(
+            item => item.ingredient_id === ingredient_id && Boolean(item.is_leftover) === isLeftoverFlag
+        );
+
         if (existingIndex !== -1) {
             const existing = currentItems[existingIndex];
             const mergedAmount = Math.round((Number(existing.amount) + numericAmount) * 100) / 100;
+            // So sánh bằng timestamp để giữ đúng ngày hết hạn sớm hơn (hỗ trợ chuẩn DD-MM-YYYY qua các tháng)
             const earlierExpiry = toDayTimestamp(existing.expiry_date) <= toDayTimestamp(normalizedExpiryDate)
                 ? formatDate(existing.expiry_date)
                 : normalizedExpiryDate;
@@ -121,16 +218,18 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
 
     const newItem = {
         item_id: generateItemId(),
-        ingredient_id,
-        name: name ? String(name).trim() : (catalogItem ? catalogItem.name : ingredient_id),
-        category: catalogItem ? catalogItem.category : (payload.category || 'Khác'),
+        ingredient_id: resolvedIngredientId,
+        name: resolvedName,
+        category: resolvedCategory,
         amount: Math.round(numericAmount * 100) / 100,
-        unit: unit ? String(unit).trim() : (catalogItem ? catalogItem.default_unit : 'g'),
+        unit: resolvedUnit,
         added_date: normalizedAddedDate,
         expiry_date: normalizedExpiryDate,
         remaining_days,
         status,
-        color_label
+        color_label,
+        is_leftover: isLeftoverFlag,
+        warning_only: isLeftoverFlag
     };
 
     currentItems.push(newItem);
@@ -138,6 +237,16 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
     return newItem;
 }
 
+/**
+ * 2. SỬA THÔNG TIN THỰC PHẨM TRONG KHO (UPDATE)
+ * Cho phép sửa số lượng (amount), ngày hết hạn (expiry_date), trạng thái đồ ăn thừa (is_leftover) hoặc đổi nguyên liệu
+ *
+ * @param {string} itemId - Mã item_id của thực phẩm trong kho
+ * @param {Object} updates - Các trường cần cập nhật { amount, expiry_date, added_date, is_leftover, ingredient_id, name, unit }
+ * @param {Array} [ingredientsCatalog=[]] - Danh mục nguyên liệu từ data.json (nếu có đổi ingredient_id)
+ * @param {string|Date} [referenceDate=new Date()] - Ngày tham chiếu
+ * @returns {Object} Thực phẩm sau khi cập nhật
+ */
 export function updateFridgeItem(itemId, updates = {}, ingredientsCatalog = [], referenceDate = new Date()) {
     if (!itemId) {
         throw new Error('Cần cung cấp item_id để cập nhật thực phẩm.');
@@ -153,9 +262,10 @@ export function updateFridgeItem(itemId, updates = {}, ingredientsCatalog = [], 
     const existingItem = currentItems[index];
     const nextItem = { ...existingItem };
 
+    // Nếu cập nhật sang nguyên liệu khác trong data.json
     if (updates.ingredient_id !== undefined && updates.ingredient_id !== existingItem.ingredient_id) {
         const catalogItem = findIngredientById(updates.ingredient_id, ingredientsCatalog);
-        if (ingredientsCatalog.length > 0 && !catalogItem) {
+        if (!updates.is_leftover && !nextItem.is_leftover && ingredientsCatalog.length > 0 && !catalogItem) {
             throw new Error(`Nguyên liệu "${updates.ingredient_id}" không tồn tại trong danh mục data.json.`);
         }
         nextItem.ingredient_id = updates.ingredient_id;
@@ -174,6 +284,7 @@ export function updateFridgeItem(itemId, updates = {}, ingredientsCatalog = [], 
         nextItem.unit = String(updates.unit).trim();
     }
 
+    // Nếu cập nhật số lượng
     if (updates.amount !== undefined) {
         const numericAmount = Number(updates.amount);
         if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
@@ -182,14 +293,25 @@ export function updateFridgeItem(itemId, updates = {}, ingredientsCatalog = [], 
         nextItem.amount = Math.round(numericAmount * 100) / 100;
     }
 
+    // Nếu cập nhật ngày thêm (chuẩn hóa về DD-MM-YYYY)
     if (updates.added_date !== undefined) {
         nextItem.added_date = formatDate(updates.added_date);
     }
 
+    // Nếu cập nhật ngày hết hạn (chuẩn hóa về DD-MM-YYYY)
     if (updates.expiry_date !== undefined) {
         nextItem.expiry_date = formatDate(updates.expiry_date);
     }
 
+    // Nếu cập nhật cờ đồ ăn thừa
+    if (updates.is_leftover !== undefined) {
+        nextItem.is_leftover = Boolean(updates.is_leftover);
+        if (nextItem.is_leftover) {
+            nextItem.category = 'Đồ ăn thừa';
+        }
+    }
+
+    // Tính lại remaining_days, status (danger / warning / safe) và color_label (Đỏ / Vàng / Xanh)
     const refreshedItem = refreshItemStatus(nextItem, referenceDate);
     currentItems[index] = refreshedItem;
     saveFridgeItems(currentItems);
@@ -197,19 +319,100 @@ export function updateFridgeItem(itemId, updates = {}, ingredientsCatalog = [], 
     return refreshedItem;
 }
 
+/**
+ * 3. XÓA THỰC PHẨM KHỎI KHO (DELETE)
+ *
+ * @param {string} itemId - Mã item_id cần xóa
+ * @returns {boolean} Trả về true nếu xóa thành công, false nếu không tìm thấy
+ */
 export function deleteFridgeItem(itemId) {
     if (!itemId) return false;
     const currentItems = getStoredFridgeItems();
     const filteredItems = currentItems.filter(item => item.item_id !== itemId);
 
     if (filteredItems.length === currentItems.length) {
-        return false;
+        return false; // Không có phần tử nào bị xóa
     }
 
     saveFridgeItems(filteredItems);
     return true;
 }
 
+/**
+ * Xóa toàn bộ thực phẩm trong kho
+ * @returns {Array} Mảng rỗng []
+ */
 export function clearFridge() {
     return saveFridgeItems([]);
+}
+
+/**
+ * Phân nhóm thực phẩm trong kho theo 3 mức cảnh báo Đỏ (danger), Vàng (warning), Xanh (safe)
+ * và danh sách riêng Đồ ăn thừa (leftovers)
+ * @param {string|Date} [referenceDate=new Date()]
+ * @returns {{ danger: Array, warning: Array, safe: Array, leftovers: Array, total: number }}
+ */
+export function getFridgeGroupedByStatus(referenceDate = new Date()) {
+    const items = listFridgeItems(referenceDate);
+    const grouped = {
+        danger: [],
+        warning: [],
+        safe: [],
+        leftovers: [],
+        total: items.length
+    };
+
+    items.forEach(item => {
+        if (item.is_leftover) {
+            grouped.leftovers.push(item);
+        }
+        if (item.status === 'danger') {
+            grouped.danger.push(item);
+        } else if (item.status === 'warning') {
+            grouped.warning.push(item);
+        } else {
+            grouped.safe.push(item);
+        }
+    });
+
+    return grouped;
+}
+
+/**
+ * Xuất danh sách nguyên liệu thô trong kho sang cấu trúc Map { [ingredient_id]: { amount, remaining_days } }
+ * Loại bỏ Đồ ăn thừa (is_leftover === true) vì Đồ ăn thừa chỉ cảnh báo hạn dùng.
+ *
+ * @param {Array} [fridgeItems] - Nếu không truyền sẽ tự lấy từ kho hiện tại
+ * @param {string|Date} [referenceDate=new Date()]
+ * @returns {Object} { [ingredient_id]: { amount: number, remaining_days: number } }
+ */
+export function toUserFridgeMap(fridgeItems, referenceDate = new Date()) {
+    const items = Array.isArray(fridgeItems)
+        ? fridgeItems.map(item => refreshItemStatus(item, referenceDate))
+        : listFridgeItems(referenceDate);
+
+    const fridgeMap = {};
+
+    items.forEach(item => {
+        // Đồ ăn thừa (Leftovers) chỉ cảnh báo hạn dùng, không đưa vào map nguyên liệu thô
+        if (item.is_leftover) {
+            return;
+        }
+
+        const ingId = item.ingredient_id;
+        if (!fridgeMap[ingId]) {
+            fridgeMap[ingId] = {
+                amount: Number(item.amount),
+                remaining_days: item.remaining_days
+            };
+        } else {
+            fridgeMap[ingId].amount = Math.round((fridgeMap[ingId].amount + Number(item.amount)) * 100) / 100;
+            fridgeMap[ingId].remaining_days = Math.min(
+                fridgeMap[ingId].remaining_days,
+                item.remaining_days
+            );
+        }
+    });
+
+    return fridgeMap;
 }
