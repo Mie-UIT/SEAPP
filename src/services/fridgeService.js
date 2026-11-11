@@ -39,6 +39,23 @@ export function findIngredientById(ingredientId, ingredientsCatalog = []) {
 }
 
 /**
+ * Tính toán tổng dinh dưỡng của lô thực phẩm dựa vào base_nutrition (trên 1 đơn vị) và số lượng
+ * @param {Object|null} baseNutrition - { calories, protein, fat, carbs }
+ * @param {number} amount - Số lượng thực phẩm
+ * @returns {Object|null}
+ */
+export function calculateItemNutrition(baseNutrition, amount) {
+    if (!baseNutrition || typeof baseNutrition !== 'object') return null;
+    const numAmount = Number(amount) || 0;
+    return {
+        calories: Math.round((Number(baseNutrition.calories) || 0) * numAmount * 100) / 100,
+        protein: Math.round((Number(baseNutrition.protein) || 0) * numAmount * 100) / 100,
+        fat: Math.round((Number(baseNutrition.fat) || 0) * numAmount * 100) / 100,
+        carbs: Math.round((Number(baseNutrition.carbs) || 0) * numAmount * 100) / 100
+    };
+}
+
+/**
  * Làm mới thông tin remaining_days, status (danger/warning/safe) và color_label (Đỏ/Vàng/Xanh)
  * của một item theo ngày đối chiếu
  * @param {Object} item
@@ -55,6 +72,11 @@ export function refreshItemStatus(item, referenceDate = new Date()) {
         isLeftoverFlag
     );
 
+    const baseNutrition = item.base_nutrition || null;
+    const totalNutrition = item.total_nutrition !== undefined
+        ? item.total_nutrition
+        : calculateItemNutrition(baseNutrition, item.amount);
+
     return {
         ...item,
         added_date: normalizedAdded,
@@ -62,6 +84,8 @@ export function refreshItemStatus(item, referenceDate = new Date()) {
         remaining_days,
         status,
         color_label,
+        base_nutrition: baseNutrition,
+        total_nutrition: totalNutrition,
         is_leftover: isLeftoverFlag,
         warning_only: isLeftoverFlag // Đồ ăn thừa chỉ cảnh báo hạn dùng
     };
@@ -185,6 +209,9 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
         ? String(unit).trim()
         : (catalogItem ? catalogItem.default_unit : (isLeftoverFlag ? 'phần' : 'g'));
 
+    const baseNutrition = catalogItem ? (catalogItem.base_nutrition || null) : (payload.base_nutrition || null);
+    const totalNutrition = calculateItemNutrition(baseNutrition, numericAmount) || payload.total_nutrition || null;
+
     const currentItems = getStoredFridgeItems();
 
     // Trường hợp gộp (merge) nếu cùng ingredient_id và cùng trạng thái is_leftover
@@ -196,6 +223,8 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
         if (existingIndex !== -1) {
             const existing = currentItems[existingIndex];
             const mergedAmount = Math.round((Number(existing.amount) + numericAmount) * 100) / 100;
+            const mergedBaseNutrition = existing.base_nutrition || baseNutrition;
+            const mergedTotalNutrition = calculateItemNutrition(mergedBaseNutrition, mergedAmount);
             // So sánh bằng timestamp để giữ đúng ngày hết hạn sớm hơn (hỗ trợ chuẩn DD-MM-YYYY qua các tháng)
             const earlierExpiry = toDayTimestamp(existing.expiry_date) <= toDayTimestamp(normalizedExpiryDate)
                 ? formatDate(existing.expiry_date)
@@ -205,6 +234,8 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
                 {
                     ...existing,
                     amount: mergedAmount,
+                    base_nutrition: mergedBaseNutrition,
+                    total_nutrition: mergedTotalNutrition,
                     expiry_date: earlierExpiry
                 },
                 referenceDate
@@ -223,6 +254,8 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
         category: resolvedCategory,
         amount: Math.round(numericAmount * 100) / 100,
         unit: resolvedUnit,
+        base_nutrition: baseNutrition,
+        total_nutrition: totalNutrition,
         added_date: normalizedAddedDate,
         expiry_date: normalizedExpiryDate,
         remaining_days,
@@ -273,6 +306,7 @@ export function updateFridgeItem(itemId, updates = {}, ingredientsCatalog = [], 
             nextItem.name = catalogItem.name;
             nextItem.category = catalogItem.category;
             nextItem.unit = catalogItem.default_unit;
+            nextItem.base_nutrition = catalogItem.base_nutrition || null;
         }
     }
 
@@ -284,6 +318,10 @@ export function updateFridgeItem(itemId, updates = {}, ingredientsCatalog = [], 
         nextItem.unit = String(updates.unit).trim();
     }
 
+    if (updates.base_nutrition !== undefined) {
+        nextItem.base_nutrition = updates.base_nutrition;
+    }
+
     // Nếu cập nhật số lượng
     if (updates.amount !== undefined) {
         const numericAmount = Number(updates.amount);
@@ -291,6 +329,10 @@ export function updateFridgeItem(itemId, updates = {}, ingredientsCatalog = [], 
             throw new Error('Số lượng cập nhật (amount) phải lớn hơn 0. Nếu hết thực phẩm, hãy dùng hàm xóa.');
         }
         nextItem.amount = Math.round(numericAmount * 100) / 100;
+    }
+
+    if (updates.amount !== undefined || updates.ingredient_id !== undefined || updates.base_nutrition !== undefined) {
+        nextItem.total_nutrition = calculateItemNutrition(nextItem.base_nutrition, nextItem.amount);
     }
 
     // Nếu cập nhật ngày thêm (chuẩn hóa về DD-MM-YYYY)

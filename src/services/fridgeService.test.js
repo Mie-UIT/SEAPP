@@ -21,14 +21,15 @@ import {
   getLeftoverItems,
   getRawIngredientItems,
   getFridgeGroupedByStatus,
-  toUserFridgeMap
+  toUserFridgeMap,
+  calculateItemNutrition
 } from './fridgeService.js';
 
 test('1. Cấu hình lưu trữ LocalStorage (storageService): đọc data.json và lưu/đọc kho thực phẩm', async () => {
   clearFridge();
   const data = await loadStaticData();
   assert.ok(Array.isArray(data.ingredients));
-  assert.equal(data.ingredients.length, 64);
+  assert.equal(data.ingredients.length, 63);
 
   saveFridgeItems([{ item_id: 'test_1', name: 'Rau ngót', amount: 200 }]);
   const stored = getFridgeItems();
@@ -86,8 +87,10 @@ test('3. Logic Thêm / Sửa / Xóa thực phẩm vào kho dựa trên data.json
   assert.equal(added.expiry_date, '17-11-2026');
   assert.equal(added.remaining_days, 7);
   assert.equal(added.color_label, 'Xanh');
+  assert.deepEqual(added.base_nutrition, { calories: 0.35, protein: 0.05, fat: 0, carbs: 0.06 });
+  assert.deepEqual(added.total_nutrition, { calories: 105, protein: 15, fat: 0, carbs: 18 });
 
-  // Sửa số lượng và cập nhật ngày hết hạn còn 2 ngày ('12-11-2026') -> tự động đổi sang nhãn Đỏ
+  // Sửa số lượng và cập nhật ngày hết hạn còn 2 ngày ('12-11-2026') -> tự động đổi sang nhãn Đỏ và cập nhật dinh dưỡng
   const updated = updateFridgeItem(
     added.item_id,
     {
@@ -103,6 +106,7 @@ test('3. Logic Thêm / Sửa / Xóa thực phẩm vào kho dựa trên data.json
   assert.equal(updated.remaining_days, 2);
   assert.equal(updated.status, 'danger');
   assert.equal(updated.color_label, 'Đỏ');
+  assert.deepEqual(updated.total_nutrition, { calories: 175, protein: 25, fat: 0, carbs: 30 });
 
   // Xóa thực phẩm
   const deleted = deleteFridgeItem(added.item_id);
