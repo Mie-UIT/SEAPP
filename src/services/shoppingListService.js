@@ -210,3 +210,4 @@ export function getShoppingSummaryText() {
 export function getStoreUrlForShopping(storeType = 'BACH_HOA_XANH', coords = null) {
   return getStoreSearchUrl(storeType, coords);
 }
+

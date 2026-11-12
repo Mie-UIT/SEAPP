@@ -119,3 +119,4 @@ test('4. Tạo chuỗi tóm tắt đi chợ và liên kết vị trí Google Map
   clearAllShoppingItems();
   assert.equal(getShoppingSummaryText(), 'Giỏ đi chợ trống. Bạn đã có đủ nguyên liệu!');
 });
+
