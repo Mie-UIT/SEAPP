@@ -1639,6 +1639,137 @@
         { "ingredient_id": "ing_021", "amount": 0.5 },
         { "ingredient_id": "ing_062", "amount": 0.5 }
       ]
+    },
+    {
+      "id": "rec_047",
+      "name": "Canh cà chua trứng mây",
+      "recipe_type": "Món canh",
+      "base_portion": 2,
+      "nutrition_per_portion": {
+        "calories": 92,
+        "protein": 7.1,
+        "fat": 5.2,
+        "carbs": 4.2
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_025", "amount": 2 },
+        { "ingredient_id": "ing_012", "amount": 150 },
+        { "ingredient_id": "ing_003", "amount": 1 },
+        { "ingredient_id": "ing_007", "amount": 1 }
+      ]
+    },
+    {
+      "id": "rec_048",
+      "name": "Sườn xào chua ngọt",
+      "recipe_type": "Món mặn",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 395,
+        "protein": 20.5,
+        "fat": 31,
+        "carbs": 5.5
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_037", "amount": 400 },
+        { "ingredient_id": "ing_012", "amount": 150 },
+        { "ingredient_id": "ing_004", "amount": 3 },
+        { "ingredient_id": "ing_003", "amount": 2 },
+        { "ingredient_id": "ing_026", "amount": 0.5 },
+        { "ingredient_id": "ing_007", "amount": 1 }
+      ]
+    },
+    {
+      "id": "rec_049",
+      "name": "Thịt bò xào giá đỗ",
+      "recipe_type": "Món xào",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 218,
+        "protein": 20,
+        "fat": 10.5,
+        "carbs": 5
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_031", "amount": 200 },
+        { "ingredient_id": "ing_018", "amount": 250 },
+        { "ingredient_id": "ing_004", "amount": 4 },
+        { "ingredient_id": "ing_007", "amount": 2 }
+      ]
+    },
+    {
+      "id": "rec_050",
+      "name": "Canh sườn hầm bí đỏ",
+      "recipe_type": "Món canh",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 350,
+        "protein": 18.5,
+        "fat": 27,
+        "carbs": 7
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_037", "amount": 350 },
+        { "ingredient_id": "ing_035", "amount": 300 },
+        { "ingredient_id": "ing_003", "amount": 2 },
+        { "ingredient_id": "ing_028", "amount": 2 },
+        { "ingredient_id": "ing_007", "amount": 1 }
+      ]
+    },
+    {
+      "id": "rec_051",
+      "name": "Đậu hũ nhồi thịt sốt cà chua",
+      "recipe_type": "Món mặn",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 222,
+        "protein": 17,
+        "fat": 15.5,
+        "carbs": 4.5
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_014", "amount": 3 },
+        { "ingredient_id": "ing_010", "amount": 150 },
+        { "ingredient_id": "ing_012", "amount": 200 },
+        { "ingredient_id": "ing_003", "amount": 2 },
+        { "ingredient_id": "ing_007", "amount": 2 }
+      ]
+    },
+    {
+      "id": "rec_052",
+      "name": "Tôm xào bông cải xanh",
+      "recipe_type": "Món rau",
+      "base_portion": 3,
+      "nutrition_per_portion": {
+        "calories": 120,
+        "protein": 18.5,
+        "fat": 2.5,
+        "carbs": 6
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_027", "amount": 200 },
+        { "ingredient_id": "ing_033", "amount": 250 },
+        { "ingredient_id": "ing_061", "amount": 0.5 },
+        { "ingredient_id": "ing_004", "amount": 4 }
+      ]
+    },
+    {
+      "id": "rec_053",
+      "name": "Canh thịt bò nấu cà chua",
+      "recipe_type": "Món canh",
+      "base_portion": 2,
+      "nutrition_per_portion": {
+        "calories": 215,
+        "protein": 20,
+        "fat": 11.5,
+        "carbs": 4
+      },
+      "ingredients_required": [
+        { "ingredient_id": "ing_031", "amount": 150 },
+        { "ingredient_id": "ing_012", "amount": 200 },
+        { "ingredient_id": "ing_003", "amount": 2 },
+        { "ingredient_id": "ing_007", "amount": 2 },
+        { "ingredient_id": "ing_028", "amount": 1 }
+      ]
     }
   ]
 }
