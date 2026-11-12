@@ -819,7 +819,7 @@
         "carbs": 2
       }
     },
-     {
+    {
       "id": "ing_064",
       "name": "Rong biển cuộn cơm (Lá kim)",
       "category": "Đồ khô",
@@ -861,7 +861,7 @@
     {
       "id": "ing_067",
       "name": "Xúc xích ăn liền",
-      "category": "Đồ khô",
+      "category": "Thực phẩm chế biến",
       "safe_days": 90,
       "default_unit": "cây",
       "base_nutrition": {
@@ -909,8 +909,114 @@
         "fat": 33,
         "carbs": 5
       }
+    },
+    {
+      "id": "ing_069",
+      "name": "Sữa tươi không đường",
+      "category": "Sữa & Đồ uống",
+      "safe_days": 7,
+      "default_unit": "ml",
+      "base_nutrition": {
+        "calories": 0.62,
+        "protein": 0.03,
+        "fat": 0.033,
+        "carbs": 0.05
+      }
+    },
+    {
+      "id": "ing_070",
+      "name": "Bánh mì",
+      "category": "Tinh bột",
+      "safe_days": 3,
+      "default_unit": "ổ",
+      "base_nutrition": { "calories": 270, "protein": 9, "fat": 3, "carbs": 50 }
+    },
+    {
+      "id": "ing_071",
+      "name": "Bò viên",
+      "category": "Thực phẩm chế biến",
+      "safe_days": 14,
+      "default_unit": "viên",
+      "base_nutrition": {
+        "calories": 40,
+        "protein": 2,
+        "fat": 2.5,
+        "carbs": 1.5
+      }
+    },
+    {
+      "id": "ing_072",
+      "name": "Bắp cải",
+      "category": "Rau củ",
+      "safe_days": 7,
+      "default_unit": "g",
+      "base_nutrition": {
+        "calories": 0.25,
+        "protein": 0.013,
+        "fat": 0.001,
+        "carbs": 0.058
+      }
+    },
+    {
+      "id": "ing_073",
+      "name": "Mì gói",
+      "category": "Đồ ăn vặt",
+      "safe_days": 180,
+      "default_unit": "gói",
+      "base_nutrition": {
+        "calories": 350,
+        "protein": 7,
+        "fat": 15,
+        "carbs": 45
+      }
+    },
+    {
+      "id": "ing_074",
+      "name": "Thịt hộp (Spam)",
+      "category": "Thực phẩm chế biến",
+      "safe_days": 730,
+      "default_unit": "hộp",
+      "base_nutrition": {
+        "calories": 450,
+        "protein": 20,
+        "fat": 39,
+        "carbs": 4
+      }
+    },
+    {
+      "id": "ing_075",
+      "name": "Cá mòi đóng hộp",
+      "category": "Thực phẩm chế biến",
+      "safe_days": 730,
+      "default_unit": "hộp",
+      "base_nutrition": {
+        "calories": 250,
+        "protein": 18,
+        "fat": 15,
+        "carbs": 8
+      }
+    },
+    {
+      "id": "ing_076",
+      "name": "Lạp xưởng",
+      "category": "Thực phẩm chế biến",
+      "safe_days": 180,
+      "default_unit": "chiếc",
+      "base_nutrition": { "calories": 170, "protein": 6, "fat": 14, "carbs": 4 }
+    },
+    {
+      "id": "ing_077",
+      "name": "Kimchi đóng hộp",
+      "category": "Thực phẩm chế biến",
+      "safe_days": 60,
+      "default_unit": "g",
+      "base_nutrition": {
+        "calories": 0.15,
+        "protein": 0.01,
+        "fat": 0.005,
+        "carbs": 0.024
+      }
     }
-    
   ],
   "recipes": [
     {
