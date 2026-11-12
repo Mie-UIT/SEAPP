@@ -32,7 +32,10 @@
         "content": "Khi nước sôi bùng, cho rau ngót vào nấu khoảng 2-3 phút cho vừa chín tới, giữ được màu xanh mướt. Nêm lại nước mắm và hạt nêm cho vừa miệng rồi tắt bếp."
       }
     ],
-    "tips": "Vò nhẹ rau ngót trước khi cho vào nồi giúp rau mềm ngon và tiết vị ngọt tự nhiên vào nước canh."
+    "tips": "Vò nhẹ rau ngót trước khi cho vào nồi giúp rau mềm ngon và tiết vị ngọt tự nhiên vào nước canh.",
+    "is_vegetarian": false,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_002",
@@ -67,7 +70,10 @@
         "content": "Đổ nước xâm xấp mặt thịt, đun sôi rồi hạ lửa nhỏ liu riu 15 phút. Thả trứng cút vào kho cùng thêm 10-15 phút đến khi nước kho sánh lại, thịt mềm óng ả thì rắc tiêu và hành lá."
       }
     ],
-    "tips": "Bỏ trứng cút sau khi thịt đã mềm một nửa để lòng trắng không bị dai cứng."
+    "tips": "Bỏ trứng cút sau khi thịt đã mềm một nửa để lòng trắng không bị dai cứng.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_003",
@@ -101,7 +107,10 @@
         "content": "Cho phần cuống cải thìa vào trước 1 phút, sau đó cho lá cải và vài sợi gừng vào. Nêm nếm vừa ăn, sôi lại là tắt bếp ngay để cải giữ độ giòn ngọt."
       }
     ],
-    "tips": "Thêm vài sợi gừng tươi giúp canh ấm bụng và dậy mùi thơm đặc trưng của cải thìa."
+    "tips": "Thêm vài sợi gừng tươi giúp canh ấm bụng và dậy mùi thơm đặc trưng của cải thìa.",
+    "is_vegetarian": false,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_004",
@@ -136,7 +145,10 @@
         "content": "Phi thơm 2/3 lượng tỏi với dầu ăn. Trút rau muống vào đảo đều tay trên lửa thật lớn, nêm hạt nêm, dầu hào và chút nước mắm. Tắt bếp, rắc phần tỏi phi còn lại lên mặt."
       }
     ],
-    "tips": "Chần sơ và ngâm nước đá trước khi xào giúp cọng rau giòn sần sật và xanh bóng như ngoài hàng."
+    "tips": "Chần sơ và ngâm nước đá trước khi xào giúp cọng rau giòn sần sật và xanh bóng như ngoài hàng.",
+    "is_vegetarian": true,
+    "is_diet_friendly": false,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_005",
@@ -170,7 +182,10 @@
         "content": "Đun sôi hỗn hợp gồm: 1 chén giấm, 1 chén đường, 1 chén nước lọc và 1/2 thìa muối. Để nguội hoàn toàn rồi đổ vào hũ dưa leo cùng tỏi ớt. Sau 2-3 tiếng là có thể thưởng thức."
       }
     ],
-    "tips": "Bỏ bớt ruột dưa leo và để nước giấm thật nguội trước khi ngâm giúp dưa giòn lâu và không bị nổi váng."
+    "tips": "Bỏ bớt ruột dưa leo và để nước giấm thật nguội trước khi ngâm giúp dưa giòn lâu và không bị nổi váng.",
+    "is_vegetarian": true,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_006",
@@ -205,7 +220,10 @@
         "content": "Xếp dứa lót dưới đáy nồi, đặt cá thu lên trên. Rưới nước sốt (nước mắm, đường, nước màu, tiêu, ớt) và thêm chút nước ấm. Kho lửa nhỏ 20 phút đến khi nước cạn sệt, cá thấm vị chua ngọt hài hòa."
       }
     ],
-    "tips": "Lót dứa dưới đáy nồi giúp cá không bị bén nồi và thấm đều vị chua ngọt thanh mát tự nhiên."
+    "tips": "Lót dứa dưới đáy nồi giúp cá không bị bén nồi và thấm đều vị chua ngọt thanh mát tự nhiên.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_007",
@@ -240,7 +258,10 @@
         "content": "Cho dứa, cà chua vào nấu 2 phút, tiếp tục cho bạc hà và giá đỗ vào. Nêm nước mắm, đường phèn cho vị chua ngọt hài hòa chuẩn miền Tây. Thả cá lại vào nồi, rắc ngò om và ớt cắt lát."
       }
     ],
-    "tips": "Dùng đường phèn tạo vị ngọt thanh hậu vị đặc trưng chuẩn miền Tây Nam Bộ."
+    "tips": "Dùng đường phèn tạo vị ngọt thanh hậu vị đặc trưng chuẩn miền Tây Nam Bộ.",
+    "is_vegetarian": false,
+    "is_diet_friendly": true,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_008",
@@ -275,7 +296,10 @@
         "content": "Vớt cà rửa lại nước sạch, để thật ráo nước. Đổ nước sốt vào trộn đều tay. Để tủ mát khoảng 1 - 2 tiếng cho cà ngấm giòn là dùng được."
       }
     ],
-    "tips": "Ngâm cà vào nước chanh muối ngay khi cắt giúp cà giữ được màu trắng tinh và độ giòn rụm."
+    "tips": "Ngâm cà vào nước chanh muối ngay khi cắt giúp cà giữ được màu trắng tinh và độ giòn rụm.",
+    "is_vegetarian": true,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_009",
@@ -310,7 +334,10 @@
         "content": "Sau khi kho 30 phút, cho trứng luộc vào kho cùng. Đậy hờ nắp nồi, đun lửa nhỏ đến khi mỡ trong veo, thịt mềm rục và nước kho ngả màu vàng cánh gián óng ả."
       }
     ],
-    "tips": "Kho bằng nước dừa tươi trên lửa nhỏ giúp phần mỡ thịt trong veo, béo ngậy mà không hề bị ngấy."
+    "tips": "Kho bằng nước dừa tươi trên lửa nhỏ giúp phần mỡ thịt trong veo, béo ngậy mà không hề bị ngấy.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_010",
@@ -344,7 +371,10 @@
         "content": "Thả mồng tơi vào nồi, đun sôi lại khoảng 1 phút là rau chín mềm. Nêm hạt nêm và nước mắm vừa ăn rồi múc ra bát ngay để rau không bị nhớt quá."
       }
     ],
-    "tips": "Không nên đậy nắp nồi khi nấu canh mồng tơi để rau giữ được sắc xanh tự nhiên và không bị nồng."
+    "tips": "Không nên đậy nắp nồi khi nấu canh mồng tơi để rau giữ được sắc xanh tự nhiên và không bị nồng.",
+    "is_vegetarian": false,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_011",
@@ -379,7 +409,10 @@
         "content": "Vớt cá ra đĩa lót giấy thấm dầu. Dùng nóng kèm rau sống, bún tươi và nước mắm chua ngọt pha tỏi ớt."
       }
     ],
-    "tips": "Thấm khô cá trước khi chiên và chỉ lật khi mặt dưới đã vàng giòn để da cá không bị rách nát."
+    "tips": "Thấm khô cá trước khi chiên và chỉ lật khi mặt dưới đã vàng giòn để da cá không bị rách nát.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_012",
@@ -414,7 +447,10 @@
         "content": "Phi thơm tỏi, xào thịt bò tái chín trên lửa lớn trong 1 phút rồi trút ra đĩa riêng. Tiếp tục phi tỏi, xào bông cải và cà rốt với dầu hào cho chín tới. Trút thịt bò vào đảo lại 30 giây rồi tắt bếp."
       }
     ],
-    "tips": "Ướp thịt bò với chút dầu ăn và xào nhanh trên lửa lớn giúp thịt bò mềm ngọt tuyệt đối, không bị dai."
+    "tips": "Ướp thịt bò với chút dầu ăn và xào nhanh trên lửa lớn giúp thịt bò mềm ngọt tuyệt đối, không bị dai.",
+    "is_vegetarian": false,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_013",
@@ -449,7 +485,10 @@
         "content": "Đặt tô trứng vào xửng hấp với lửa vừa trong 15-20 phút. Dùng tăm xăm thử thấy không dính nước là trứng đã chín mềm mịn. Rắc hành lá và tiêu lên trên."
       }
     ],
-    "tips": "Phủ khăn sạch lên nắp nồi hấp để hơi nước không nhỏ giọt làm rỗ bề mặt đĩa trứng."
+    "tips": "Phủ khăn sạch lên nắp nồi hấp để hơi nước không nhỏ giọt làm rỗ bề mặt đĩa trứng.",
+    "is_vegetarian": false,
+    "is_diet_friendly": true,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_014",
@@ -483,7 +522,10 @@
         "content": "Nêm nước mắm và hạt nêm cho vừa miệng. Tắt bếp, rắc hành lá và ngò gai cắt nhỏ lên mặt tô canh."
       }
     ],
-    "tips": "Thêm một chút ngò gai cắt nhuyễn sẽ làm món canh bí đỏ dậy mùi thơm đặc biệt hấp dẫn."
+    "tips": "Thêm một chút ngò gai cắt nhuyễn sẽ làm món canh bí đỏ dậy mùi thơm đặc biệt hấp dẫn.",
+    "is_vegetarian": false,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_015",
@@ -518,7 +560,10 @@
         "content": "Thêm chút nước ấm xâm xấp mặt thịt, kho lửa nhỏ đến khi nước sốt keo sánh quyện vào từng miếng thịt. Rắc thêm thật nhiều tiêu hạt đập giập, ớt cắt lát và hành lá."
       }
     ],
-    "tips": "Kết hợp cả tiêu xay nhuyễn để ngấm vị và tiêu hạt đập giập để tăng độ nồng thơm kích thích vị giác."
+    "tips": "Kết hợp cả tiêu xay nhuyễn để ngấm vị và tiêu hạt đập giập để tăng độ nồng thơm kích thích vị giác.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_016",
@@ -553,7 +598,10 @@
         "content": "Cà rốt và khoai tây gọt vỏ, cắt miếng dày. Cho cà rốt vào trước 5 phút, tiếp theo cho khoai tây vào nấu thêm 10 phút cho chín bở. Nêm nếm vừa ăn, rắc ngò rí và hành lá."
       }
     ],
-    "tips": "Chần sườn kỹ và luôn vớt bọt lúc đầu để nước canh có độ trong và thanh mát tự nhiên."
+    "tips": "Chần sườn kỹ và luôn vớt bọt lúc đầu để nước canh có độ trong và thanh mát tự nhiên.",
+    "is_vegetarian": false,
+    "is_diet_friendly": true,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_017",
@@ -587,7 +635,10 @@
         "content": "Phi thơm tỏi băm, cho cải thìa và cà rốt vào xào nhanh trên lửa lớn. Nêm 2 thìa dầu hào và chút hạt nêm, đảo đều 1-2 phút là hoàn thành."
       }
     ],
-    "tips": "Thêm vài giọt dầu ăn vào nồi nước chần giúp lá cải có độ bóng bẩy mướt mắt như nhà hàng."
+    "tips": "Thêm vài giọt dầu ăn vào nồi nước chần giúp lá cải có độ bóng bẩy mướt mắt như nhà hàng.",
+    "is_vegetarian": true,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_018",
@@ -622,7 +673,10 @@
         "content": "Cho đậu hũ vào chảo sốt, lắc nhẹ chảo (hạn chế dùng đũa đảo mạnh làm nát đậu). Đun nhỏ lửa 5-7 phút cho đậu ngấm đều sốt. Rắc hành lá và tiêu lên trên."
       }
     ],
-    "tips": "Lắc chảo nhẹ nhàng thay vì dùng đũa đảo giúp giữ nguyên vẹn từng miếng đậu hũ non mềm mịn."
+    "tips": "Lắc chảo nhẹ nhàng thay vì dùng đũa đảo giúp giữ nguyên vẹn từng miếng đậu hũ non mềm mịn.",
+    "is_vegetarian": true,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_019",
@@ -656,7 +710,10 @@
         "content": "Cho nấm đùi gà vào xào cùng trên lửa lớn. Nêm dầu hào, nước tương và hạt nêm cho vừa miệng. Đảo nhanh tay 3 phút, rưới vài giọt dầu mè rồi tắt bếp."
       }
     ],
-    "tips": "Nấm đùi gà rất nhanh chín và ngọt, nên cho vào sau các loại củ để giữ được độ giòn ngọt đặc trưng."
+    "tips": "Nấm đùi gà rất nhanh chín và ngọt, nên cho vào sau các loại củ để giữ được độ giòn ngọt đặc trưng.",
+    "is_vegetarian": true,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_020",
@@ -691,7 +748,10 @@
         "content": "Đổ 700ml nước vào đun sôi, thả đậu hũ cắt khối vuông nhỏ vào. Nêm nước tương và hạt nêm thanh đạm. Đun sôi thêm 3 phút là hoàn thành."
       }
     ],
-    "tips": "Xào rong biển với dầu mè và tỏi trước khi đổ nước giúp canh hoàn toàn hết vị tanh."
+    "tips": "Xào rong biển với dầu mè và tỏi trước khi đổ nước giúp canh hoàn toàn hết vị tanh.",
+    "is_vegetarian": true,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_021",
@@ -727,7 +787,10 @@
         "content": "Đậy kín nắp, hấp với lửa vừa trong 25-30 phút. Xăm tăm vào đùi không thấy nước đỏ chảy ra là gà đã chín tới. Chờ nguội bớt chặt miếng, rắc lá chanh thái chỉ mỏng."
       }
     ],
-    "tips": "Để gà thật nguội rồi mới chặt giúp miếng thịt gà vuông vắn, da không bị rách rời."
+    "tips": "Để gà thật nguội rồi mới chặt giúp miếng thịt gà vuông vắn, da không bị rách rời.",
+    "is_vegetarian": false,
+    "is_diet_friendly": true,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_022",
@@ -762,7 +825,10 @@
         "content": "Pha nước sốt gồm 2 thìa nước mắm, 2 thìa đường, 2 thìa nước cốt chanh, tiêu và ớt băm. Trộn đều thịt gà, hành tây ráo nước, rau răm với nước sốt. Bày ra đĩa rắc hành phi."
       }
     ],
-    "tips": "Ngâm hành tây vào nước đá lạnh pha giấm giúp hành giòn tan và hoàn toàn không bị hăng."
+    "tips": "Ngâm hành tây vào nước đá lạnh pha giấm giúp hành giòn tan và hoàn toàn không bị hăng.",
+    "is_vegetarian": false,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_023",
@@ -797,7 +863,10 @@
         "content": "Đổ 1.2 lít nước vào hầm giò heo lửa nhỏ 30 phút. Tiếp tục cho măng đã xào sơ vào hầm thêm 15 phút cho giò mềm rục, măng thấm vị ngọt của thịt. Nêm lại gia vị, rắc hành lá và tiêu."
       }
     ],
-    "tips": "Luộc măng tươi 2-3 lần mở vung giúp đào thải hoàn toàn độc tố cyanide tự nhiên trong măng."
+    "tips": "Luộc măng tươi 2-3 lần mở vung giúp đào thải hoàn toàn độc tố cyanide tự nhiên trong măng.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_024",
@@ -830,7 +899,10 @@
         "content": "Vớt rau ra rổ tãi đều hoặc thả vào thau nước đá để rau giòn xanh lâu. Nước luộc để nguội bớt, vắt nửa quả chanh vào làm canh thanh mát giải nhiệt."
       }
     ],
-    "tips": "Luộc với nhiều nước trên lửa lớn và mở vung giúp cọng rau luôn giữ được màu xanh nõn nà."
+    "tips": "Luộc với nhiều nước trên lửa lớn và mở vung giúp cọng rau luôn giữ được màu xanh nõn nà.",
+    "is_vegetarian": true,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_025",
@@ -865,7 +937,10 @@
         "content": "Dùng phới lật hoặc cuộn tròn trứng lại cho đẹp mắt. Chiên thêm 30 giây cho vàng thơm hai mặt rồi cho ra đĩa."
       }
     ],
-    "tips": "Đánh trứng thật kỹ tạo bọt và đậy nắp lúc đầu giúp trứng nở xốp bông xốp tự nhiên."
+    "tips": "Đánh trứng thật kỹ tạo bọt và đậy nắp lúc đầu giúp trứng nở xốp bông xốp tự nhiên.",
+    "is_vegetarian": true,
+    "is_diet_friendly": false,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_026",
@@ -901,7 +976,10 @@
         "content": "Xếp cá lên lớp mía, đổ sốt cà chua và 500ml nước dừa tươi vào ngập cá. Đun sôi rồi hạ lửa thật nhỏ kho liu riu trong 40-50 phút đến khi cá mềm rục xương, nước sốt sánh mịn đậm đà."
       }
     ],
-    "tips": "Lót thanh mía dưới đáy nồi vừa chống cháy dính vừa tạo vị ngọt thanh thẩm thấu sâu làm mềm rục xương cá."
+    "tips": "Lót thanh mía dưới đáy nồi vừa chống cháy dính vừa tạo vị ngọt thanh thẩm thấu sâu làm mềm rục xương cá.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_027",
@@ -936,7 +1014,10 @@
         "content": "Hấp gà lửa vừa trong 25 phút. Thịt gà chín mềm quyện mùi thơm lừng của hành lá và gừng tươi. Chặt miếng chấm muối tiêu chanh."
       }
     ],
-    "tips": "Phủ kín hành lá lên toàn bộ thân gà giúp giữ trọn vẹn tinh dầu hành thơm ngát và độ ẩm mềm mọng nước của thịt."
+    "tips": "Phủ kín hành lá lên toàn bộ thân gà giúp giữ trọn vẹn tinh dầu hành thơm ngát và độ ẩm mềm mọng nước của thịt.",
+    "is_vegetarian": false,
+    "is_diet_friendly": true,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_028",
@@ -971,7 +1052,10 @@
         "content": "Thả bí đao vào đun sôi bùng khoảng 2 phút cho miếng bí vừa trong là chín tới. Nêm nước mắm vừa miệng, rắc ngò rí, hành lá và tiêu thơm."
       }
     ],
-    "tips": "Không nên nấu bí đao quá lâu trên bếp vì bí sẽ bị chua và nhũn nát mất độ giòn mát."
+    "tips": "Không nên nấu bí đao quá lâu trên bếp vì bí sẽ bị chua và nhũn nát mất độ giòn mát.",
+    "is_vegetarian": false,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_029",
@@ -1006,7 +1090,10 @@
         "content": "Cho thịt lên chảo rim lửa lớn cho săn lại, sau đó hạ lửa nhỏ liu riu đậy nắp để thịt tự tiết nước và ngấm sốt. Khi nước kho sánh kẹo lại bám đều quanh từng miếng thịt thì rắc hành lá và ớt."
       }
     ],
-    "tips": "Dần nhẹ sống dao lên miếng thịt nạc trước khi ướp giúp thịt ngấm sâu gia vị và mềm ngọt, hoàn toàn không bị khô xơ."
+    "tips": "Dần nhẹ sống dao lên miếng thịt nạc trước khi ướp giúp thịt ngấm sâu gia vị và mềm ngọt, hoàn toàn không bị khô xơ.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_030",
@@ -1040,7 +1127,10 @@
         "content": "Thả rau dền vào đun sôi trong 2 phút cho rau mềm và tiết nước canh màu đỏ tím bắt mắt. Nêm vừa vị rồi tắt bếp."
       }
     ],
-    "tips": "Rau dền rất mềm ngọt và nhanh chín, chỉ cần sôi bùng lại là tắt bếp ngay để rau không bị nhũn nát."
+    "tips": "Rau dền rất mềm ngọt và nhanh chín, chỉ cần sôi bùng lại là tắt bếp ngay để rau không bị nhũn nát.",
+    "is_vegetarian": false,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_031",
@@ -1075,7 +1165,10 @@
         "content": "Chắt bớt dầu, cho hỗn hợp sả ớt vào chảo phi vàng thơm giòn rụm trong 1-2 phút, sau đó trút đều lên đĩa đậu hũ chiên nóng hổi."
       }
     ],
-    "tips": "Phi riêng sả ớt rồi phủ lên đậu hũ giúp sả vàng ruộm giòn tan mà không bị cháy khét đắng."
+    "tips": "Phi riêng sả ớt rồi phủ lên đậu hũ giúp sả vàng ruộm giòn tan mà không bị cháy khét đắng.",
+    "is_vegetarian": true,
+    "is_diet_friendly": false,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_032",
@@ -1110,7 +1203,10 @@
         "content": "Lăn tôm qua một lớp mỏng bột chiên giòn, thả vào chảo chiên 3-4 phút đến khi tôm cong đỏ vỏ giòn rụm. Vớt ra đĩa trộn cùng sả chiên giòn."
       }
     ],
-    "tips": "Chiên sả trước sẽ tạo dầu thơm tự nhiên, khi thả tôm vào chiên sẽ thấm đượm hương thơm quyến rũ."
+    "tips": "Chiên sả trước sẽ tạo dầu thơm tự nhiên, khi thả tôm vào chiên sẽ thấm đượm hương thơm quyến rũ.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_033",
@@ -1143,7 +1239,10 @@
         "content": "Vớt trứng thả ngay vào tô nước đá lạnh 5 phút. Vỏ trứng sẽ tách rời dễ dàng, bóc vỏ trơn bóng không bị lem nhem."
       }
     ],
-    "tips": "Ngâm ngay vào tô nước đá sau khi luộc giúp ngừng quá trình chín và bóc vỏ dễ dàng chỉ trong 3 giây."
+    "tips": "Ngâm ngay vào tô nước đá sau khi luộc giúp ngừng quá trình chín và bóc vỏ dễ dàng chỉ trong 3 giây.",
+    "is_vegetarian": true,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_034",
@@ -1178,7 +1277,10 @@
         "content": "Đặt miếng thịt úp phần da xuống chảo dầu nông chiên lửa vừa. Đậy vung để chống bắn dầu. Khi da nổ phồng giòn rụm màu vàng ruộm thì lật chiên các mặt thịt cho chín đều."
       }
     ],
-    "tips": "Xăm da thật dày và quét giấm pha muối giúp bì nổ bung phồng xốp giòn rụm từng thớ."
+    "tips": "Xăm da thật dày và quét giấm pha muối giúp bì nổ bung phồng xốp giòn rụm từng thớ.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_035",
@@ -1213,7 +1315,10 @@
         "content": "Nướng trên bếp than hoa, nồi chiên không dầu (180°C trong 8 phút) hoặc áp chảo nóng. Trở đều hai mặt đến khi mực xoăn vàng thơm phức thì gắp ra ăn cùng muối tiêu chanh."
       }
     ],
-    "tips": "Không nướng mực quá lâu sẽ làm mực mất nước, bị teo nhỏ và mất đi vị giòn ngọt sần sật."
+    "tips": "Không nướng mực quá lâu sẽ làm mực mất nước, bị teo nhỏ và mất đi vị giòn ngọt sần sật.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_036",
@@ -1248,7 +1353,10 @@
         "content": "Thả cá đã chiên vào chảo sốt, hạ lửa nhỏ đảo nhanh tay cho lớp sốt mắm tỏi bám đều óng ả quanh thân cá rồi tắt bếp ngay."
       }
     ],
-    "tips": "Chiên cá thật giòn trước khi đảo sốt giúp cá ngấm sốt đậm đà mà vỏ ngoài vẫn giữ được độ giòn ngon."
+    "tips": "Chiên cá thật giòn trước khi đảo sốt giúp cá ngấm sốt đậm đà mà vỏ ngoài vẫn giữ được độ giòn ngon.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_037",
@@ -1283,7 +1391,10 @@
         "content": "Đun nóng chảo với 1 thìa dầu, đổ hỗn hợp trứng thịt vào láng đều. Đậy nắp lửa nhỏ 3 phút cho thịt chín tới rồi lật mặt chiên vàng thơm."
       }
     ],
-    "tips": "Xào săn thịt băm trước khi trộn vào trứng đảm bảo thịt bên trong chín đều thơm ngon mà trứng không bị cháy khét bên ngoài."
+    "tips": "Xào săn thịt băm trước khi trộn vào trứng đảm bảo thịt bên trong chín đều thơm ngon mà trứng không bị cháy khét bên ngoài.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_038",
@@ -1318,7 +1429,10 @@
         "content": "Phi thơm tỏi, cho khoai tây vào đảo cùng 1 thìa dầu hào và chút nước. Khi khoai chín bở mềm, trút thịt bò và hành lá vào đảo đều 30 giây rồi tắt bếp."
       }
     ],
-    "tips": "Chiên sơ khoai tây trước khi xào giúp cọng khoai giữ nguyên hình khối, không bị gãy nát khi đảo."
+    "tips": "Chiên sơ khoai tây trước khi xào giúp cọng khoai giữ nguyên hình khối, không bị gãy nát khi đảo.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_039",
@@ -1353,7 +1467,10 @@
         "content": "Xếp các cuộn bắp cải vào xửng hấp trong 15-20 phút đến khi thịt bên trong chín ngọt mọng nước. Nước hấp tiết ra có thể pha thêm chút dầu hào làm sốt rưới lên trên."
       }
     ],
-    "tips": "Lạng mỏng phần sống cứng của lá bắp cải giúp cuộn thịt tròn đều và lá mềm mướt không bị rách."
+    "tips": "Lạng mỏng phần sống cứng của lá bắp cải giúp cuộn thịt tròn đều và lá mềm mướt không bị rách.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_040",
@@ -1388,7 +1505,10 @@
         "content": "Hấp mực cách thủy trong 15 phút. Khi mực chín căng tròn, gắp ra cắt khoanh tròn vừa ăn, chấm nước mắm gừng ớt."
       }
     ],
-    "tips": "Chỉ nhồi nhân khoảng 2/3 thân mực vì khi hấp mực sẽ co rút lại, tránh làm bung rách thân mực."
+    "tips": "Chỉ nhồi nhân khoảng 2/3 thân mực vì khi hấp mực sẽ co rút lại, tránh làm bung rách thân mực.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_041",
@@ -1424,7 +1544,10 @@
         "content": "Nêm 2 thìa nước mắm ngon, 1.5 thìa đường, nước màu và ớt băm. Hạ lửa vừa rim liu riu đến khi nước sốt keo sánh phủ bóng đỏ au quanh từng con tôm và miếng thịt ba chỉ thì rắc hành lá và tiêu."
       }
     ],
-    "tips": "Rim thịt cháy cạnh trước rồi mới cho tôm vào giúp tôm săn chắc giòn ngọt mà không bị ra nước."
+    "tips": "Rim thịt cháy cạnh trước rồi mới cho tôm vào giúp tôm săn chắc giòn ngọt mà không bị ra nước.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_042",
@@ -1459,7 +1582,10 @@
         "content": "Gắp miếng đậu phụ vừa vớt từ chảo dầu còn đang nóng bỏng nhúng ngay vào bát nước mắm hành trong 3-5 giây rồi xếp ra đĩa."
       }
     ],
-    "tips": "Nhúng ngay khi đậu vừa rời chảo dầu còn nóng sôi sùng sục giúp miếng đậu hút trọn vẹn nước mắm hành vào tận ruột."
+    "tips": "Nhúng ngay khi đậu vừa rời chảo dầu còn nóng sôi sùng sục giúp miếng đậu hút trọn vẹn nước mắm hành vào tận ruột.",
+    "is_vegetarian": true,
+    "is_diet_friendly": false,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_043",
@@ -1496,7 +1622,10 @@
         "content": "Cho cà chua, đậu bắp và bạc hà vào đun sôi thêm 2 phút. Nêm nước mắm và chút đường cho vừa khẩu vị chua thanh ngọt hậu. Rắc ngò om và ngò gai."
       }
     ],
-    "tips": "Nấu cá nục với nước me sôi bùng giúp thịt cá thơm săn mà không hề bị tanh."
+    "tips": "Nấu cá nục với nước me sôi bùng giúp thịt cá thơm săn mà không hề bị tanh.",
+    "is_vegetarian": false,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_044",
@@ -1532,7 +1661,10 @@
         "content": "Pha 2 thìa nước mắm, 2 thìa đường, 1 thìa tương ớt và 1 thìa nước lọc. Phi thơm nhiều tỏi băm đến khi vàng giòn, đổ sốt vào đun sôi sền sệt. Trút gà vào đảo đều 1 phút cho sốt áo đều lớp vỏ giòn rồi tắt bếp."
       }
     ],
-    "tips": "Thêm 1 thìa tương ớt vào nước mắm giúp sốt có màu đỏ cam óng ánh và độ sánh kẹo tự nhiên."
+    "tips": "Thêm 1 thìa tương ớt vào nước mắm giúp sốt có màu đỏ cam óng ánh và độ sánh kẹo tự nhiên.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_045",
@@ -1567,7 +1699,10 @@
         "content": "Pha 2 thìa Gochujang, 1 thìa dầu mè, 1 thìa nước tương, 1 thìa đường và mè rang. Xới cơm nóng vào tô, xếp từng phần rau củ, đậu hũ và trứng xung quanh, rưới sốt Gochujang vào giữa rồi trộn đều thưởng thức."
       }
     ],
-    "tips": "Xào riêng từng loại rau củ giúp các thành phần giữ được màu sắc rực rỡ và hương vị đặc trưng riêng khi bày lên tô cơm."
+    "tips": "Xào riêng từng loại rau củ giúp các thành phần giữ được màu sắc rực rỡ và hương vị đặc trưng riêng khi bày lên tô cơm.",
+    "is_vegetarian": true,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_046",
@@ -1601,7 +1736,10 @@
         "content": "Thoa một lớp dầu mè mỏng lên lưỡi dao sắc và bề mặt cuộn kimbap. Cắt dứt khoát thành từng khoanh dày khoảng 1.5cm, rắc mè rang lên mặt."
       }
     ],
-    "tips": "Thoa dầu mè lên lưỡi dao trước khi cắt giúp lát cắt ngọt lịm, cơm không bị dính vào dao và mặt cắt bóng đẹp."
+    "tips": "Thoa dầu mè lên lưỡi dao trước khi cắt giúp lát cắt ngọt lịm, cơm không bị dính vào dao và mặt cắt bóng đẹp.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_047",
@@ -1636,7 +1774,10 @@
         "content": "Hạ lửa vừa, từ từ rót trứng vào nồi theo một chiều, đồng thời dùng đũa khuấy nhẹ theo vòng tròn để tạo vân trứng mây bồng bềnh đẹp mắt. Sôi lại 30 giây là tắt bếp, rắc hành lá và tiêu thơm."
       }
     ],
-    "tips": "Rót trứng từ từ qua đũa và khuấy nhẹ một chiều khi nước đang sôi lăn tăn giúp tạo thành những vân mây mỏng mịn bồng bềnh."
+    "tips": "Rót trứng từ từ qua đũa và khuấy nhẹ một chiều khi nước đang sôi lăn tăn giúp tạo thành những vân mây mỏng mịn bồng bềnh.",
+    "is_vegetarian": true,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_048",
@@ -1672,7 +1813,10 @@
         "content": "Phi thơm hành tỏi băm, đổ nước sốt vào đun sôi sánh lại. Trút sườn chiên vào đảo đều trên lửa nhỏ cho sốt áo đều óng ả quanh từng dẻ sườn trong 5-7 phút rồi tắt bếp, rắc hành lá."
       }
     ],
-    "tips": "Chiên sườn xém vàng trước khi đảo sốt giúp miếng sườn thơm nức, ngoài giòn dai trong mềm ngọt đậm đà."
+    "tips": "Chiên sườn xém vàng trước khi đảo sốt giúp miếng sườn thơm nức, ngoài giòn dai trong mềm ngọt đậm đà.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_049",
@@ -1707,7 +1851,10 @@
         "content": "Phi thơm tỏi, xào thịt bò tái chín trên lửa lớn trong 1 phút rồi múc ra đĩa. Cho giá đỗ vào xào nhanh 1 phút trên lửa lớn với chút hạt nêm, trút thịt bò và hành lá vào đảo đều 30 giây rồi tắt bếp ngay."
       }
     ],
-    "tips": "Xào giá đỗ thật nhanh trên lửa lớn để cọng giá mọng nước, giòn ngọt tự nhiên mà không bị ra nước nhũn."
+    "tips": "Xào giá đỗ thật nhanh trên lửa lớn để cọng giá mọng nước, giòn ngọt tự nhiên mà không bị ra nước nhũn.",
+    "is_vegetarian": false,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_050",
@@ -1743,7 +1890,10 @@
         "content": "Thả bí đỏ vào nấu thêm 10 phút đến khi bí chín bở mềm. Nêm nước mắm và hạt nêm cho vừa miệng. Tắt bếp, rắc ngò rí, hành lá và tiêu thơm."
       }
     ],
-    "tips": "Cắt bí đỏ miếng dày và chỉ nấu thêm 10 phút sau khi sườn đã mềm để giữ nguyên vẹn miếng bí bở bùi, không làm đục nước canh."
+    "tips": "Cắt bí đỏ miếng dày và chỉ nấu thêm 10 phút sau khi sườn đã mềm để giữ nguyên vẹn miếng bí bở bùi, không làm đục nước canh.",
+    "is_vegetarian": false,
+    "is_diet_friendly": true,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_051",
@@ -1779,7 +1929,10 @@
         "content": "Phi thơm hành tím, xào nhuyễn cà chua với 1 thìa nước mắm và 1 thìa đường. Cho đậu hũ vào chảo sốt, thêm chút nước đun nhỏ lửa 10 phút cho đậu và thịt ngấm đều sốt cà. Rắc hành lá và tiêu."
       }
     ],
-    "tips": "Chiên áp chảo mặt nhân thịt trước giúp nhân thịt săn chắc và không bị rơi bung ra khi sốt cà chua."
+    "tips": "Chiên áp chảo mặt nhân thịt trước giúp nhân thịt săn chắc và không bị rơi bung ra khi sốt cà chua.",
+    "is_vegetarian": false,
+    "is_diet_friendly": false,
+    "is_quick_cook": false
   },
   {
     "recipe_id": "rec_052",
@@ -1814,7 +1967,10 @@
         "content": "Phi thơm tỏi băm, xào tôm săn hồng trong 1-2 phút. Trút bông cải và ớt chuông vào đảo đều trên lửa lớn. Nêm 1.5 thìa dầu hào, hạt nêm vừa ăn. Đảo đều 1 phút rồi rưới chút dầu mè tắt bếp."
       }
     ],
-    "tips": "Chần bông cải và ngâm nước đá trước khi xào giúp bông cải xanh mướt óng ả và giòn sần sật."
+    "tips": "Chần bông cải và ngâm nước đá trước khi xào giúp bông cải xanh mướt óng ả và giòn sần sật.",
+    "is_vegetarian": false,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   },
   {
     "recipe_id": "rec_053",
@@ -1850,6 +2006,9 @@
         "content": "Cho nốt phần cà chua còn lại vào nồi. Khi nước sôi bùng, thả thịt bò vào đảo nhẹ cho thịt chín mềm tái chín trong 1 phút rồi tắt bếp ngay để thịt không bị dai. Múc ra tô rắc hành ngò và tiêu."
       }
     ],
-    "tips": "Cho thịt bò vào khi nước đang sôi thật mạnh và tắt bếp ngay sau 1 phút để thịt bò mềm ngọt tuyệt đối, không bị khô dai."
+    "tips": "Cho thịt bò vào khi nước đang sôi thật mạnh và tắt bếp ngay sau 1 phút để thịt bò mềm ngọt tuyệt đối, không bị khô dai.",
+    "is_vegetarian": false,
+    "is_diet_friendly": true,
+    "is_quick_cook": true
   }
 ]

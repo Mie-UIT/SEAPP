@@ -71,7 +71,12 @@
       "category": "Trứng",
       "safe_days": 28,
       "default_unit": "quả",
-      "base_nutrition": { "calories": 14, "protein": 1.2, "fat": 1, "carbs": 0 }
+      "base_nutrition": {
+        "calories": 14,
+        "protein": 1.2,
+        "fat": 1,
+        "carbs": 0
+      }
     },
     {
       "id": "ing_007",
@@ -664,7 +669,12 @@
       "category": "Rau củ",
       "safe_days": 7,
       "default_unit": "khúc",
-      "base_nutrition": { "calories": 20, "protein": 0, "fat": 0, "carbs": 5 }
+      "base_nutrition": {
+        "calories": 20,
+        "protein": 0,
+        "fat": 0,
+        "carbs": 5
+      }
     },
     {
       "id": "ing_053",
@@ -672,7 +682,12 @@
       "category": "Rau củ",
       "safe_days": 10,
       "default_unit": "quả",
-      "base_nutrition": { "calories": 130, "protein": 4, "fat": 2, "carbs": 30 }
+      "base_nutrition": {
+        "calories": 130,
+        "protein": 4,
+        "fat": 2,
+        "carbs": 30
+      }
     },
     {
       "id": "ing_054",
@@ -706,7 +721,12 @@
       "category": "Rau củ",
       "safe_days": 14,
       "default_unit": "củ",
-      "base_nutrition": { "calories": 110, "protein": 3, "fat": 0, "carbs": 26 }
+      "base_nutrition": {
+        "calories": 110,
+        "protein": 3,
+        "fat": 0,
+        "carbs": 26
+      }
     },
     {
       "id": "ing_057",
@@ -753,7 +773,12 @@
       "category": "Thịt",
       "safe_days": 3,
       "default_unit": "cái",
-      "base_nutrition": { "calories": 170, "protein": 19, "fat": 9, "carbs": 0 }
+      "base_nutrition": {
+        "calories": 170,
+        "protein": 19,
+        "fat": 9,
+        "carbs": 0
+      }
     },
     {
       "id": "ing_061",
@@ -761,7 +786,12 @@
       "category": "Rau củ",
       "safe_days": 7,
       "default_unit": "quả",
-      "base_nutrition": { "calories": 30, "protein": 1, "fat": 0.3, "carbs": 7 }
+      "base_nutrition": {
+        "calories": 30,
+        "protein": 1,
+        "fat": 0.3,
+        "carbs": 7
+      }
     },
     {
       "id": "ing_062",
@@ -782,7 +812,12 @@
       "category": "Thịt",
       "safe_days": 14,
       "default_unit": "cây",
-      "base_nutrition": { "calories": 130, "protein": 5, "fat": 11, "carbs": 2 }
+      "base_nutrition": {
+        "calories": 130,
+        "protein": 5,
+        "fat": 11,
+        "carbs": 2
+      }
     }
   ],
   "recipes": [
@@ -798,11 +833,27 @@
         "carbs": 12.2
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_001", "amount": 300 },
-        { "ingredient_id": "ing_002", "amount": 150 },
-        { "ingredient_id": "ing_003", "amount": 1 },
-        { "ingredient_id": "ing_004", "amount": 2 }
-      ]
+        {
+          "ingredient_id": "ing_001",
+          "amount": 300
+        },
+        {
+          "ingredient_id": "ing_002",
+          "amount": 150
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 2
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 15,
+      "is_quick_cook": true
     },
     {
       "id": "rec_002",
@@ -816,11 +867,27 @@
         "carbs": 13
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_005", "amount": 300 },
-        { "ingredient_id": "ing_006", "amount": 20 },
-        { "ingredient_id": "ing_007", "amount": 1 },
-        { "ingredient_id": "ing_008", "amount": 1 }
-      ]
+        {
+          "ingredient_id": "ing_005",
+          "amount": 300
+        },
+        {
+          "ingredient_id": "ing_006",
+          "amount": 20
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_008",
+          "amount": 1
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 30,
+      "is_quick_cook": false
     },
     {
       "id": "rec_003",
@@ -834,12 +901,31 @@
         "carbs": 6.5
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_009", "amount": 300 },
-        { "ingredient_id": "ing_010", "amount": 200 },
-        { "ingredient_id": "ing_007", "amount": 1 },
-        { "ingredient_id": "ing_003", "amount": 1 },
-        { "ingredient_id": "ing_011", "amount": 1 }
-      ]
+        {
+          "ingredient_id": "ing_009",
+          "amount": 300
+        },
+        {
+          "ingredient_id": "ing_010",
+          "amount": 200
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_011",
+          "amount": 1
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 12,
+      "is_quick_cook": true
     },
     {
       "id": "rec_004",
@@ -853,9 +939,19 @@
         "carbs": 21.6
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_012", "amount": 1 },
-        { "ingredient_id": "ing_004", "amount": 5 }
-      ]
+        {
+          "ingredient_id": "ing_012",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 5
+        }
+      ],
+      "is_vegetarian": true,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 8,
+      "is_quick_cook": true
     },
     {
       "id": "rec_005",
@@ -869,11 +965,27 @@
         "carbs": 324
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_013", "amount": 2000 },
-        { "ingredient_id": "ing_014", "amount": 1 },
-        { "ingredient_id": "ing_004", "amount": 25 },
-        { "ingredient_id": "ing_008", "amount": 10 }
-      ]
+        {
+          "ingredient_id": "ing_013",
+          "amount": 2000
+        },
+        {
+          "ingredient_id": "ing_014",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 25
+        },
+        {
+          "ingredient_id": "ing_008",
+          "amount": 10
+        }
+      ],
+      "is_vegetarian": true,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 5,
+      "is_quick_cook": true
     },
     {
       "id": "rec_006",
@@ -887,13 +999,35 @@
         "carbs": 77
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_015", "amount": 400 },
-        { "ingredient_id": "ing_016", "amount": 0.5 },
-        { "ingredient_id": "ing_003", "amount": 2 },
-        { "ingredient_id": "ing_004", "amount": 3 },
-        { "ingredient_id": "ing_008", "amount": 2 },
-        { "ingredient_id": "ing_007", "amount": 2 }
-      ]
+        {
+          "ingredient_id": "ing_015",
+          "amount": 400
+        },
+        {
+          "ingredient_id": "ing_016",
+          "amount": 0.5
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 3
+        },
+        {
+          "ingredient_id": "ing_008",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 2
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 25,
+      "is_quick_cook": false
     },
     {
       "id": "rec_007",
@@ -907,16 +1041,47 @@
         "carbs": 260
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_017", "amount": 1000 },
-        { "ingredient_id": "ing_018", "amount": 200 },
-        { "ingredient_id": "ing_016", "amount": 0.2 },
-        { "ingredient_id": "ing_019", "amount": 100 },
-        { "ingredient_id": "ing_004", "amount": 2 },
-        { "ingredient_id": "ing_008", "amount": 1 },
-        { "ingredient_id": "ing_020", "amount": 200 },
-        { "ingredient_id": "ing_021", "amount": 100 },
-        { "ingredient_id": "ing_022", "amount": 1000 }
-      ]
+        {
+          "ingredient_id": "ing_017",
+          "amount": 1000
+        },
+        {
+          "ingredient_id": "ing_018",
+          "amount": 200
+        },
+        {
+          "ingredient_id": "ing_016",
+          "amount": 0.2
+        },
+        {
+          "ingredient_id": "ing_019",
+          "amount": 100
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_008",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_020",
+          "amount": 200
+        },
+        {
+          "ingredient_id": "ing_021",
+          "amount": 100
+        },
+        {
+          "ingredient_id": "ing_022",
+          "amount": 1000
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 20,
+      "is_quick_cook": false
     },
     {
       "id": "rec_008",
@@ -930,11 +1095,27 @@
         "carbs": 55
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_023", "amount": 500 },
-        { "ingredient_id": "ing_024", "amount": 1 },
-        { "ingredient_id": "ing_004", "amount": 10 },
-        { "ingredient_id": "ing_008", "amount": 5 }
-      ]
+        {
+          "ingredient_id": "ing_023",
+          "amount": 500
+        },
+        {
+          "ingredient_id": "ing_024",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 10
+        },
+        {
+          "ingredient_id": "ing_008",
+          "amount": 5
+        }
+      ],
+      "is_vegetarian": true,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 5,
+      "is_quick_cook": true
     },
     {
       "id": "rec_009",
@@ -948,13 +1129,35 @@
         "carbs": 25
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_005", "amount": 500 },
-        { "ingredient_id": "ing_025", "amount": 5 },
-        { "ingredient_id": "ing_026", "amount": 400 },
-        { "ingredient_id": "ing_003", "amount": 3 },
-        { "ingredient_id": "ing_004", "amount": 3 },
-        { "ingredient_id": "ing_007", "amount": 1 }
-      ]
+        {
+          "ingredient_id": "ing_005",
+          "amount": 500
+        },
+        {
+          "ingredient_id": "ing_025",
+          "amount": 5
+        },
+        {
+          "ingredient_id": "ing_026",
+          "amount": 400
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 3
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 3
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 1
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 50,
+      "is_quick_cook": false
     },
     {
       "id": "rec_010",
@@ -968,12 +1171,31 @@
         "carbs": 10
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_027", "amount": 100 },
-        { "ingredient_id": "ing_028", "amount": 1 },
-        { "ingredient_id": "ing_003", "amount": 1 },
-        { "ingredient_id": "ing_007", "amount": 1 },
-        { "ingredient_id": "ing_029", "amount": 1 }
-      ]
+        {
+          "ingredient_id": "ing_027",
+          "amount": 100
+        },
+        {
+          "ingredient_id": "ing_028",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_029",
+          "amount": 1
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 10,
+      "is_quick_cook": true
     },
     {
       "id": "rec_011",
@@ -987,10 +1209,23 @@
         "carbs": 10
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_030", "amount": 500 },
-        { "ingredient_id": "ing_011", "amount": 1 },
-        { "ingredient_id": "ing_024", "amount": 1 }
-      ]
+        {
+          "ingredient_id": "ing_030",
+          "amount": 500
+        },
+        {
+          "ingredient_id": "ing_011",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_024",
+          "amount": 1
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 15,
+      "is_quick_cook": true
     },
     {
       "id": "rec_012",
@@ -1004,13 +1239,35 @@
         "carbs": 38
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_031", "amount": 250 },
-        { "ingredient_id": "ing_032", "amount": 200 },
-        { "ingredient_id": "ing_033", "amount": 200 },
-        { "ingredient_id": "ing_014", "amount": 1 },
-        { "ingredient_id": "ing_004", "amount": 10 },
-        { "ingredient_id": "ing_007", "amount": 2 }
-      ]
+        {
+          "ingredient_id": "ing_031",
+          "amount": 250
+        },
+        {
+          "ingredient_id": "ing_032",
+          "amount": 200
+        },
+        {
+          "ingredient_id": "ing_033",
+          "amount": 200
+        },
+        {
+          "ingredient_id": "ing_014",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 10
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 2
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 10,
+      "is_quick_cook": true
     },
     {
       "id": "rec_013",
@@ -1024,13 +1281,35 @@
         "carbs": 12
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_025", "amount": 6 },
-        { "ingredient_id": "ing_034", "amount": 100 },
-        { "ingredient_id": "ing_010", "amount": 150 },
-        { "ingredient_id": "ing_003", "amount": 2 },
-        { "ingredient_id": "ing_004", "amount": 2 },
-        { "ingredient_id": "ing_007", "amount": 1 }
-      ]
+        {
+          "ingredient_id": "ing_025",
+          "amount": 6
+        },
+        {
+          "ingredient_id": "ing_034",
+          "amount": 100
+        },
+        {
+          "ingredient_id": "ing_010",
+          "amount": 150
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 1
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 20,
+      "is_quick_cook": false
     },
     {
       "id": "rec_014",
@@ -1044,12 +1323,31 @@
         "carbs": 55
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_035", "amount": 1 },
-        { "ingredient_id": "ing_027", "amount": 300 },
-        { "ingredient_id": "ing_036", "amount": 1 },
-        { "ingredient_id": "ing_003", "amount": 2 },
-        { "ingredient_id": "ing_007", "amount": 2 }
-      ]
+        {
+          "ingredient_id": "ing_035",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_027",
+          "amount": 300
+        },
+        {
+          "ingredient_id": "ing_036",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 2
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 15,
+      "is_quick_cook": true
     },
     {
       "id": "rec_015",
@@ -1063,12 +1361,31 @@
         "carbs": 15
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_005", "amount": 400 },
-        { "ingredient_id": "ing_007", "amount": 2 },
-        { "ingredient_id": "ing_003", "amount": 2 },
-        { "ingredient_id": "ing_004", "amount": 3 },
-        { "ingredient_id": "ing_008", "amount": 2 }
-      ]
+        {
+          "ingredient_id": "ing_005",
+          "amount": 400
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 3
+        },
+        {
+          "ingredient_id": "ing_008",
+          "amount": 2
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 20,
+      "is_quick_cook": false
     },
     {
       "id": "rec_016",
@@ -1082,12 +1399,31 @@
         "carbs": 185
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_037", "amount": 500 },
-        { "ingredient_id": "ing_038", "amount": 1000 },
-        { "ingredient_id": "ing_014", "amount": 2 },
-        { "ingredient_id": "ing_003", "amount": 2 },
-        { "ingredient_id": "ing_029", "amount": 3 }
-      ]
+        {
+          "ingredient_id": "ing_037",
+          "amount": 500
+        },
+        {
+          "ingredient_id": "ing_038",
+          "amount": 1000
+        },
+        {
+          "ingredient_id": "ing_014",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_029",
+          "amount": 3
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 35,
+      "is_quick_cook": false
     },
     {
       "id": "rec_017",
@@ -1101,10 +1437,23 @@
         "carbs": 15
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_009", "amount": 300 },
-        { "ingredient_id": "ing_014", "amount": 1 },
-        { "ingredient_id": "ing_004", "amount": 5 }
-      ]
+        {
+          "ingredient_id": "ing_009",
+          "amount": 300
+        },
+        {
+          "ingredient_id": "ing_014",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 5
+        }
+      ],
+      "is_vegetarian": true,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 6,
+      "is_quick_cook": true
     },
     {
       "id": "rec_018",
@@ -1118,13 +1467,35 @@
         "carbs": 22
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_039", "amount": 2 },
-        { "ingredient_id": "ing_019", "amount": 200 },
-        { "ingredient_id": "ing_003", "amount": 1 },
-        { "ingredient_id": "ing_004", "amount": 2 },
-        { "ingredient_id": "ing_007", "amount": 1 },
-        { "ingredient_id": "ing_029", "amount": 1 }
-      ]
+        {
+          "ingredient_id": "ing_039",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_019",
+          "amount": 200
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_029",
+          "amount": 1
+        }
+      ],
+      "is_vegetarian": true,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 12,
+      "is_quick_cook": true
     },
     {
       "id": "rec_019",
@@ -1138,11 +1509,27 @@
         "carbs": 24
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_040", "amount": 250 },
-        { "ingredient_id": "ing_041", "amount": 200 },
-        { "ingredient_id": "ing_014", "amount": 1 },
-        { "ingredient_id": "ing_007", "amount": 2 }
-      ]
+        {
+          "ingredient_id": "ing_040",
+          "amount": 250
+        },
+        {
+          "ingredient_id": "ing_041",
+          "amount": 200
+        },
+        {
+          "ingredient_id": "ing_014",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 2
+        }
+      ],
+      "is_vegetarian": true,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 8,
+      "is_quick_cook": true
     },
     {
       "id": "rec_020",
@@ -1156,11 +1543,27 @@
         "carbs": 12
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_042", "amount": 50 },
-        { "ingredient_id": "ing_039", "amount": 2 },
-        { "ingredient_id": "ing_004", "amount": 3 },
-        { "ingredient_id": "ing_007", "amount": 5 }
-      ]
+        {
+          "ingredient_id": "ing_042",
+          "amount": 50
+        },
+        {
+          "ingredient_id": "ing_039",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 3
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 5
+        }
+      ],
+      "is_vegetarian": true,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 10,
+      "is_quick_cook": true
     },
     {
       "id": "rec_021",
@@ -1174,14 +1577,39 @@
         "carbs": 2
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_043", "amount": 1500 },
-        { "ingredient_id": "ing_044", "amount": 50 },
-        { "ingredient_id": "ing_045", "amount": 3 },
-        { "ingredient_id": "ing_008", "amount": 2 },
-        { "ingredient_id": "ing_011", "amount": 1 },
-        { "ingredient_id": "ing_003", "amount": 4 },
-        { "ingredient_id": "ing_024", "amount": 1 }
-      ]
+        {
+          "ingredient_id": "ing_043",
+          "amount": 1500
+        },
+        {
+          "ingredient_id": "ing_044",
+          "amount": 50
+        },
+        {
+          "ingredient_id": "ing_045",
+          "amount": 3
+        },
+        {
+          "ingredient_id": "ing_008",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_011",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 4
+        },
+        {
+          "ingredient_id": "ing_024",
+          "amount": 1
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 30,
+      "is_quick_cook": false
     },
     {
       "id": "rec_022",
@@ -1195,15 +1623,43 @@
         "carbs": 12
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_043", "amount": 1500 },
-        { "ingredient_id": "ing_014", "amount": 1 },
-        { "ingredient_id": "ing_046", "amount": 1 },
-        { "ingredient_id": "ing_024", "amount": 0.5 },
-        { "ingredient_id": "ing_047", "amount": 1 },
-        { "ingredient_id": "ing_048", "amount": 1 },
-        { "ingredient_id": "ing_004", "amount": 3 },
-        { "ingredient_id": "ing_008", "amount": 2 }
-      ]
+        {
+          "ingredient_id": "ing_043",
+          "amount": 1500
+        },
+        {
+          "ingredient_id": "ing_014",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_046",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_024",
+          "amount": 0.5
+        },
+        {
+          "ingredient_id": "ing_047",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_048",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 3
+        },
+        {
+          "ingredient_id": "ing_008",
+          "amount": 2
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 15,
+      "is_quick_cook": true
     },
     {
       "id": "rec_023",
@@ -1217,12 +1673,31 @@
         "carbs": 40
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_049", "amount": 600 },
-        { "ingredient_id": "ing_050", "amount": 800 },
-        { "ingredient_id": "ing_007", "amount": 2 },
-        { "ingredient_id": "ing_029", "amount": 2 },
-        { "ingredient_id": "ing_003", "amount": 3 }
-      ]
+        {
+          "ingredient_id": "ing_049",
+          "amount": 600
+        },
+        {
+          "ingredient_id": "ing_050",
+          "amount": 800
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_029",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 3
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 45,
+      "is_quick_cook": false
     },
     {
       "id": "rec_024",
@@ -1235,7 +1710,16 @@
         "fat": 0,
         "carbs": 12
       },
-      "ingredients_required": [{ "ingredient_id": "ing_012", "amount": 1 }]
+      "ingredients_required": [
+        {
+          "ingredient_id": "ing_012",
+          "amount": 1
+        }
+      ],
+      "is_vegetarian": true,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 5,
+      "is_quick_cook": true
     },
     {
       "id": "rec_025",
@@ -1249,10 +1733,23 @@
         "carbs": 5
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_025", "amount": 3 },
-        { "ingredient_id": "ing_003", "amount": 2 },
-        { "ingredient_id": "ing_007", "amount": 2 }
-      ]
+        {
+          "ingredient_id": "ing_025",
+          "amount": 3
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 2
+        }
+      ],
+      "is_vegetarian": true,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 5,
+      "is_quick_cook": true
     },
     {
       "id": "rec_026",
@@ -1266,14 +1763,39 @@
         "carbs": 60
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_051", "amount": 500 },
-        { "ingredient_id": "ing_052", "amount": 2 },
-        { "ingredient_id": "ing_019", "amount": 200 },
-        { "ingredient_id": "ing_026", "amount": 500 },
-        { "ingredient_id": "ing_003", "amount": 2 },
-        { "ingredient_id": "ing_004", "amount": 3 },
-        { "ingredient_id": "ing_008", "amount": 2 }
-      ]
+        {
+          "ingredient_id": "ing_051",
+          "amount": 500
+        },
+        {
+          "ingredient_id": "ing_052",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_019",
+          "amount": 200
+        },
+        {
+          "ingredient_id": "ing_026",
+          "amount": 500
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 3
+        },
+        {
+          "ingredient_id": "ing_008",
+          "amount": 2
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 40,
+      "is_quick_cook": false
     },
     {
       "id": "rec_027",
@@ -1287,11 +1809,27 @@
         "carbs": 5
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_043", "amount": 1200 },
-        { "ingredient_id": "ing_011", "amount": 1 },
-        { "ingredient_id": "ing_003", "amount": 2 },
-        { "ingredient_id": "ing_007", "amount": 10 }
-      ]
+        {
+          "ingredient_id": "ing_043",
+          "amount": 1200
+        },
+        {
+          "ingredient_id": "ing_011",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 10
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 25,
+      "is_quick_cook": false
     },
     {
       "id": "rec_028",
@@ -1305,12 +1843,31 @@
         "carbs": 15
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_053", "amount": 1 },
-        { "ingredient_id": "ing_027", "amount": 100 },
-        { "ingredient_id": "ing_003", "amount": 2 },
-        { "ingredient_id": "ing_007", "amount": 2 },
-        { "ingredient_id": "ing_029", "amount": 2 }
-      ]
+        {
+          "ingredient_id": "ing_053",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_027",
+          "amount": 100
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_029",
+          "amount": 2
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 12,
+      "is_quick_cook": true
     },
     {
       "id": "rec_029",
@@ -1324,11 +1881,27 @@
         "carbs": 40
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_002", "amount": 500 },
-        { "ingredient_id": "ing_007", "amount": 2 },
-        { "ingredient_id": "ing_003", "amount": 2 },
-        { "ingredient_id": "ing_008", "amount": 2 }
-      ]
+        {
+          "ingredient_id": "ing_002",
+          "amount": 500
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_008",
+          "amount": 2
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 20,
+      "is_quick_cook": false
     },
     {
       "id": "rec_030",
@@ -1342,13 +1915,35 @@
         "carbs": 10
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_054", "amount": 1 },
-        { "ingredient_id": "ing_027", "amount": 100 },
-        { "ingredient_id": "ing_007", "amount": 2 },
-        { "ingredient_id": "ing_029", "amount": 2 },
-        { "ingredient_id": "ing_003", "amount": 1 },
-        { "ingredient_id": "ing_004", "amount": 2 }
-      ]
+        {
+          "ingredient_id": "ing_054",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_027",
+          "amount": 100
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_029",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 2
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 8,
+      "is_quick_cook": true
     },
     {
       "id": "rec_031",
@@ -1362,11 +1957,27 @@
         "carbs": 15
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_039", "amount": 5 },
-        { "ingredient_id": "ing_045", "amount": 3 },
-        { "ingredient_id": "ing_004", "amount": 5 },
-        { "ingredient_id": "ing_008", "amount": 2 }
-      ]
+        {
+          "ingredient_id": "ing_039",
+          "amount": 5
+        },
+        {
+          "ingredient_id": "ing_045",
+          "amount": 3
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 5
+        },
+        {
+          "ingredient_id": "ing_008",
+          "amount": 2
+        }
+      ],
+      "is_vegetarian": true,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 12,
+      "is_quick_cook": true
     },
     {
       "id": "rec_032",
@@ -1380,9 +1991,19 @@
         "carbs": 8
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_027", "amount": 500 },
-        { "ingredient_id": "ing_045", "amount": 4 }
-      ]
+        {
+          "ingredient_id": "ing_027",
+          "amount": 500
+        },
+        {
+          "ingredient_id": "ing_045",
+          "amount": 4
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 10,
+      "is_quick_cook": true
     },
     {
       "id": "rec_033",
@@ -1395,7 +2016,16 @@
         "fat": 20,
         "carbs": 2
       },
-      "ingredients_required": [{ "ingredient_id": "ing_025", "amount": 4 }]
+      "ingredients_required": [
+        {
+          "ingredient_id": "ing_025",
+          "amount": 4
+        }
+      ],
+      "is_vegetarian": true,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 8,
+      "is_quick_cook": true
     },
     {
       "id": "rec_034",
@@ -1409,13 +2039,35 @@
         "carbs": 15
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_005", "amount": 1000 },
-        { "ingredient_id": "ing_004", "amount": 3 },
-        { "ingredient_id": "ing_024", "amount": 0.5 },
-        { "ingredient_id": "ing_011", "amount": 1 },
-        { "ingredient_id": "ing_003", "amount": 2 },
-        { "ingredient_id": "ing_046", "amount": 0.5 }
-      ]
+        {
+          "ingredient_id": "ing_005",
+          "amount": 1000
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 3
+        },
+        {
+          "ingredient_id": "ing_024",
+          "amount": 0.5
+        },
+        {
+          "ingredient_id": "ing_011",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_046",
+          "amount": 0.5
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 30,
+      "is_quick_cook": false
     },
     {
       "id": "rec_035",
@@ -1428,7 +2080,16 @@
         "fat": 12,
         "carbs": 5
       },
-      "ingredients_required": [{ "ingredient_id": "ing_055", "amount": 500 }]
+      "ingredients_required": [
+        {
+          "ingredient_id": "ing_055",
+          "amount": 500
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 10,
+      "is_quick_cook": true
     },
     {
       "id": "rec_036",
@@ -1442,12 +2103,31 @@
         "carbs": 12
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_051", "amount": 400 },
-        { "ingredient_id": "ing_008", "amount": 1 },
-        { "ingredient_id": "ing_004", "amount": 3 },
-        { "ingredient_id": "ing_003", "amount": 1 },
-        { "ingredient_id": "ing_011", "amount": 0.5 }
-      ]
+        {
+          "ingredient_id": "ing_051",
+          "amount": 400
+        },
+        {
+          "ingredient_id": "ing_008",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 3
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_011",
+          "amount": 0.5
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 15,
+      "is_quick_cook": true
     },
     {
       "id": "rec_037",
@@ -1461,11 +2141,27 @@
         "carbs": 6
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_006", "amount": 100 },
-        { "ingredient_id": "ing_025", "amount": 4 },
-        { "ingredient_id": "ing_007", "amount": 2 },
-        { "ingredient_id": "ing_003", "amount": 2 }
-      ]
+        {
+          "ingredient_id": "ing_006",
+          "amount": 100
+        },
+        {
+          "ingredient_id": "ing_025",
+          "amount": 4
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 2
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 8,
+      "is_quick_cook": true
     },
     {
       "id": "rec_038",
@@ -1479,11 +2175,27 @@
         "carbs": 35
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_001", "amount": 200 },
-        { "ingredient_id": "ing_056", "amount": 3 },
-        { "ingredient_id": "ing_004", "amount": 10 },
-        { "ingredient_id": "ing_007", "amount": 2 }
-      ]
+        {
+          "ingredient_id": "ing_001",
+          "amount": 200
+        },
+        {
+          "ingredient_id": "ing_056",
+          "amount": 3
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 10
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 2
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 12,
+      "is_quick_cook": true
     },
     {
       "id": "rec_039",
@@ -1497,11 +2209,27 @@
         "carbs": 12
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_006", "amount": 300 },
-        { "ingredient_id": "ing_015", "amount": 0.5 },
-        { "ingredient_id": "ing_007", "amount": 5 },
-        { "ingredient_id": "ing_003", "amount": 3 }
-      ]
+        {
+          "ingredient_id": "ing_006",
+          "amount": 300
+        },
+        {
+          "ingredient_id": "ing_015",
+          "amount": 0.5
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 5
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 3
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 20,
+      "is_quick_cook": false
     },
     {
       "id": "rec_040",
@@ -1515,14 +2243,39 @@
         "carbs": 8
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_028", "amount": 2 },
-        { "ingredient_id": "ing_027", "amount": 50 },
-        { "ingredient_id": "ing_006", "amount": 100 },
-        { "ingredient_id": "ing_057", "amount": 100 },
-        { "ingredient_id": "ing_040", "amount": 20 },
-        { "ingredient_id": "ing_007", "amount": 2 },
-        { "ingredient_id": "ing_003", "amount": 2 }
-      ]
+        {
+          "ingredient_id": "ing_028",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_027",
+          "amount": 50
+        },
+        {
+          "ingredient_id": "ing_006",
+          "amount": 100
+        },
+        {
+          "ingredient_id": "ing_057",
+          "amount": 100
+        },
+        {
+          "ingredient_id": "ing_040",
+          "amount": 20
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 2
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 20,
+      "is_quick_cook": false
     },
     {
       "id": "rec_041",
@@ -1536,11 +2289,27 @@
         "carbs": 5
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_005", "amount": 600 },
-        { "ingredient_id": "ing_027", "amount": 200 },
-        { "ingredient_id": "ing_008", "amount": 2 },
-        { "ingredient_id": "ing_004", "amount": 5 }
-      ]
+        {
+          "ingredient_id": "ing_005",
+          "amount": 600
+        },
+        {
+          "ingredient_id": "ing_027",
+          "amount": 200
+        },
+        {
+          "ingredient_id": "ing_008",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 5
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 20,
+      "is_quick_cook": false
     },
     {
       "id": "rec_042",
@@ -1554,11 +2323,27 @@
         "carbs": 8
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_039", "amount": 6 },
-        { "ingredient_id": "ing_007", "amount": 20 },
-        { "ingredient_id": "ing_008", "amount": 2 },
-        { "ingredient_id": "ing_058", "amount": 30 }
-      ]
+        {
+          "ingredient_id": "ing_039",
+          "amount": 6
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 20
+        },
+        {
+          "ingredient_id": "ing_008",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_058",
+          "amount": 30
+        }
+      ],
+      "is_vegetarian": true,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 10,
+      "is_quick_cook": true
     },
     {
       "id": "rec_043",
@@ -1572,12 +2357,31 @@
         "carbs": 18
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_051", "amount": 600 },
-        { "ingredient_id": "ing_019", "amount": 100 },
-        { "ingredient_id": "ing_020", "amount": 0.25 },
-        { "ingredient_id": "ing_059", "amount": 4 },
-        { "ingredient_id": "ing_007", "amount": 4 }
-      ]
+        {
+          "ingredient_id": "ing_051",
+          "amount": 600
+        },
+        {
+          "ingredient_id": "ing_019",
+          "amount": 100
+        },
+        {
+          "ingredient_id": "ing_020",
+          "amount": 0.25
+        },
+        {
+          "ingredient_id": "ing_059",
+          "amount": 4
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 4
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 15,
+      "is_quick_cook": true
     },
     {
       "id": "rec_044",
@@ -1591,12 +2395,31 @@
         "carbs": 15
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_060", "amount": 6 },
-        { "ingredient_id": "ing_004", "amount": 10 },
-        { "ingredient_id": "ing_008", "amount": 1 },
-        { "ingredient_id": "ing_003", "amount": 2 },
-        { "ingredient_id": "ing_045", "amount": 1 }
-      ]
+        {
+          "ingredient_id": "ing_060",
+          "amount": 6
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 10
+        },
+        {
+          "ingredient_id": "ing_008",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_045",
+          "amount": 1
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 20,
+      "is_quick_cook": false
     },
     {
       "id": "rec_045",
@@ -1610,15 +2433,43 @@
         "carbs": 85
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_038", "amount": 200 },
-        { "ingredient_id": "ing_039", "amount": 5 },
-        { "ingredient_id": "ing_025", "amount": 4 },
-        { "ingredient_id": "ing_061", "amount": 0.5 },
-        { "ingredient_id": "ing_013", "amount": 1 },
-        { "ingredient_id": "ing_021", "amount": 0.5 },
-        { "ingredient_id": "ing_063", "amount": 100 },
-        { "ingredient_id": "ing_030", "amount": 1 }
-      ]
+        {
+          "ingredient_id": "ing_038",
+          "amount": 200
+        },
+        {
+          "ingredient_id": "ing_039",
+          "amount": 5
+        },
+        {
+          "ingredient_id": "ing_025",
+          "amount": 4
+        },
+        {
+          "ingredient_id": "ing_061",
+          "amount": 0.5
+        },
+        {
+          "ingredient_id": "ing_013",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_021",
+          "amount": 0.5
+        },
+        {
+          "ingredient_id": "ing_063",
+          "amount": 100
+        },
+        {
+          "ingredient_id": "ing_030",
+          "amount": 1
+        }
+      ],
+      "is_vegetarian": true,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 15,
+      "is_quick_cook": true
     },
     {
       "id": "rec_046",
@@ -1632,13 +2483,35 @@
         "carbs": 48
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_038", "amount": 100 },
-        { "ingredient_id": "ing_022", "amount": 40 },
-        { "ingredient_id": "ing_064", "amount": 2 },
-        { "ingredient_id": "ing_025", "amount": 2 },
-        { "ingredient_id": "ing_021", "amount": 0.5 },
-        { "ingredient_id": "ing_062", "amount": 0.5 }
-      ]
+        {
+          "ingredient_id": "ing_038",
+          "amount": 100
+        },
+        {
+          "ingredient_id": "ing_022",
+          "amount": 40
+        },
+        {
+          "ingredient_id": "ing_064",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_025",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_021",
+          "amount": 0.5
+        },
+        {
+          "ingredient_id": "ing_062",
+          "amount": 0.5
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 15,
+      "is_quick_cook": true
     },
     {
       "id": "rec_047",
@@ -1652,11 +2525,27 @@
         "carbs": 4.2
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_025", "amount": 2 },
-        { "ingredient_id": "ing_012", "amount": 150 },
-        { "ingredient_id": "ing_003", "amount": 1 },
-        { "ingredient_id": "ing_007", "amount": 1 }
-      ]
+        {
+          "ingredient_id": "ing_025",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_012",
+          "amount": 150
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 1
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 1
+        }
+      ],
+      "is_vegetarian": true,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 8,
+      "is_quick_cook": true
     },
     {
       "id": "rec_048",
@@ -1670,13 +2559,35 @@
         "carbs": 5.5
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_037", "amount": 400 },
-        { "ingredient_id": "ing_012", "amount": 150 },
-        { "ingredient_id": "ing_004", "amount": 3 },
-        { "ingredient_id": "ing_003", "amount": 2 },
-        { "ingredient_id": "ing_026", "amount": 0.5 },
-        { "ingredient_id": "ing_007", "amount": 1 }
-      ]
+        {
+          "ingredient_id": "ing_037",
+          "amount": 400
+        },
+        {
+          "ingredient_id": "ing_012",
+          "amount": 150
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 3
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_026",
+          "amount": 0.5
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 1
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 25,
+      "is_quick_cook": false
     },
     {
       "id": "rec_049",
@@ -1690,11 +2601,27 @@
         "carbs": 5
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_031", "amount": 200 },
-        { "ingredient_id": "ing_018", "amount": 250 },
-        { "ingredient_id": "ing_004", "amount": 4 },
-        { "ingredient_id": "ing_007", "amount": 2 }
-      ]
+        {
+          "ingredient_id": "ing_031",
+          "amount": 200
+        },
+        {
+          "ingredient_id": "ing_018",
+          "amount": 250
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 4
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 2
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 6,
+      "is_quick_cook": true
     },
     {
       "id": "rec_050",
@@ -1708,12 +2635,31 @@
         "carbs": 7
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_037", "amount": 350 },
-        { "ingredient_id": "ing_035", "amount": 300 },
-        { "ingredient_id": "ing_003", "amount": 2 },
-        { "ingredient_id": "ing_028", "amount": 2 },
-        { "ingredient_id": "ing_007", "amount": 1 }
-      ]
+        {
+          "ingredient_id": "ing_037",
+          "amount": 350
+        },
+        {
+          "ingredient_id": "ing_035",
+          "amount": 300
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_028",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 1
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 30,
+      "is_quick_cook": false
     },
     {
       "id": "rec_051",
@@ -1727,12 +2673,31 @@
         "carbs": 4.5
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_014", "amount": 3 },
-        { "ingredient_id": "ing_010", "amount": 150 },
-        { "ingredient_id": "ing_012", "amount": 200 },
-        { "ingredient_id": "ing_003", "amount": 2 },
-        { "ingredient_id": "ing_007", "amount": 2 }
-      ]
+        {
+          "ingredient_id": "ing_014",
+          "amount": 3
+        },
+        {
+          "ingredient_id": "ing_010",
+          "amount": 150
+        },
+        {
+          "ingredient_id": "ing_012",
+          "amount": 200
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 2
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": false,
+      "cook_time_minutes": 20,
+      "is_quick_cook": false
     },
     {
       "id": "rec_052",
@@ -1746,11 +2711,27 @@
         "carbs": 6
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_027", "amount": 200 },
-        { "ingredient_id": "ing_033", "amount": 250 },
-        { "ingredient_id": "ing_061", "amount": 0.5 },
-        { "ingredient_id": "ing_004", "amount": 4 }
-      ]
+        {
+          "ingredient_id": "ing_027",
+          "amount": 200
+        },
+        {
+          "ingredient_id": "ing_033",
+          "amount": 250
+        },
+        {
+          "ingredient_id": "ing_061",
+          "amount": 0.5
+        },
+        {
+          "ingredient_id": "ing_004",
+          "amount": 4
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 10,
+      "is_quick_cook": true
     },
     {
       "id": "rec_053",
@@ -1764,12 +2745,31 @@
         "carbs": 4
       },
       "ingredients_required": [
-        { "ingredient_id": "ing_031", "amount": 150 },
-        { "ingredient_id": "ing_012", "amount": 200 },
-        { "ingredient_id": "ing_003", "amount": 2 },
-        { "ingredient_id": "ing_007", "amount": 2 },
-        { "ingredient_id": "ing_028", "amount": 1 }
-      ]
+        {
+          "ingredient_id": "ing_031",
+          "amount": 150
+        },
+        {
+          "ingredient_id": "ing_012",
+          "amount": 200
+        },
+        {
+          "ingredient_id": "ing_003",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_007",
+          "amount": 2
+        },
+        {
+          "ingredient_id": "ing_028",
+          "amount": 1
+        }
+      ],
+      "is_vegetarian": false,
+      "is_diet_friendly": true,
+      "cook_time_minutes": 12,
+      "is_quick_cook": true
     }
   ]
 }
