@@ -818,7 +818,99 @@
         "fat": 11,
         "carbs": 2
       }
+    },
+     {
+      "id": "ing_064",
+      "name": "Rong biển cuộn cơm (Lá kim)",
+      "category": "Đồ khô",
+      "safe_days": 180,
+      "default_unit": "gói",
+      "base_nutrition": {
+        "calories": 3.5,
+        "protein": 0.3,
+        "fat": 0.05,
+        "carbs": 0.4
+      }
+    },
+    {
+      "id": "ing_065",
+      "name": "Mì tôm (Mì ăn liền)",
+      "category": "Đồ khô",
+      "safe_days": 180,
+      "default_unit": "gói",
+      "base_nutrition": {
+        "calories": 350,
+        "protein": 7,
+        "fat": 14,
+        "carbs": 50
+      }
+    },
+    {
+      "id": "ing_066",
+      "name": "Sữa chua",
+      "category": "Khác",
+      "safe_days": 20,
+      "default_unit": "hũ",
+      "base_nutrition": {
+        "calories": 100,
+        "protein": 3.5,
+        "fat": 3,
+        "carbs": 14
+      }
+    },
+    {
+      "id": "ing_067",
+      "name": "Xúc xích ăn liền",
+      "category": "Đồ khô",
+      "safe_days": 90,
+      "default_unit": "cây",
+      "base_nutrition": {
+        "calories": 130,
+        "protein": 5,
+        "fat": 11,
+        "carbs": 2
+      }
+    },
+    {
+      "id": "ing_068",
+      "name": "Nước cốt dừa đóng hộp",
+      "category": "Đồ khô",
+      "safe_days": 180,
+      "default_unit": "lon",
+      "base_nutrition": {
+        "calories": 760,
+        "protein": 8,
+        "fat": 80,
+        "carbs": 12
+      }
+    },
+    {
+      "id": "ing_leftover_01",
+      "name": "Cơm nguội còn thừa",
+      "category": "Đồ ăn thừa",
+      "safe_days": 2,
+      "default_unit": "hộp",
+      "base_nutrition": {
+        "calories": 260,
+        "protein": 5.4,
+        "fat": 0.6,
+        "carbs": 56
+      }
+    },
+    {
+      "id": "ing_leftover_02",
+      "name": "Thịt kho tiêu thừa (đã nấu)",
+      "category": "Đồ ăn thừa",
+      "safe_days": 3,
+      "default_unit": "phần",
+      "base_nutrition": {
+        "calories": 380,
+        "protein": 20,
+        "fat": 33,
+        "carbs": 5
+      }
     }
+    
   ],
   "recipes": [
     {
