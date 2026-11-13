@@ -130,18 +130,23 @@ function renderDashboard() {
     $('fridge-has-items').style.display = hasItems ? 'block' : 'none';
     $('fridge-empty-state').style.display = hasItems ? 'none' : 'flex';
 
-    $('ingredient-list').innerHTML = items.map(item => `
+    $('ingredient-list').innerHTML = items.map(item => {
+    const color = COLORS[item.status]; // Lấy đúng màu Đỏ (#B3261E), Vàng (#7A5200), Xanh (#1B6B3A)
+    return `
         <div class="ingredient-card" data-id="${esc(item.item_id)}" style="cursor: pointer;">
           <div class="ingredient-info">
-            <div class="indicator" style="background-color: ${COLORS[item.status]};"></div>
+            <div class="indicator" style="background-color: ${color};"></div>
             <div>
               <h4>${esc(item.name)}</h4>
               <p>${esc(item.amount)} ${esc(item.unit)}${item.is_leftover ? ' · Đồ ăn thừa' : ''}</p>
             </div>
           </div>
-          <span class="badge-expiry">${expiryText(item.remaining_days)}</span>
+          <span class="badge-expiry" style="color: ${color}; background-color: ${color}15; border: 1px solid ${color}40;">
+            ${expiryText(item.remaining_days)}
+          </span>
         </div>
-    `).join('');
+    `;
+    }).join('');
 
     renderBanner();
 }
@@ -218,7 +223,7 @@ function openEdit(itemId) {
     const item = listFridgeItems().find(i => i.item_id === itemId);
     if (!item) return;
     state.editingId = itemId;
-    $('edit-name').value = item.name;
+    $('edit-name').value = item.name; // Cho phép sửa trực tiếp tại đây
     $('edit-amount').value = item.amount;
     $('edit-unit').value = item.unit;
     $('edit-expiry').value = toInputDate(item.expiry_date);

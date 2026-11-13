@@ -33,16 +33,18 @@ body {
 
 /* Khung giả lập màn hình mobile */
 .mobile-container {
+  position: relative;
   width: 100%;
-  max-width: 412px;
+  max-width: 420px;       /* Khung giả lập di động chuẩn */
   height: 100vh;
   max-height: 844px;
-  background-color: var(--nen);
+  background: #ffffff;
   display: flex;
   flex-direction: column;
-  position: relative;
   overflow: hidden;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  margin: 0 auto !important; /* QUAN TRỌNG: Ép khung điện thoại nằm chính giữa màn hình máy tính */
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.12);
+  border-radius: 24px;
 }
 
 /* Vùng nội dung cuộn */
@@ -343,6 +345,7 @@ body {
   display: none; /* Mặc định ẩn tất cả các màn hình */
   flex-direction: column;
   height: 100%;
+  position: relative;
 }
 .screen.active {
   display: flex; /* Chỉ hiển thị màn hình có class active */

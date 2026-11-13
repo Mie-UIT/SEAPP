@@ -68,24 +68,33 @@
         <!-- Khu vực hiển thị khi TỦ LẠNH TRỐNG -->
         <div id="fridge-empty-state" class="empty-state" style="display: none;">
           <div class="empty-icon-circle">
-            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="16" y1="7" x2="18" y2="7"/><line x1="16" y1="14" x2="18" y2="14"/></svg>
+            <svg width="76" height="70" viewBox="0 0 76 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M15.8333 29.1667H60.1666M47.4999 20.4167V37.9167M15.8333 17.5C15.8333 14.4058 17.1678 11.4384 19.5432 9.25043C21.9187 7.06251 25.1405 5.83334 28.4999 5.83334H47.4999C50.8593 5.83334 54.0811 7.06251 56.4566 9.25043C58.8321 11.4384 60.1666 14.4058 60.1666 17.5V58.3333C60.1666 59.8804 59.4993 61.3642 58.3116 62.4581C57.1239 63.5521 55.513 64.1667 53.8333 64.1667H22.1666C20.4869 64.1667 18.876 63.5521 17.6882 62.4581C16.5005 61.3642 15.8333 59.8804 15.8333 58.3333V17.5Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#2E7D32"/>
+            </svg>
           </div>
           <h3>Tủ lạnh đang trống,<br>hãy thêm nguyên liệu đầu tiên</h3>
           <p>Một chiếc tủ lạnh gọn gàng,<br>một bữa ăn ngon đang chờ bạn</p>
         </div>
 
         <button class="btn-add" onclick="showScreen('add-form-screen')">
-          + Thêm nguyên liệu
+           Thêm nguyên liệu
         </button>
       </div>
 
       <div class="bottom-nav">
+        <!-- Tab Tủ lạnh (Đang active) -->
         <a href="#" class="nav-item active" onclick="showScreen('dashboard-screen'); setActiveNav(this);">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="16" y1="7" x2="18" y2="7"/><line x1="16" y1="14" x2="18" y2="14"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 10H19M15 7V13M5 6C5 4.93913 5.42143 3.92172 6.17157 3.17157C6.92172 2.42143 7.93913 2 9 2H15C16.0609 2 17.0783 2.42143 17.8284 3.17157C18.5786 3.92172 19 4.93913 19 6V20C19 20.5304 18.7893 21.0391 18.4142 21.4142C18.0391 21.7893 17.5304 22 17 22H7C6.46957 22 5.96086 21.7893 5.58579 21.4142C5.21071 21.0391 5 20.5304 5 20V6Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#2E7D32"/>
+          </svg>
           <span>Tủ lạnh</span>
         </a>
+
+        <!-- Tab Gợi ý món ăn -->
         <a href="#" class="nav-item" onclick="showScreen('recipes-screen'); setActiveNav(this);">
-          <span>🍽️</span>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15.9999 2L13.6999 4.3C13.1502 4.86079 12.8423 5.61474 12.8423 6.4C12.8423 7.18526 13.1502 7.93921 13.6999 8.5L15.4999 10.3C16.0607 10.8497 16.8147 11.1576 17.5999 11.1576C18.3852 11.1576 19.1391 10.8497 19.6999 10.3L21.9999 8M14.9999 15L3.29992 3.3C2.9008 3.69105 2.58373 4.15782 2.36726 4.67295C2.1508 5.18809 2.03931 5.74123 2.03931 6.3C2.03931 6.85877 2.1508 7.41191 2.36726 7.92705C2.58373 8.44218 2.9008 8.90895 3.29992 9.3L10.5999 16.6C11.2999 17.3 12.5999 17.3 13.3999 16.6L14.9999 15ZM14.9999 15L21.9999 22M2.09992 21.8L8.49992 15.5M18.9999 5L11.9999 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#4F5F53"/>
+          </svg>
           <span>Gợi ý món ăn</span>
         </a>
       </div>
@@ -118,7 +127,23 @@
             </div>
             <div class="form-group" style="flex: 1;">
               <label class="form-label">Đơn vị</label>
-              <input id="add-unit" type="text" class="input-control" placeholder="Chọn nguyên liệu" readonly>
+              <div class="select-wrapper">
+                <select id="add-unit" class="input-control" required>
+                  <option value="g">Gram (g)</option>
+                  <option value="kg">Kilogram (kg)</option>
+                  <option value="ml">Ml</option>
+                  <option value="l">Lít (l)</option>
+                  <option value="quả">Quả</option>
+                  <option value="gói">Gói</option>
+                  <option value="hũ">Hũ</option>
+                  <option value="nhánh">Nhánh</option>
+                  <option value="củ">Củ</option>
+                  <option value="trái">Trái</option>
+                  <option value="miếng">Miếng</option>
+                  <option value="bó">Bó</option>
+                  <option value="phần">Phần</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -161,7 +186,7 @@
         <form id="edit-form">
           <div class="form-group">
             <label class="form-label">Tên nguyên liệu</label>
-            <input id="edit-name" type="text" class="input-control" readonly>
+            <input type="text" id="edit-name" class="input-control" required>
           </div>
 
           <div style="display: flex; gap: 10px;">
@@ -171,7 +196,23 @@
             </div>
             <div class="form-group" style="flex: 1;">
               <label class="form-label">Đơn vị</label>
-              <input id="edit-unit" type="text" class="input-control" readonly>
+              <div class="select-wrapper">
+                <select id="edit-unit" class="input-control" required>
+                  <option value="g">Gram (g)</option>
+                  <option value="kg">Kilogram (kg)</option>
+                  <option value="ml">Ml</option>
+                  <option value="l">Lít (l)</option>
+                  <option value="quả">Quả</option>
+                  <option value="gói">Gói</option>
+                  <option value="hũ">Hũ</option>
+                  <option value="nhánh">Nhánh</option>
+                  <option value="củ">Củ</option>
+                  <option value="trái">Trái</option>
+                  <option value="miếng">Miếng</option>
+                  <option value="bó">Bó</option>
+                  <option value="phần">Phần</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -185,8 +226,11 @@
             <div class="tip-desc">Ghi đúng hạn dùng để nhận gợi ý món phù hợp</div>
           </div>
 
-          <button type="button" id="btn-delete" class="btn-submit" style="background: #B3261E; margin-bottom: 8px;">
-            🗑️ Xóa nguyên liệu
+          <button type="button" id="btn-delete" class="btn-submit" style="background: #B3261E; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8.33333 9.16669V14.1667M11.6667 9.16669V14.1667M15.8333 5.00002V16.6667C15.8333 17.1087 15.6577 17.5326 15.3452 17.8452C15.0326 18.1578 14.6087 18.3334 14.1667 18.3334H5.83333C5.39131 18.3334 4.96738 18.1578 4.65482 17.8452C4.34226 17.5326 4.16667 17.1087 4.16667 16.6667V5.00002M15.8333 5.00002H13.3333M15.8333 5.00002H17.5M4.16667 5.00002H2.5M4.16667 5.00002H6.66667M6.66667 5.00002H13.3333M6.66667 5.00002V3.33335C6.66667 2.89133 6.84226 2.4674 7.15482 2.15484C7.46738 1.84228 7.89131 1.66669 8.33333 1.66669H11.6667C12.1087 1.66669 12.5326 1.84228 12.8452 2.15484C13.1577 2.4674 13.3333 2.89133 13.3333 3.33335V5.00002" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#FFFFFF"/>
+            </svg>
+            <span>Xóa nguyên liệu</span>
           </button>
 
           <button type="submit" class="btn-submit">Lưu thay đổi</button>
@@ -221,12 +265,19 @@
       </div>
 
       <div class="bottom-nav">
-        <a href="#" class="nav-item" onclick="showScreen('dashboard-screen'); setActiveNav(this);">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="16" y1="7" x2="18" y2="7"/><line x1="16" y1="14" x2="18" y2="14"/></svg>
+        <!-- Tab Tủ lạnh (Đang active) -->
+        <a href="#" class="nav-item active" onclick="showScreen('dashboard-screen'); setActiveNav(this);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 10H19M15 7V13M5 6C5 4.93913 5.42143 3.92172 6.17157 3.17157C6.92172 2.42143 7.93913 2 9 2H15C16.0609 2 17.0783 2.42143 17.8284 3.17157C18.5786 3.92172 19 4.93913 19 6V20C19 20.5304 18.7893 21.0391 18.4142 21.4142C18.0391 21.7893 17.5304 22 17 22H7C6.46957 22 5.96086 21.7893 5.58579 21.4142C5.21071 21.0391 5 20.5304 5 20V6Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#2E7D32"/>
+          </svg>
           <span>Tủ lạnh</span>
         </a>
-        <a href="#" class="nav-item active" onclick="showScreen('recipes-screen'); setActiveNav(this);">
-          <span>🍽️</span>
+
+        <!-- Tab Gợi ý món ăn -->
+        <a href="#" class="nav-item" onclick="showScreen('recipes-screen'); setActiveNav(this);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15.9999 2L13.6999 4.3C13.1502 4.86079 12.8423 5.61474 12.8423 6.4C12.8423 7.18526 13.1502 7.93921 13.6999 8.5L15.4999 10.3C16.0607 10.8497 16.8147 11.1576 17.5999 11.1576C18.3852 11.1576 19.1391 10.8497 19.6999 10.3L21.9999 8M14.9999 15L3.29992 3.3C2.9008 3.69105 2.58373 4.15782 2.36726 4.67295C2.1508 5.18809 2.03931 5.74123 2.03931 6.3C2.03931 6.85877 2.1508 7.41191 2.36726 7.92705C2.58373 8.44218 2.9008 8.90895 3.29992 9.3L10.5999 16.6C11.2999 17.3 12.5999 17.3 13.3999 16.6L14.9999 15ZM14.9999 15L21.9999 22M2.09992 21.8L8.49992 15.5M18.9999 5L11.9999 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#4F5F53"/>
+          </svg>
           <span>Gợi ý món ăn</span>
         </a>
       </div>
