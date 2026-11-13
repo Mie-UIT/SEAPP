@@ -24,77 +24,45 @@
         <div class="app-header">
           <span class="subtitle">Bếp nhà · Ăn ngon, bớt lãng phí</span>
           <h1>Tủ lạnh của tôi</h1>
-          <p id="fridge-summary">12 nguyên liệu · 3 sắp hết hạn</p>
+          <p id="fridge-summary">0 nguyên liệu · 0 sắp hết hạn</p>
         </div>
 
         <div class="stats-grid">
           <div class="stat-card red">
-            <span class="number" id="stat-red">3</span>
+            <span class="number" id="stat-red">0</span>
             <span class="label">Sắp hết hạn</span>
-            <span class="sub">&le; 3 ngày</span>
+            <span class="sub">&le; 2 ngày</span>
           </div>
           <div class="stat-card yellow">
-            <span class="number" id="stat-yellow">4</span>
+            <span class="number" id="stat-yellow">0</span>
             <span class="label">Dùng sớm</span>
-            <span class="sub">4-7 ngày</span>
+            <span class="sub">3-5 ngày</span>
           </div>
           <div class="stat-card green">
-            <span class="number" id="stat-green">5</span>
+            <span class="number" id="stat-green">0</span>
             <span class="label">Còn lâu</span>
-            <span class="sub">&gt; 7 ngày</span>
+            <span class="sub">&gt; 5 ngày</span>
           </div>
         </div>
 
         <!-- Khu vực hiển thị khi CÓ đồ -->
         <div id="fridge-has-items">
-          <div class="recipe-banner" onclick="showScreen('recipe-detail-screen')" style="cursor: pointer;">
+          <!-- Banner gợi ý: main.js tự ẩn khi chưa có thuật toán gợi ý -->
+          <div id="today-banner" class="recipe-banner" style="cursor: pointer; display: none;">
             <div>
               <span class="banner-tag">🌱 GỢI Ý HÔM NAY</span>
-              <h3>Trứng xào cà chua</h3>
-              <p>Dùng 2 nguyên liệu sắp hết hạn</p>
+              <h3 id="banner-title"></h3>
+              <p id="banner-desc"></p>
             </div>
             <span>➔</span>
           </div>
 
           <div class="section-title">
             <h2>Nguyên liệu của bạn</h2>
-            <span onclick="toggleEmptyState()" style="cursor: pointer; text-decoration: underline;">Test tủ trống</span>
           </div>
 
-          <div id="ingredient-list">
-            <div class="ingredient-card" onclick="showScreen('edit-form-screen')" style="cursor: pointer;">
-              <div class="ingredient-info">
-                <div class="indicator"></div>
-                <div>
-                  <h4>Cà chua</h4>
-                  <p>3 quả</p>
-                </div>
-              </div>
-              <span class="badge-expiry">Còn 1 ngày</span>
-            </div>
-
-            <div class="ingredient-card" onclick="showScreen('edit-form-screen')" style="cursor: pointer;">
-              <div class="ingredient-info">
-                <div class="indicator" style="background-color: #B3261E;"></div>
-                <div>
-                  <h4>Trứng gà</h4>
-                  <p>6 quả</p>
-                </div>
-              </div>
-              <span class="badge-expiry">Còn 2 ngày</span>
-            </div>
-
-            <div class="ingredient-card" onclick="showScreen('edit-form-screen')" style="cursor: pointer;">
-              <div class="ingredient-info">
-                <div class="indicator" style="background-color: #7A5200;"></div>
-                <div>
-                  <h4>Đậu phụ</h4>
-                  <p>2 miếng</p>
-                </div>
-              </div>
-              <span class="badge-expiry">Còn 2 ngày</span>
-            </div>
-          </div>
+          <!-- main.js tự vẽ danh sách vào đây -->
+          <div id="ingredient-list"></div>
         </div>
 
         <!-- Khu vực hiển thị khi TỦ LẠNH TRỐNG -->
@@ -104,15 +72,13 @@
           </div>
           <h3>Tủ lạnh đang trống,<br>hãy thêm nguyên liệu đầu tiên</h3>
           <p>Một chiếc tủ lạnh gọn gàng,<br>một bữa ăn ngon đang chờ bạn</p>
-          <span onclick="toggleEmptyState()" style="margin-top: 12px; font-size: 12px; color: #1B6B3A; cursor: pointer; text-decoration: underline;">(Quay lại tủ có đồ)</span>
         </div>
 
         <button class="btn-add" onclick="showScreen('add-form-screen')">
           + Thêm nguyên liệu
         </button>
-      </div><!-- Đóng content-scroll chuẩn xác -->
+      </div>
 
-      <!-- Thanh điều hướng đáy được đặt đúng vị trí bên trong Dashboard -->
       <div class="bottom-nav">
         <a href="#" class="nav-item active" onclick="showScreen('dashboard-screen'); setActiveNav(this);">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="16" y1="7" x2="18" y2="7"/><line x1="16" y1="14" x2="18" y2="14"/></svg>
@@ -138,44 +104,35 @@
           <p>Thêm một chút tươi ngon vào bếp nhà</p>
         </div>
 
-        <form onsubmit="event.preventDefault(); showScreen('dashboard-screen');">
+        <form id="add-form">
           <div class="form-group">
             <label class="form-label">Tên nguyên liệu</label>
-            <input type="text" class="input-control" placeholder="Ví dụ: Cà chua" required>
+            <input id="add-name" list="ingredient-options" type="text" class="input-control" placeholder="Gõ để chọn, ví dụ: Cà chua" autocomplete="off" required>
+            <datalist id="ingredient-options"></datalist>
           </div>
 
           <div style="display: flex; gap: 10px;">
             <div class="form-group" style="flex: 1;">
               <label class="form-label">Số lượng</label>
-              <input type="number" class="input-control" placeholder="3" min="1" required>
+              <input id="add-amount" type="number" step="any" min="0.01" class="input-control" placeholder="3" required>
             </div>
             <div class="form-group" style="flex: 1;">
               <label class="form-label">Đơn vị</label>
-              <div class="select-wrapper">
-                <select class="input-control">
-                  <option value="qua">Quả</option>
-                  <option value="gram">Gram (g)</option>
-                  <option value="mieng">Miếng</option>
-                  <option value="ml">Ml</option>
-                  <option value="mo">Mớ</option>
-                </select>
-              </div>
+              <input id="add-unit" type="text" class="input-control" placeholder="Chọn nguyên liệu" readonly>
             </div>
           </div>
 
           <div class="form-group">
             <label class="form-label">Hạn sử dụng</label>
-            <input type="date" class="input-control" required>
+            <input id="add-expiry" type="date" class="input-control">
+            <small style="color:#666;">Để trống để tự tính theo hạn bảo quản chuẩn</small>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Bảo quản</label>
-            <div class="select-wrapper">
-              <select class="input-control">
-                <option value="ngan-mat">Ngăn mát</option>
-                <option value="ngan-da">Ngăn đá</option>
-              </select>
-            </div>
+            <label style="display:flex;align-items:center;gap:8px;">
+              <input id="add-leftover" type="checkbox">
+              <span>Đây là đồ ăn thừa (chỉ cảnh báo hạn dùng)</span>
+            </label>
           </div>
 
           <div class="form-tip">
@@ -201,42 +158,26 @@
           <p>Cập nhật để không bỏ lỡ độ tươi ngon</p>
         </div>
 
-        <form onsubmit="event.preventDefault(); showScreen('dashboard-screen');">
+        <form id="edit-form">
           <div class="form-group">
             <label class="form-label">Tên nguyên liệu</label>
-            <input type="text" class="input-control" value="Cà chua" required>
+            <input id="edit-name" type="text" class="input-control" readonly>
           </div>
 
           <div style="display: flex; gap: 10px;">
             <div class="form-group" style="flex: 1;">
               <label class="form-label">Số lượng</label>
-              <input type="number" class="input-control" value="3" min="1" required>
+              <input id="edit-amount" type="number" step="any" min="0.01" class="input-control" required>
             </div>
             <div class="form-group" style="flex: 1;">
               <label class="form-label">Đơn vị</label>
-              <div class="select-wrapper">
-                <select class="input-control">
-                  <option value="qua" selected>Quả</option>
-                  <option value="gram">Gram (g)</option>
-                  <option value="mieng">Miếng</option>
-                </select>
-              </div>
+              <input id="edit-unit" type="text" class="input-control" readonly>
             </div>
           </div>
 
           <div class="form-group">
             <label class="form-label">Hạn sử dụng</label>
-            <input type="date" class="input-control" value="2026-11-13" required>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label">Bảo quản</label>
-            <div class="select-wrapper">
-              <select class="input-control">
-                <option value="ngan-mat" selected>Ngăn mát</option>
-                <option value="ngan-da">Ngăn đá</option>
-              </select>
-            </div>
+            <input id="edit-expiry" type="date" class="input-control" required>
           </div>
 
           <div class="form-tip">
@@ -244,7 +185,7 @@
             <div class="tip-desc">Ghi đúng hạn dùng để nhận gợi ý món phù hợp</div>
           </div>
 
-          <button type="button" class="btn-submit" style="background: #B3261E; margin-bottom: 8px;" onclick="showScreen('dashboard-screen')">
+          <button type="button" id="btn-delete" class="btn-submit" style="background: #B3261E; margin-bottom: 8px;">
             🗑️ Xóa nguyên liệu
           </button>
 
@@ -267,7 +208,7 @@
           <span class="check-icon">✓</span>
           <div>
             <h4>Ngon miệng, không lãng phí</h4>
-            <p>Ưu tiên 3 nguyên liệu sắp hết hạn của bạn</p>
+            <p id="recipes-info-text"></p>
           </div>
         </div>
 
@@ -275,38 +216,10 @@
           <h2>Dành cho bữa ăn hôm nay</h2>
         </div>
 
-        <div class="recipe-list-card featured" onclick="showScreen('recipe-detail-screen')" style="cursor: pointer;">
-          <div>
-            <span class="tag">GỢI Ý TỐT NHẤT</span>
-            <h3>Trứng xào cà chua</h3>
-            <p class="desc">Dùng 2 nguyên liệu sắp hết hạn</p>
-            <div class="meta">🕒 15 phút · 2 người ăn</div>
-          </div>
-          <span class="arrow">❯</span>
-        </div>
+        <!-- main.js tự vẽ danh sách món vào đây -->
+        <div id="recipe-list"></div>
+      </div>
 
-        <div class="recipe-list-card" onclick="showScreen('recipe-detail-screen')" style="cursor: pointer;">
-          <div>
-            <span class="tag">GỢI Ý 02</span>
-            <h3>Đậu phụ sốt cà chua</h3>
-            <p class="desc">Dùng 2 nguyên liệu sắp hết hạn</p>
-            <div class="meta">🕒 20 phút · 2 người ăn</div>
-          </div>
-          <span class="arrow">❯</span>
-        </div>
-
-        <div class="recipe-list-card" onclick="showScreen('recipe-detail-screen')" style="cursor: pointer;">
-          <div>
-            <span class="tag">GỢI Ý 03</span>
-            <h3>Rau cải xào nấm</h3>
-            <p class="desc">Tận dụng rau cải và nấm đùi gà</p>
-            <div class="meta">🕒 15 phút · 2 người ăn</div>
-          </div>
-          <span class="arrow">❯</span>
-        </div>
-      </div><!-- Đóng content-scroll chuẩn xác -->
-
-      <!-- Thanh điều hướng đáy cho màn hình Gợi ý món ăn -->
       <div class="bottom-nav">
         <a href="#" class="nav-item" onclick="showScreen('dashboard-screen'); setActiveNav(this);">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="16" y1="7" x2="18" y2="7"/><line x1="16" y1="14" x2="18" y2="14"/></svg>
@@ -325,68 +238,11 @@
       <div class="content-scroll">
         <div class="detail-top-bar">
           <button class="btn-back" onclick="showScreen('recipes-screen')">❮</button>
-          <h2>Gợi ý hôm nay</h2>
+          <h2>Chi tiết món</h2>
         </div>
 
-        <div class="recipe-hero-box">
-          <span class="hero-tag">TỪ TỦ LẠNH ĐẾN BÀN ĂN</span>
-          <h1>Trứng xào<br>cà chua</h1>
-          <div class="hero-meta">15 phút · 2 người ăn · Dễ nấu</div>
-        </div>
-
-        <div class="expiry-pill-box">
-          <span>✓</span>
-          <span>Dùng 2 nguyên liệu sắp hết hạn</span>
-        </div>
-
-        <div class="detail-section-header">
-          <h3>Nguyên liệu</h3>
-          <span>Đã có trong tủ lạnh</span>
-        </div>
-
-        <div class="detail-ing-row">
-          <div class="detail-ing-left">
-            <span style="color: #1B6B3A;">✓</span>
-            <span>Cà chua</span>
-          </div>
-          <span class="detail-ing-amount">3 quả</span>
-          <span class="detail-ing-expiry">Còn 1 ngày</span>
-        </div>
-
-        <div class="detail-ing-row">
-          <div class="detail-ing-left">
-            <span style="color: #1B6B3A;">✓</span>
-            <span>Trứng gà</span>
-          </div>
-          <span class="detail-ing-amount">3 quả</span>
-          <span class="detail-ing-expiry">Còn 2 ngày</span>
-        </div>
-
-        <div class="spice-note">Gia vị: nước mắm, tiêu,...</div>
-
-        <div class="detail-section-header">
-          <h3>Cách làm</h3>
-        </div>
-
-        <div class="step-item">
-          <div class="step-num">1</div>
-          <div class="step-content">
-            <h4>Sơ chế</h4>
-            <p>Rửa sạch cà chua, cắt múi cau. Đánh tan trứng với 1 chút nước mắm</p>
-          </div>
-        </div>
-
-        <div class="step-item">
-          <div class="step-num">2</div>
-          <div class="step-content">
-            <h4>Xào cà chua</h4>
-            <p>Làm nóng dầu, cho cà chua vào xào mềm trong khoảng 3 phút</p>
-          </div>
-        </div>
-
-        <button class="btn-submit" onclick="showScreen('dashboard-screen')" style="margin-top: 24px;">
-          Về tủ lạnh
-        </button>
+        <!-- main.js tự vẽ toàn bộ nội dung món (ảnh, nguyên liệu, các bước, video) vào đây -->
+        <div id="recipe-detail-content"></div>
       </div>
     </div>
 
@@ -394,44 +250,17 @@
 
   <!-- Script điều khiển màn hình SPA và hiệu ứng active cho nav -->
   <script>
-    window.showScreen = function(screenId) {
-      document.querySelectorAll('.screen').forEach(screen => {
-        screen.classList.remove('active');
-      });
-      const target = document.getElementById(screenId);
-      if (target) target.classList.add('active');
-    }
-
-    window.setActiveNav = function(element) {
-      document.querySelectorAll('.nav-item').forEach(item => {
-        item.classList.remove('active');
-      });
-      element.classList.add('active');
-    }
-
-    let isEmpty = false;
-    function toggleEmptyState() {
-      isEmpty = !isEmpty;
-      const hasItemsDiv = document.getElementById('fridge-has-items');
-      const emptyStateDiv = document.getElementById('fridge-empty-state');
-      
-      if (isEmpty) {
-        hasItemsDiv.style.display = 'none';
-        emptyStateDiv.style.display = 'flex';
-        document.getElementById('fridge-summary').innerText = '0 nguyên liệu · 0 sắp hết hạn';
-        document.getElementById('stat-red').innerText = '0';
-        document.getElementById('stat-yellow').innerText = '0';
-        document.getElementById('stat-green').innerText = '0';
-      } else {
-        hasItemsDiv.style.display = 'block';
-        emptyStateDiv.style.display = 'none';
-        document.getElementById('fridge-summary').innerText = '12 nguyên liệu · 3 sắp hết hạn';
-        document.getElementById('stat-red').innerText = '3';
-        document.getElementById('stat-yellow').innerText = '4';
-        document.getElementById('stat-green').innerText = '5';
-      }
-    }
+    window.showScreen = function (id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const t = document.getElementById(id);
+      if (t) t.classList.add('active');
+    };
+    window.setActiveNav = function (el) {
+      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+      el.classList.add('active');
+    };
   </script>
+  <script type="module" src="./src/main.js"></script>
 
   <!-- Đăng ký Service Worker -->
   <script>
