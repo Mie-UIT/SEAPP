@@ -263,10 +263,17 @@ function renderRecipes() {
           <div>
             <h3>${esc(r.name)}</h3>
             <p class="desc">${esc(r.recipe_type)}</p>
-            <div class="meta">🕒 ${r.cook_time_minutes} phút · ${r.base_portion} người ăn</div>
+            <div class="meta" style="display: flex; align-items: center; gap: 6px;">
+              <svg width="10" height="10" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M11.8333 6.41667C11.8333 9.40821 9.40821 11.8333 6.41667 11.8333C3.42512 11.8333 1 9.40821 1 6.41667C1 3.42512 3.42512 1 6.41667 1C9.40821 1 11.8333 3.42512 11.8333 6.41667Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#4F5F53"/>
+                <path d="M8.04175 8.58335L6.73416 7.27577C6.53099 7.07265 6.41681 6.79715 6.41675 6.50985V3.16669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#4F5F53"/>
+              </svg>
+              <span>${r.cook_time_minutes} phút · ${r.base_portion} người ăn</span>
+            </div>
           </div>
           <span class="arrow">❯</span>
-        </div>`).join('');
+        </div>
+        `).join('');
         return;
     }
 
@@ -288,15 +295,21 @@ function renderRecipes() {
             ? `Dùng ${s.expiringIngredients.length} nguyên liệu sắp hết hạn`
             : `Đủ ${s.matched.length}/${total} nguyên liệu`;
         return `
-        <div class="recipe-list-card ${i === 0 ? 'featured' : ''}" data-id="${esc(s.recipe.id)}" style="cursor: pointer;">
+        <div class="recipe-list-card" data-id="${esc(r.id)}" style="cursor: pointer;">
           <div>
-            <span class="tag">${i === 0 ? 'GỢI Ý TỐT NHẤT' : 'GỢI Ý ' + String(i + 1).padStart(2, '0')}</span>
-            <h3>${esc(s.recipe.name)}</h3>
-            <p class="desc">${desc}</p>
-            <div class="meta">🕒 ${s.recipe.cook_time_minutes} phút · ${s.recipe.base_portion} người ăn · Khớp ${Math.round(s.ratio * 100)}%</div>
+            <h3>${esc(r.name)}</h3>
+            <p class="desc">${esc(r.recipe_type)}</p>
+            <div class="meta" style="display: flex; align-items: center; gap: 6px;">
+              <svg width="10" height="10" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M11.8333 6.41667C11.8333 9.40821 9.40821 11.8333 6.41667 11.8333C3.42512 11.8333 1 9.40821 1 6.41667C1 3.42512 3.42512 1 6.41667 1C9.40821 1 11.8333 3.42512 11.8333 6.41667Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#4F5F53"/>
+                <path d="M8.04175 8.58335L6.73416 7.27577C6.53099 7.07265 6.41681 6.79715 6.41675 6.50985V3.16669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#4F5F53"/>
+              </svg>
+              <span>${r.cook_time_minutes} phút · ${r.base_portion} người ăn</span>
+            </div>
           </div>
           <span class="arrow">❯</span>
-        </div>`;
+        </div>
+        `;
     }).join('');
 }
 
