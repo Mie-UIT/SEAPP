@@ -1,17 +1,17 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
+import test from "node:test";
+import assert from "node:assert/strict";
 
 import {
   formatDate,
   calculateExpiryDate,
   getRemainingDays,
-  evaluateExpiryByDate
-} from '../utils/dateUtils.js';
+  evaluateExpiryByDate,
+} from "../utils/dateUtils.js";
 import {
   loadStaticData,
   getFridgeItems,
-  saveFridgeItems
-} from './storageService.js';
+  saveFridgeItems,
+} from "./storageService.js";
 import {
   addFridgeItem,
   updateFridgeItem,
@@ -22,91 +22,106 @@ import {
   getRawIngredientItems,
   getFridgeGroupedByStatus,
   toUserFridgeMap,
-  calculateItemNutrition
-} from './fridgeService.js';
+  calculateItemNutrition,
+} from "./fridgeService.js";
 
-test('1. Cấu hình lưu trữ LocalStorage (storageService): đọc data.json và lưu/đọc kho thực phẩm', async () => {
+test("1. Cấu hình lưu trữ LocalStorage (storageService): đọc data.json và lưu/đọc kho thực phẩm", async () => {
   clearFridge();
   const data = await loadStaticData();
   assert.ok(Array.isArray(data.ingredients));
-  assert.equal(data.ingredients.length, 63);
+  assert.equal(data.ingredients.length, 79);
 
-  saveFridgeItems([{ item_id: 'test_1', name: 'Rau ngót', amount: 200 }]);
+  saveFridgeItems([{ item_id: "test_1", name: "Rau ngót", amount: 200 }]);
   const stored = getFridgeItems();
   assert.equal(stored.length, 1);
-  assert.equal(stored[0].name, 'Rau ngót');
+  assert.equal(stored[0].name, "Rau ngót");
   clearFridge();
 });
 
-test('2. Tự động so sánh ngày hết hạn (DD-MM-YYYY) và gán nhãn màu Đỏ / Vàng / Xanh', () => {
-  assert.equal(formatDate('10-11-2026'), '10-11-2026');
-  assert.equal(formatDate('2026-11-10'), '10-11-2026');
-  assert.equal(calculateExpiryDate('10-11-2026', 7), '17-11-2026');
-  assert.equal(calculateExpiryDate('28-11-2026', 7), '05-12-2026');
-  assert.equal(getRemainingDays('05-12-2026', '28-11-2026'), 7);
+test("2. Tự động so sánh ngày hết hạn (DD-MM-YYYY) và gán nhãn màu Đỏ / Vàng / Xanh", () => {
+  assert.equal(formatDate("10-11-2026"), "10-11-2026");
+  assert.equal(formatDate("2026-11-10"), "10-11-2026");
+  assert.equal(calculateExpiryDate("10-11-2026", 7), "17-11-2026");
+  assert.equal(calculateExpiryDate("28-11-2026", 7), "05-12-2026");
+  assert.equal(getRemainingDays("05-12-2026", "28-11-2026"), 7);
 
   // Nhãn Đỏ (remaining_days <= 2)
-  const redCheck = evaluateExpiryByDate('12-11-2026', '10-11-2026', false);
+  const redCheck = evaluateExpiryByDate("12-11-2026", "10-11-2026", false);
   assert.equal(redCheck.remaining_days, 2);
-  assert.equal(redCheck.status, 'danger');
-  assert.equal(redCheck.color_label, 'Đỏ');
+  assert.equal(redCheck.status, "danger");
+  assert.equal(redCheck.color_label, "Đỏ");
 
   // Nhãn Vàng (3 <= remaining_days <= 5)
-  const yellowCheck = evaluateExpiryByDate('14-11-2026', '10-11-2026', false);
+  const yellowCheck = evaluateExpiryByDate("14-11-2026", "10-11-2026", false);
   assert.equal(yellowCheck.remaining_days, 4);
-  assert.equal(yellowCheck.status, 'warning');
-  assert.equal(yellowCheck.color_label, 'Vàng');
+  assert.equal(yellowCheck.status, "warning");
+  assert.equal(yellowCheck.color_label, "Vàng");
 
   // Nhãn Xanh (remaining_days > 5)
-  const greenCheck = evaluateExpiryByDate('20-11-2026', '10-11-2026', false);
+  const greenCheck = evaluateExpiryByDate("20-11-2026", "10-11-2026", false);
   assert.equal(greenCheck.remaining_days, 10);
-  assert.equal(greenCheck.status, 'safe');
-  assert.equal(greenCheck.color_label, 'Xanh');
+  assert.equal(greenCheck.status, "safe");
+  assert.equal(greenCheck.color_label, "Xanh");
 });
 
-test('3. Logic Thêm / Sửa / Xóa thực phẩm vào kho dựa trên data.json', async () => {
+test("3. Logic Thêm / Sửa / Xóa thực phẩm vào kho dựa trên data.json", async () => {
   clearFridge();
   const { ingredients } = await loadStaticData();
-  const refDate = '10-11-2026';
+  const refDate = "10-11-2026";
 
   // Thêm Rau ngót (ing_001: safe_days = 7 -> 17-11-2026, nhãn Xanh)
   const added = addFridgeItem(
     {
-      ingredient_id: 'ing_001',
+      ingredient_id: "ing_001",
       amount: 300,
-      added_date: '10-11-2026'
+      added_date: "10-11-2026",
     },
     ingredients,
-    refDate
+    refDate,
   );
 
-  assert.equal(added.name, 'Rau ngót');
-  assert.equal(added.category, 'Rau củ');
-  assert.equal(added.unit, 'g');
-  assert.equal(added.added_date, '10-11-2026');
-  assert.equal(added.expiry_date, '17-11-2026');
+  assert.equal(added.name, "Rau ngót");
+  assert.equal(added.category, "Rau củ");
+  assert.equal(added.unit, "g");
+  assert.equal(added.added_date, "10-11-2026");
+  assert.equal(added.expiry_date, "17-11-2026");
   assert.equal(added.remaining_days, 7);
-  assert.equal(added.color_label, 'Xanh');
-  assert.deepEqual(added.base_nutrition, { calories: 0.35, protein: 0.05, fat: 0, carbs: 0.06 });
-  assert.deepEqual(added.total_nutrition, { calories: 105, protein: 15, fat: 0, carbs: 18 });
+  assert.equal(added.color_label, "Xanh");
+  assert.deepEqual(added.base_nutrition, {
+    calories: 0.35,
+    protein: 0.05,
+    fat: 0,
+    carbs: 0.06,
+  });
+  assert.deepEqual(added.total_nutrition, {
+    calories: 105,
+    protein: 15,
+    fat: 0,
+    carbs: 18,
+  });
 
   // Sửa số lượng và cập nhật ngày hết hạn còn 2 ngày ('12-11-2026') -> tự động đổi sang nhãn Đỏ và cập nhật dinh dưỡng
   const updated = updateFridgeItem(
     added.item_id,
     {
       amount: 500,
-      expiry_date: '12-11-2026'
+      expiry_date: "12-11-2026",
     },
     ingredients,
-    refDate
+    refDate,
   );
 
   assert.equal(updated.amount, 500);
-  assert.equal(updated.expiry_date, '12-11-2026');
+  assert.equal(updated.expiry_date, "12-11-2026");
   assert.equal(updated.remaining_days, 2);
-  assert.equal(updated.status, 'danger');
-  assert.equal(updated.color_label, 'Đỏ');
-  assert.deepEqual(updated.total_nutrition, { calories: 175, protein: 25, fat: 0, carbs: 30 });
+  assert.equal(updated.status, "danger");
+  assert.equal(updated.color_label, "Đỏ");
+  assert.deepEqual(updated.total_nutrition, {
+    calories: 175,
+    protein: 25,
+    fat: 0,
+    carbs: 30,
+  });
 
   // Xóa thực phẩm
   const deleted = deleteFridgeItem(added.item_id);
@@ -114,33 +129,41 @@ test('3. Logic Thêm / Sửa / Xóa thực phẩm vào kho dựa trên data.json
   assert.equal(listFridgeItems(refDate).length, 0);
 });
 
-test('4. Phân loại Đồ ăn thừa (Leftovers) chỉ cảnh báo hạn dùng', async () => {
+test("4. Phân loại Đồ ăn thừa (Leftovers) chỉ cảnh báo hạn dùng", async () => {
   clearFridge();
   const { ingredients } = await loadStaticData();
-  const refDate = '10-11-2026';
+  const refDate = "10-11-2026";
 
   // Thêm 2 nguyên liệu thô
-  addFridgeItem({ ingredient_id: 'ing_001', amount: 300, added_date: '10-11-2026' }, ingredients, refDate);
-  addFridgeItem({ ingredient_id: 'ing_002', amount: 150, added_date: '10-11-2026' }, ingredients, refDate);
+  addFridgeItem(
+    { ingredient_id: "ing_001", amount: 300, added_date: "10-11-2026" },
+    ingredients,
+    refDate,
+  );
+  addFridgeItem(
+    { ingredient_id: "ing_002", amount: 150, added_date: "10-11-2026" },
+    ingredients,
+    refDate,
+  );
 
   // Thêm 1 món Đồ ăn thừa (Leftover)
   const leftover = addFridgeItem(
     {
-      name: 'Thịt kho tàu còn dư',
+      name: "Thịt kho tàu còn dư",
       amount: 1,
-      unit: 'hộp',
-      added_date: '10-11-2026',
-      is_leftover: true
+      unit: "hộp",
+      added_date: "10-11-2026",
+      is_leftover: true,
     },
     ingredients,
-    refDate
+    refDate,
   );
 
-  assert.equal(leftover.category, 'Đồ ăn thừa');
+  assert.equal(leftover.category, "Đồ ăn thừa");
   assert.equal(leftover.is_leftover, true);
   assert.equal(leftover.warning_only, true);
-  assert.equal(leftover.status, 'danger');
-  assert.equal(leftover.color_label, 'Đỏ');
+  assert.equal(leftover.status, "danger");
+  assert.equal(leftover.color_label, "Đỏ");
 
   // Tách riêng Đồ ăn thừa và Nguyên liệu thô
   assert.equal(getLeftoverItems(refDate).length, 1);
@@ -156,6 +179,5 @@ test('4. Phân loại Đồ ăn thừa (Leftovers) chỉ cảnh báo hạn dùng
 
   // toUserFridgeMap chỉ xuất nguyên liệu thô, loại bỏ Đồ ăn thừa (vì Đồ ăn thừa chỉ cảnh báo hạn dùng)
   const rawMap = toUserFridgeMap(undefined, refDate);
-  assert.deepEqual(Object.keys(rawMap).sort(), ['ing_001', 'ing_002']);
+  assert.deepEqual(Object.keys(rawMap).sort(), ["ing_001", "ing_002"]);
 });
-
