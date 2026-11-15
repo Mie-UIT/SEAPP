@@ -10,7 +10,7 @@ Every day, millions of families and students face the recurring dilemma of "What
 
 ---
 
-## 2. Core Feature Architecture (MVP)
+## 2. Core Feature Architecture
 
 This foundational logic ensures the application completely and accurately solves the real-world problem before integrating advanced predictive technologies.
 
@@ -59,8 +59,8 @@ SmartBếp strictly adheres to **Progressive Web App** standards, delivering a n
 
 ## 5. Development Team
 
-- [Nguyễn Thị Phương Trang](https://github.com/trangnguyen0458)
-- [Lê Trần Thảo My](https://github.com/Mie-UIT)
-- [Trần Diễm Quỳnh](http://github.com/dquynh123)
-- [Cao Thị Thanh Trúc](https://github.com/ttruc1521)
-- [Đỗ Thụy Bảo Trâm](https://github.com/rraa00)
+- Nguyễn Thị Phương Trang - [Github](https://github.com/trangnguyen0458)
+- Lê Trần Thảo My - [Github](https://github.com/Mie-UIT)
+- Trần Diễm Quỳnh - [Github](http://github.com/dquynh123)
+- Cao Thị Thanh Trúc - [Github](https://github.com/ttruc1521)
+- Đỗ Thụy Bảo Trâm - [Github](https://github.com/rraa00)
