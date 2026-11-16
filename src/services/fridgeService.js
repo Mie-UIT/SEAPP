@@ -27,23 +27,36 @@ function generateItemId() {
     return `item_${Date.now()}_${itemSequence}`;
 }
 
-export const COUNTABLE_UNITS = [
-    'bó', 'quả', 'củ', 'trái', 'nhánh', 'tép', 'cây', 'miếng',
-    'gói', 'hũ', 'hộp', 'lon', 'ổ', 'viên', 'chiếc', 'cái', 'khúc', 'bông', 'phần'
+export const INTEGER_UNITS = [
+    'bó', 'gói', 'hũ', 'hộp', 'lon', 'viên', 'nhánh', 'tép', 'cây', 'chiếc', 'cái', 'bông'
 ];
 
+export const HALF_STEP_UNITS = [
+    'quả', 'trái', 'củ', 'miếng', 'ổ', 'khúc', 'phần'
+];
+
+export const COUNTABLE_UNITS = [...INTEGER_UNITS, ...HALF_STEP_UNITS];
+
 /**
- * Chuẩn hóa số lượng theo đơn vị: đơn vị đếm được (bó, quả, củ...) luôn là số nguyên >= 1
+ * Chuẩn hóa số lượng theo đơn vị:
+ * - Nhóm nguyên (bó, gói, hũ, trứng...): số nguyên >= 1
+ * - Nhóm nửa đơn vị (quả dưa leo, củ, trái, miếng...): bội số của 0.5 >= 0.5
  * @param {number} amount
  * @param {string} unit
+ * @param {string} [name='']
  * @returns {number}
  */
-export function normalizeAmountByUnit(amount, unit) {
+export function normalizeAmountByUnit(amount, unit, name = '') {
     const num = Number(amount);
     if (!Number.isFinite(num) || num <= 0) return num;
     const normalizedUnit = String(unit || '').trim().toLowerCase();
-    if (COUNTABLE_UNITS.includes(normalizedUnit)) {
+    const isEgg = normalizedUnit === 'quả' && String(name || '').toLowerCase().includes('trứng');
+
+    if (INTEGER_UNITS.includes(normalizedUnit) || isEgg) {
         return Math.max(1, Math.round(num));
+    }
+    if (HALF_STEP_UNITS.includes(normalizedUnit)) {
+        return Math.max(0.5, Math.round(num * 2) / 2);
     }
     return Math.round(num * 100) / 100;
 }
@@ -355,7 +368,7 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
             catalogItem
         });
 
-    const finalAmount = normalizeAmountByUnit(numericAmount, resolvedUnit);
+    const finalAmount = normalizeAmountByUnit(numericAmount, resolvedUnit, resolvedName);
     const baseNutrition = catalogItem ? (catalogItem.base_nutrition || null) : (payload.base_nutrition || null);
     const totalNutrition = calculateItemNutrition(baseNutrition, finalAmount) || payload.total_nutrition || null;
 
@@ -369,7 +382,7 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
 
         if (existingIndex !== -1) {
             const existing = currentItems[existingIndex];
-            const mergedAmount = normalizeAmountByUnit(Number(existing.amount) + finalAmount, existing.unit || resolvedUnit);
+            const mergedAmount = normalizeAmountByUnit(Number(existing.amount) + finalAmount, existing.unit || resolvedUnit, existing.name || resolvedName);
             const mergedBaseNutrition = existing.base_nutrition || baseNutrition;
             const mergedTotalNutrition = calculateItemNutrition(mergedBaseNutrition, mergedAmount);
             // So sánh bằng timestamp để giữ đúng ngày hết hạn sớm hơn (hỗ trợ chuẩn DD-MM-YYYY qua các tháng)
@@ -493,9 +506,9 @@ export function updateFridgeItem(itemId, updates = {}, ingredientsCatalog = [], 
         if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
             throw new Error('Số lượng cập nhật (amount) phải lớn hơn 0. Nếu hết thực phẩm, hãy dùng hàm xóa.');
         }
-        nextItem.amount = normalizeAmountByUnit(numericAmount, nextItem.unit);
+        nextItem.amount = normalizeAmountByUnit(numericAmount, nextItem.unit, nextItem.name);
     } else if (updates.unit !== undefined) {
-        nextItem.amount = normalizeAmountByUnit(nextItem.amount, nextItem.unit);
+        nextItem.amount = normalizeAmountByUnit(nextItem.amount, nextItem.unit, nextItem.name);
     }
 
     if (updates.amount !== undefined || updates.unit !== undefined || updates.ingredient_id !== undefined || updates.base_nutrition !== undefined || toRaw) {

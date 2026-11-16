@@ -13,7 +13,8 @@ import {
     deleteFridgeItem,
     toUserFridgeMap,
     getAllowedUnitsForIngredient,
-    COUNTABLE_UNITS
+    INTEGER_UNITS,
+    HALF_STEP_UNITS
 } from './services/fridgeService.js';
 
 // Import thuật toán gợi ý từ thư mục js/ ngang hàng với src/
@@ -757,17 +758,24 @@ function setupAutocomplete({ inputEl, listEl, arrowEl, onSelect }) {
     });
 }
 
-function syncAmountInputStep(unit, amountInput) {
+function syncAmountInputStep(unit, amountInput, name = '') {
     if (!amountInput) return;
-    const isCountable = COUNTABLE_UNITS.includes(String(unit || '').trim().toLowerCase());
-    if (isCountable) {
+    const u = String(unit || '').trim().toLowerCase();
+    const isEgg = u === 'quả' && String(name || '').toLowerCase().includes('trứng');
+
+    if (INTEGER_UNITS.includes(u) || isEgg) {
         amountInput.step = '1';
         amountInput.min = '1';
         if (amountInput.value !== '') {
             const val = Number(amountInput.value);
-            if (Number.isFinite(val)) {
-                amountInput.value = String(Math.max(1, Math.round(val)));
-            }
+            if (Number.isFinite(val)) amountInput.value = String(Math.max(1, Math.round(val)));
+        }
+    } else if (HALF_STEP_UNITS.includes(u)) {
+        amountInput.step = '0.5';
+        amountInput.min = '0.5';
+        if (amountInput.value !== '') {
+            const val = Number(amountInput.value);
+            if (Number.isFinite(val)) amountInput.value = String(Math.max(0.5, Math.round(val * 2) / 2));
         }
     } else {
         amountInput.step = 'any';
@@ -775,7 +783,7 @@ function syncAmountInputStep(unit, amountInput) {
     }
 }
 
-function setupUnitDropdown({ selectEl, displayEl, listEl, arrowEl, amountInputEl }) {
+function setupUnitDropdown({ selectEl, displayEl, listEl, arrowEl, amountInputEl, nameInputEl }) {
     if (!selectEl || !displayEl || !listEl) return;
 
     function closeList() {
@@ -785,7 +793,7 @@ function setupUnitDropdown({ selectEl, displayEl, listEl, arrowEl, amountInputEl
     function syncDisplay() {
         const selectedOpt = selectEl.options[selectEl.selectedIndex];
         displayEl.textContent = selectedOpt ? selectedOpt.textContent : (selectEl.value || 'Gram (g)');
-        syncAmountInputStep(selectEl.value, amountInputEl);
+        syncAmountInputStep(selectEl.value, amountInputEl, nameInputEl ? nameInputEl.value : '');
         renderItems();
     }
 
@@ -872,14 +880,16 @@ function bindEvents() {
         displayEl: $('add-unit-display'),
         listEl: $('add-unit-list'),
         arrowEl: $('add-unit-arrow'),
-        amountInputEl: $('add-amount')
+        amountInputEl: $('add-amount'),
+        nameInputEl: $('add-name')
     });
     setupUnitDropdown({
         selectEl: $('edit-unit'),
         displayEl: $('edit-unit-display'),
         listEl: $('edit-unit-list'),
         arrowEl: $('edit-unit-arrow'),
-        amountInputEl: $('edit-amount')
+        amountInputEl: $('edit-amount'),
+        nameInputEl: $('edit-name')
     });
     
     const addForm = $('add-form');

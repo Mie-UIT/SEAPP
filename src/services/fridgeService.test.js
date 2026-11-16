@@ -312,14 +312,23 @@ test('9. Hàm getAllowedUnitsForIngredient chỉ trả về các đơn vị phù
   assert.deepEqual(getAllowedUnitsForIngredient('Cơm dư', '', { isLeftover: true }), ['phần', 'hộp', 'g']);
 });
 
-test('10. Chuẩn hóa số lượng: đơn vị đếm được (bó, quả, củ...) luôn ép về số nguyên >= 1', async () => {
+test('10. Chuẩn hóa số lượng: bó/trứng ép nguyên >= 1, quả dưa leo/củ/trái cho phép bước 0.5', async () => {
   clearFridge();
   const { ingredients } = await loadStaticData();
   const refDate = '10-11-2026';
 
-  assert.equal(normalizeAmountByUnit(1.6, 'bó'), 2);
-  assert.equal(normalizeAmountByUnit(0.3, 'quả'), 1);
-  assert.equal(normalizeAmountByUnit(1.5, 'kg'), 1.5);
+  assert.equal(normalizeAmountByUnit(1.6, 'bó', 'Rau muống'), 2);
+  assert.equal(normalizeAmountByUnit(0.4, 'quả', 'Dưa leo'), 0.5);
+  assert.equal(normalizeAmountByUnit(1.5, 'quả', 'Dưa leo'), 1.5);
+  assert.equal(normalizeAmountByUnit(1.4, 'quả', 'Trứng gà'), 1);
+  assert.equal(normalizeAmountByUnit(1.5, 'kg', 'Thịt bò'), 1.5);
+
+  const halfCucumber = addFridgeItem(
+    { ingredient_id: 'ing_013', amount: 0.5, unit: 'quả', added_date: refDate },
+    ingredients,
+    refDate
+  );
+  assert.equal(halfCucumber.amount, 0.5);
 
   const added = addFridgeItem(
     { ingredient_id: 'ing_012', amount: 1.4, unit: 'bó', added_date: refDate },
