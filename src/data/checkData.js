@@ -1,13 +1,11 @@
 /**
  * checkData.js - Kiểm tra chất lượng data.json của SmartBếp
- *
- * Chạy:
- *   node checkData.js                 
- *   node checkData.js duong/dan/data.json
- *
  * Script BÁO các chỗ nghi ngờ, không tự sửa data.
  * Nhóm sẽ thảo luận chỗ nghi ngờ
  */
+
+import fs from 'node:fs';
+import path from 'node:path';
 
 const fs = require('fs');
 const path = require('path');
