@@ -57,8 +57,18 @@ export function formatDate(dateInput = new Date()) {
     return `${dd}-${mm}-${year}`;
 }
 
-// Giữ alias formatDateISO trỏ về formatDate (DD-MM-YYYY) để tương thích ngược
-export const formatDateISO = formatDate;
+/**
+ * Chuẩn hóa đối tượng Date hoặc chuỗi ngày về định dạng chuẩn ISO 8601 YYYY-MM-DD
+ * (ví dụ dùng cho thuộc tính value của thẻ <input type="date">)
+ * @param {Date|string} [dateInput=new Date()]
+ * @returns {string} Chuỗi ngày chuẩn YYYY-MM-DD
+ */
+export function formatDateISO(dateInput = new Date()) {
+    const { day, month, year } = parseDateParts(dateInput);
+    const dd = String(day).padStart(2, '0');
+    const mm = String(month).padStart(2, '0');
+    return `${year}-${mm}-${dd}`;
+}
 
 /**
  * Chuyển ngày đầu vào (DD-MM-YYYY, YYYY-MM-DD hoặc Date) thành timestamp 00:00:00 UTC

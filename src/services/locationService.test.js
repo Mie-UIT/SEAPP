@@ -33,6 +33,19 @@ test('2. Kiểm tra hàm tạo URL Google Maps có và không có tọa độ GP
     urlWithCoords,
     `https://www.google.com/maps/search/${encodeURIComponent('Bách Hóa Xanh')}/@10.7769,106.7009,15z`
   );
+
+  // Case C: Tọa độ float quá dài được làm tròn tối đa 6 chữ số thập phân
+  const longCoords = { latitude: 10.776912345678, longitude: 106.700987654321 };
+  const urlRounded = buildGoogleMapsSearchUrl('Chợ', longCoords, 15);
+  assert.equal(
+    urlRounded,
+    `https://www.google.com/maps/search/${encodeURIComponent('Chợ')}/@10.776912,106.700988,15z`
+  );
+
+  // Case D: Tọa độ NaN / Infinity không hợp lệ -> fallback về URL không có tọa độ
+  const invalidCoords = { latitude: NaN, longitude: 106.7009 };
+  const urlInvalid = buildGoogleMapsSearchUrl('Siêu thị', invalidCoords);
+  assert.ok(urlInvalid.startsWith('https://www.google.com/maps/search/?api=1&query='));
 });
 
 test('3. Kiểm tra hàm getStoreSearchUrl cho các loại điểm bán', () => {
@@ -43,20 +56,26 @@ test('3. Kiểm tra hàm getStoreSearchUrl cho các loại điểm bán', () => 
   assert.ok(bhxUrl.includes(encodeURIComponent('Bách Hóa Xanh')));
   assert.ok(bhxUrl.includes('@10.87,106.803,15z'));
 
-  // Chợ dân sinh
+  // Chợ dân sinh (cả chữ thường lẫn chữ hoa)
   const marketUrl = getStoreSearchUrl('MARKET', coords);
   assert.ok(marketUrl.includes(encodeURIComponent('Chợ')));
+  const marketLowerUrl = getStoreSearchUrl('market', coords);
+  assert.equal(marketLowerUrl, marketUrl);
 
   // Siêu thị
   const superUrl = getStoreSearchUrl('SUPERMARKET', coords);
   assert.ok(superUrl.includes(encodeURIComponent('Siêu thị')));
+
+  // Giá trị null hoặc loại không tồn tại -> fallback về Bách Hóa Xanh
+  assert.equal(getStoreSearchUrl(null, coords), bhxUrl);
+  assert.equal(getStoreSearchUrl('UNKNOWN_STORE', coords), bhxUrl);
 });
 
 test('4. Tra cứu thông tin nguyên liệu còn thiếu và định dạng danh sách mua sắm', () => {
   const mockIngredients = [
-    { id: 'ing_001', name: 'Thịt ba chỉ', category: 'Thịt & Hải sản', unit: 'g' },
-    { id: 'ing_002', name: 'Trứng gà', category: 'Trứng & Đậu', unit: 'quả' },
-    { id: 'ing_003', name: 'Cà chua', category: 'Rau củ quả', unit: 'g' }
+    { id: 'ing_001', name: 'Thịt ba chỉ', category: 'Thịt & Hải sản', default_unit: 'g' },
+    { id: 'ing_002', name: 'Trứng gà', category: 'Trứng & Đậu', default_unit: 'quả' },
+    { id: 'ing_003', name: 'Cà chua', category: 'Rau củ quả', default_unit: 'g' }
   ];
 
   const missingIds = ['ing_002', 'ing_003'];
@@ -66,6 +85,7 @@ test('4. Tra cứu thông tin nguyên liệu còn thiếu và định dạng dan
   assert.equal(resolved[0].name, 'Trứng gà');
   assert.equal(resolved[0].unit, 'quả');
   assert.equal(resolved[1].name, 'Cà chua');
+  assert.equal(resolved[1].unit, 'g');
 
   // Format chuỗi danh sách đi chợ
   const shoppingText = formatShoppingListText(resolved);

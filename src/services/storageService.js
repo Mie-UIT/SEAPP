@@ -11,8 +11,12 @@ export const STORAGE_KEYS = {
 const memoryStorage = new Map();
 
 function getStorageAdapter() {
-    if (typeof globalThis !== 'undefined' && globalThis.localStorage) {
-        return globalThis.localStorage;
+    try {
+        if (typeof globalThis !== 'undefined' && globalThis.localStorage) {
+            return globalThis.localStorage;
+        }
+    } catch (err) {
+        console.warn('Không thể truy cập localStorage (có thể do chế độ ẩn danh), chuyển sang memoryStorage:', err);
     }
     return {
         getItem(key) {
@@ -34,7 +38,7 @@ let cachedStaticData = null;
 
 /**
  * Đọc dữ liệu tĩnh từ src/data/data.json
- * Tự động tương thích với cả Browser (fetch) và Node.js (fs/promises)
+ * Tự động tương thích với cả Browser, Service Worker (fetch) và Node.js (fs/promises)
  * @param {boolean} [forceReload=false]
  * @returns {Promise<{ ingredients: Array, recipes: Array }>}
  */
@@ -43,8 +47,8 @@ export async function loadStaticData(forceReload = false) {
         return cachedStaticData;
     }
 
-    // Môi trường trình duyệt
-    if (typeof window !== 'undefined' && typeof window.fetch === 'function') {
+    // Môi trường trình duyệt hoặc Service Worker (dùng window hoặc self)
+    if ((typeof window !== 'undefined' || typeof self !== 'undefined') && typeof globalThis.fetch === 'function') {
         const response = await fetch('./src/data/data.json');
         if (!response.ok) {
             throw new Error(`Không thể tải data.json: ${response.status}`);
@@ -91,6 +95,10 @@ export function saveFridgeItems(items) {
         throw new Error('Danh sách thực phẩm lưu vào kho phải là một mảng (Array).');
     }
     const storage = getStorageAdapter();
-    storage.setItem(STORAGE_KEYS.FRIDGE_ITEMS, JSON.stringify(items));
+    try {
+        storage.setItem(STORAGE_KEYS.FRIDGE_ITEMS, JSON.stringify(items));
+    } catch (err) {
+        console.warn('Bộ nhớ đầy hoặc không thể ghi dữ liệu tủ lạnh vào localStorage:', err);
+    }
     return items;
 }

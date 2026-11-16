@@ -67,3 +67,30 @@ test('4. Kiểm tra an toàn môi trường không có UI/Browser (Node.js test 
   assert.equal(typeof notifRes, 'boolean');
 });
 
+
+test('5. Đồng hồ đếm ngược bám sát thời gian thực Date.now() khi bị ngưng nhịp (throttle)', (t) => {
+  t.mock.timers.enable({ apis: ['Date', 'setInterval'] });
+
+  let finished = false;
+  const timer = createCookingTimer(10, {
+    onFinish: () => {
+      finished = true;
+    }
+  });
+
+  timer.start();
+  // Giả lập trình duyệt bị ngủ đông 6 giây rồi mới đánh thức 1 nhịp setInterval
+  t.mock.timers.setTime(Date.now() + 6000);
+  t.mock.timers.tick(1000);
+
+  assert.equal(timer.getState().remainingSeconds, 3); // 10 - (6 + 1) = 3s
+  assert.equal(finished, false);
+
+  // Giả lập trôi thêm 5 giây -> tự hoàn tất
+  t.mock.timers.setTime(Date.now() + 5000);
+  t.mock.timers.tick(1000);
+  assert.equal(timer.getState().remainingSeconds, 0);
+  assert.equal(finished, true);
+
+  timer.stop();
+});

@@ -101,8 +101,10 @@ export function buildGoogleMapsSearchUrl(query, coords = null, zoom = 15) {
   const safeQuery = (query || '').trim();
   const encodedQuery = encodeURIComponent(safeQuery);
 
-  if (coords && typeof coords.latitude === 'number' && typeof coords.longitude === 'number') {
-    return `https://www.google.com/maps/search/${encodedQuery}/@${coords.latitude},${coords.longitude},${zoom}z`;
+  if (coords && Number.isFinite(coords.latitude) && Number.isFinite(coords.longitude)) {
+    const lat = Number(coords.latitude.toFixed(6));
+    const lng = Number(coords.longitude.toFixed(6));
+    return `https://www.google.com/maps/search/${encodedQuery}/@${lat},${lng},${zoom}z`;
   }
 
   return `https://www.google.com/maps/search/?api=1&query=${encodedQuery}`;
@@ -115,8 +117,8 @@ export function buildGoogleMapsSearchUrl(query, coords = null, zoom = 15) {
  * @returns {string} URL Google Maps
  */
 export function getStoreSearchUrl(storeType = 'bach_hoa_xanh', coords = null) {
-  const typeKey = (storeType || '').toUpperCase();
-  const preset = STORE_PRESETS[typeKey] || STORE_PRESETS[storeType.toUpperCase()] || STORE_PRESETS.BACH_HOA_XANH;
+  const typeKey = String(storeType || '').toUpperCase();
+  const preset = STORE_PRESETS[typeKey] || STORE_PRESETS.BACH_HOA_XANH;
   return buildGoogleMapsSearchUrl(preset.query, coords);
 }
 
@@ -145,7 +147,7 @@ export function resolveMissingIngredients(missingIds = [], allIngredients = []) 
         id: found.id,
         name: found.name,
         category: found.category || 'Khác',
-        unit: found.unit || 'g'
+        unit: found.default_unit || 'g'
       };
     }
     return {

@@ -38,6 +38,73 @@ export function findIngredientById(ingredientId, ingredientsCatalog = []) {
     return ingredientsCatalog.find(ing => ing.id === ingredientId) || null;
 }
 
+const UNIT_KEYWORD_RULES = [
+    { unit: 'bó', keywords: ['rau cải', 'cải thìa', 'cải ngọt', 'cải xanh', 'cải bó xôi', 'rau muống', 'rau ngót', 'mồng tơi', 'rau dền', 'rau răm', 'húng lủi', 'rau thơm', 'xà lách', 'tần ô', 'rau đắng', 'ngò om', 'ngò gai', 'rau má'] },
+    { unit: 'nhánh', keywords: ['hành lá', 'ngò rí', 'gừng', 'nghệ', 'riềng', 'lá lốt'] },
+    { unit: 'cây', keywords: ['sả', 'xúc xích', 'cần tây'] },
+    { unit: 'quả', keywords: ['trứng', 'chanh', 'ớt', 'cà chua', 'bí đỏ', 'bí đao', 'dưa leo', 'đậu bắp', 'táo', 'cam', 'chuối', 'bơ', 'xoài', 'ổi', 'thơm', 'dứa'] },
+    { unit: 'củ', keywords: ['hành tím', 'hành tây', 'tỏi', 'cà rốt', 'khoai tây', 'khoai lang', 'khoai môn', 'củ cải', 'su hào', 'củ sắn'] },
+    { unit: 'ml', keywords: ['nước mắm', 'nước tương', 'nước dừa', 'sữa tươi', 'sữa đậu nành', 'dầu ăn', 'dầu hào', 'dầu mè', 'giấm', 'mật ong', 'rượu nấu ăn', 'nước lọc'] },
+    { unit: 'gói', keywords: ['mì gói', 'mì tôm', 'miến', 'hủ tiếu khô', 'lá kim', 'rong biển cuộn', 'bột nêm', 'hạt nêm'] },
+    { unit: 'hũ', keywords: ['sữa chua', 'sa tế', 'chao', 'mắm tôm'] },
+    { unit: 'ổ', keywords: ['bánh mì'] },
+    { unit: 'miếng', keywords: ['đậu hũ', 'đậu phụ', 'chả lụa'] },
+    { unit: 'hộp', keywords: ['thịt hộp', 'cá mòi', 'pate', 'phô mai', 'bơ thực vật'] },
+    { unit: 'lon', keywords: ['nước cốt dừa', 'nước ngọt', 'bia'] },
+    { unit: 'g', keywords: ['thịt', 'sườn', 'ba chỉ', 'nạc', 'bò', 'gà', 'heo', 'cá', 'tôm', 'mực', 'nghêu', 'sò', 'nấm', 'bắp cải', 'bông cải', 'giá đỗ', 'đậu đũa', 'gạo', 'bún', 'phở', 'bột', 'đường', 'muối', 'tiêu', 'kimchi'] }
+];
+
+/**
+ * Suy luận đơn vị tính mặc định tự nhiên theo tên thực phẩm / danh mục
+ * (Ví dụ: "rau cải thìa" -> "bó", "trứng gà" -> "quả", "sữa tươi" -> "ml", "thịt bò" -> "g")
+ * @param {string} name - Tên thực phẩm
+ * @param {string} [category=''] - Danh mục thực phẩm
+ * @param {Object} [options={}] - { isLeftover?: boolean, catalogItem?: Object, ingredientsCatalog?: Array }
+ * @returns {string} Đơn vị mặc định phù hợp
+ */
+export function inferDefaultUnit(name = '', category = '', options = {}) {
+    const { isLeftover = false, catalogItem = null, ingredientsCatalog = [] } = options;
+
+    if (catalogItem && catalogItem.default_unit) {
+        return catalogItem.default_unit;
+    }
+
+    const normalizedName = String(name || '').trim().toLowerCase();
+    if (normalizedName && Array.isArray(ingredientsCatalog) && ingredientsCatalog.length > 0) {
+        const matched = ingredientsCatalog.find(
+            ing => ing && ing.name && ing.name.trim().toLowerCase() === normalizedName
+        );
+        if (matched && matched.default_unit) {
+            return matched.default_unit;
+        }
+    }
+
+    if (isLeftover) {
+        return 'phần';
+    }
+
+    for (const rule of UNIT_KEYWORD_RULES) {
+        if (rule.keywords.some(kw => normalizedName.includes(kw))) {
+            return rule.unit;
+        }
+    }
+
+    // Fallback tổng quát nếu tên có chữ "rau" nhưng không nằm trong danh sách cân ký
+    if (normalizedName.includes('rau')) {
+        return 'bó';
+    }
+    if (normalizedName.includes('sữa') || normalizedName.includes('nước')) {
+        return 'ml';
+    }
+
+    const normalizedCat = String(category || '').trim().toLowerCase();
+    if (normalizedCat.includes('trứng')) return 'quả';
+    if (normalizedCat.includes('đồ uống') || normalizedCat.includes('sữa')) return 'ml';
+    if (normalizedCat.includes('đồ ăn thừa')) return 'phần';
+
+    return 'g';
+}
+
 /**
  * Tính toán tổng dinh dưỡng của lô thực phẩm dựa vào base_nutrition (trên 1 đơn vị) và số lượng
  * @param {Object|null} baseNutrition - { calories, protein, fat, carbs }
@@ -207,7 +274,10 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
         : (catalogItem ? catalogItem.category : (payload.category || 'Khác'));
     const resolvedUnit = unit
         ? String(unit).trim()
-        : (catalogItem ? catalogItem.default_unit : (isLeftoverFlag ? 'phần' : 'g'));
+        : inferDefaultUnit(resolvedName, resolvedCategory, {
+            isLeftover: isLeftoverFlag,
+            catalogItem
+        });
 
     const baseNutrition = catalogItem ? (catalogItem.base_nutrition || null) : (payload.base_nutrition || null);
     const totalNutrition = calculateItemNutrition(baseNutrition, numericAmount) || payload.total_nutrition || null;
@@ -295,18 +365,36 @@ export function updateFridgeItem(itemId, updates = {}, ingredientsCatalog = [], 
     const existingItem = currentItems[index];
     const nextItem = { ...existingItem };
 
-    // Nếu cập nhật sang nguyên liệu khác trong data.json
-    if (updates.ingredient_id !== undefined && updates.ingredient_id !== existingItem.ingredient_id) {
-        const catalogItem = findIngredientById(updates.ingredient_id, ingredientsCatalog);
-        if (!updates.is_leftover && !nextItem.is_leftover && ingredientsCatalog.length > 0 && !catalogItem) {
-            throw new Error(`Nguyên liệu "${updates.ingredient_id}" không tồn tại trong danh mục data.json.`);
+    // Xác định TRẠNG THÁI ĐÍCH trước khi validate (tránh đọc nhầm giá trị is_leftover cũ)
+    const wasLeftover = Boolean(existingItem.is_leftover);
+    const targetIsLeftover = updates.is_leftover !== undefined ? Boolean(updates.is_leftover) : wasLeftover;
+    const targetIngredientId = updates.ingredient_id !== undefined ? updates.ingredient_id : existingItem.ingredient_id;
+    const toRaw = wasLeftover && !targetIsLeftover;       // Đồ ăn thừa -> Nguyên liệu thô
+    const toLeftover = !wasLeftover && targetIsLeftover;  // Nguyên liệu thô -> Đồ ăn thừa
+
+    const targetCatalogItem = findIngredientById(targetIngredientId, ingredientsCatalog);
+
+    // Nguyên liệu thô bắt buộc có ingredient_id chuẩn (không được dùng mã tạm leftover_xxx)
+    if (!targetIsLeftover) {
+        if (!targetIngredientId || typeof targetIngredientId !== 'string' || targetIngredientId.startsWith('leftover_')) {
+            throw new Error('Nguyên liệu nấu ăn bắt buộc phải có mã nguyên liệu (ingredient_id) hợp lệ trong danh mục.');
         }
-        nextItem.ingredient_id = updates.ingredient_id;
-        if (catalogItem) {
-            nextItem.name = catalogItem.name;
-            nextItem.category = catalogItem.category;
-            nextItem.unit = catalogItem.default_unit;
-            nextItem.base_nutrition = catalogItem.base_nutrition || null;
+        if (ingredientsCatalog.length > 0 && !targetCatalogItem) {
+            throw new Error(`Nguyên liệu "${targetIngredientId}" không tồn tại trong danh mục data.json.`);
+        }
+    }
+
+    // Nếu cập nhật sang nguyên liệu khác trong data.json, hoặc chuyển Đồ ăn thừa -> Nguyên liệu thô
+    const ingredientChanged = updates.ingredient_id !== undefined && updates.ingredient_id !== existingItem.ingredient_id;
+    if (ingredientChanged || toRaw) {
+        nextItem.ingredient_id = targetIngredientId;
+        if (targetCatalogItem) {
+            nextItem.name = targetCatalogItem.name;
+            nextItem.category = targetCatalogItem.category;
+            nextItem.unit = targetCatalogItem.default_unit;
+            nextItem.base_nutrition = targetCatalogItem.base_nutrition || null;
+        } else if (toRaw) {
+            nextItem.category = 'Khác';
         }
     }
 
@@ -331,7 +419,7 @@ export function updateFridgeItem(itemId, updates = {}, ingredientsCatalog = [], 
         nextItem.amount = Math.round(numericAmount * 100) / 100;
     }
 
-    if (updates.amount !== undefined || updates.ingredient_id !== undefined || updates.base_nutrition !== undefined) {
+    if (updates.amount !== undefined || updates.ingredient_id !== undefined || updates.base_nutrition !== undefined || toRaw) {
         nextItem.total_nutrition = calculateItemNutrition(nextItem.base_nutrition, nextItem.amount);
     }
 
@@ -345,12 +433,21 @@ export function updateFridgeItem(itemId, updates = {}, ingredientsCatalog = [], 
         nextItem.expiry_date = formatDate(updates.expiry_date);
     }
 
-    // Nếu cập nhật cờ đồ ăn thừa
-    if (updates.is_leftover !== undefined) {
-        nextItem.is_leftover = Boolean(updates.is_leftover);
-        if (nextItem.is_leftover) {
-            nextItem.category = 'Đồ ăn thừa';
-        }
+    // Đồng bộ cờ đồ ăn thừa theo trạng thái đích
+    nextItem.is_leftover = targetIsLeftover;
+    if (targetIsLeftover) {
+        nextItem.category = 'Đồ ăn thừa';
+    }
+
+    // Nguyên liệu thô -> Đồ ăn thừa: ép hạn bảo quản tối đa 2 ngày (giống addFridgeItem)
+    // nếu người dùng không chỉ định expiry_date riêng. Giữ ngày sớm hơn để không kéo dài hạn dùng.
+    if (toLeftover && updates.expiry_date === undefined) {
+        const safeDays = targetCatalogItem ? targetCatalogItem.safe_days : 2;
+        const leftoverExpiry = calculateExpiryDate(formatDate(referenceDate), Math.min(2, safeDays));
+        const currentExpiry = nextItem.expiry_date ? formatDate(nextItem.expiry_date) : null;
+        nextItem.expiry_date = currentExpiry && toDayTimestamp(currentExpiry) <= toDayTimestamp(leftoverExpiry)
+            ? currentExpiry
+            : leftoverExpiry;
     }
 
     // Tính lại remaining_days, status (danger / warning / safe) và color_label (Đỏ / Vàng / Xanh)
