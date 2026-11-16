@@ -49,26 +49,46 @@ export function saveShoppingList(items = []) {
 }
 
 /**
- * Thêm một mặt hàng vào danh sách đi chợ (Tự động gộp số lượng nếu đã có món chưa mua)
+ * Mã hóa các ký tự HTML đặc biệt để chống XSS khi dữ liệu được lưu và hiển thị ra DOM
+ * @param {string} str
+ * @returns {string}
+ */
+export function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, ch => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+  ));
+}
+
+/**
+ * Thêm một mặt hàng vào danh sách đi chợ (Tự động gộp số lượng nếu đã có món chưa mua CÙNG ĐƠN VỊ)
  * @param {Object} item - { ingredient_id, name, amount, unit, category, recipe_source }
  * @returns {Object} Mặt hàng vừa được thêm/cập nhật
  */
 export function addShoppingItem(item) {
-  if (!item || !item.name) return null;
+  if (!item || !item.name || !String(item.name).trim()) return null;
+
+  const safeName = escapeHtml(String(item.name).trim());
+  const safeUnit = escapeHtml(String(item.unit || 'g').trim());
+  const safeCategory = escapeHtml(String(item.category || 'Khác').trim());
+  const safeSource = item.recipe_source ? escapeHtml(String(item.recipe_source).trim()) : 'Tự thêm';
 
   const currentList = getShoppingList();
-  const existingIndex = currentList.findIndex(
-    it => (it.ingredient_id && it.ingredient_id === item.ingredient_id && !it.purchased) ||
-          (it.name.toLowerCase() === item.name.toLowerCase() && !it.purchased)
-  );
+  const existingIndex = currentList.findIndex(it => {
+    if (it.purchased) return false;
+    const sameUnit = (it.unit || '').toLowerCase() === safeUnit.toLowerCase();
+    if (!sameUnit) return false;
+    const sameId = Boolean(it.ingredient_id && item.ingredient_id && it.ingredient_id === item.ingredient_id);
+    const sameName = it.name.toLowerCase() === safeName.toLowerCase();
+    return sameId || sameName;
+  });
 
   let targetItem;
 
   if (existingIndex !== -1) {
-    // Đã có trong danh sách và chưa mua -> Gộp số lượng
-    currentList[existingIndex].amount = Number(currentList[existingIndex].amount || 0) + Number(item.amount || 1);
-    if (item.recipe_source && !currentList[existingIndex].recipe_source?.includes(item.recipe_source)) {
-      currentList[existingIndex].recipe_source = `${currentList[existingIndex].recipe_source}, ${item.recipe_source}`;
+    // Đã có trong danh sách, chưa mua và cùng đơn vị -> Gộp số lượng
+    currentList[existingIndex].amount = Math.round((Number(currentList[existingIndex].amount || 0) + Number(item.amount || 1)) * 100) / 100;
+    if (item.recipe_source && !currentList[existingIndex].recipe_source?.includes(safeSource)) {
+      currentList[existingIndex].recipe_source = `${currentList[existingIndex].recipe_source}, ${safeSource}`;
     }
     targetItem = currentList[existingIndex];
   } else {
@@ -76,12 +96,12 @@ export function addShoppingItem(item) {
     targetItem = {
       id: `shop_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       ingredient_id: item.ingredient_id || null,
-      name: item.name.trim(),
+      name: safeName,
       amount: Number(item.amount) || 1,
-      unit: item.unit || 'g',
-      category: item.category || 'Khác',
+      unit: safeUnit,
+      category: safeCategory,
       purchased: false,
-      recipe_source: item.recipe_source || 'Tự thêm',
+      recipe_source: safeSource,
       created_at: new Date().toISOString()
     };
     currentList.push(targetItem);
@@ -91,13 +111,23 @@ export function addShoppingItem(item) {
   return targetItem;
 }
 
+function getAvailableFromFridge(ingredientId, fridgeMap) {
+  if (!fridgeMap || !ingredientId) return 0;
+  const entry = fridgeMap instanceof Map ? fridgeMap.get(ingredientId) : fridgeMap[ingredientId];
+  if (typeof entry === 'number') return entry;
+  return Number(entry?.amount) || 0;
+}
+
 /**
  * Tự động thêm toàn bộ các nguyên liệu còn thiếu từ một món ăn vào danh sách đi chợ
+ * Hỗ trợ cả mảng ID chuỗi ['ing_001'] lẫn mảng object [{ ingredient_id, missing_amount }] từ algorithm.js.
+ * Nếu truyền thêm fridgeMap, tự động trừ lượng đang có trong tủ để tránh mua dư gây lãng phí.
  * @param {Object} recipe - Đối tượng món ăn (có missing_ingredients và name)
  * @param {Array<Object>} allIngredientsCatalog - Danh mục 63 nguyên liệu từ data.json
+ * @param {Map|Object|null} [fridgeMap=null] - Danh sách nguyên liệu đang có trong tủ lạnh
  * @returns {Array<Object>} Danh sách các món vừa thêm
  */
-export function addMissingIngredientsFromRecipe(recipe, allIngredientsCatalog = []) {
+export function addMissingIngredientsFromRecipe(recipe, allIngredientsCatalog = [], fridgeMap = null) {
   if (!recipe || !Array.isArray(recipe.missing_ingredients) || recipe.missing_ingredients.length === 0) {
     return [];
   }
@@ -118,10 +148,23 @@ export function addMissingIngredientsFromRecipe(recipe, allIngredientsCatalog = 
 
   const addedItems = [];
 
-  recipe.missing_ingredients.forEach(missingId => {
-    const ingData = catalogMap.get(missingId);
-    const amount = recipeReqMap.get(missingId) || 1;
+  recipe.missing_ingredients.forEach(entry => {
+    const isObj = entry && typeof entry === 'object';
+    const missingId = isObj ? entry.ingredient_id : entry;
+    if (!missingId) return;
 
+    let amount;
+    if (isObj && Number.isFinite(Number(entry.missing_amount))) {
+      amount = Math.round(Number(entry.missing_amount) * 100) / 100;
+    } else {
+      const requiredAmount = Number(recipeReqMap.get(missingId) ?? 1);
+      const availableAmount = getAvailableFromFridge(missingId, fridgeMap);
+      amount = Math.round((requiredAmount - availableAmount) * 100) / 100;
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) return;
+
+    const ingData = catalogMap.get(missingId);
     const added = addShoppingItem({
       ingredient_id: missingId,
       name: ingData ? ingData.name : missingId,

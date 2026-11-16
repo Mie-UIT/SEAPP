@@ -120,3 +120,52 @@ test('4. Tạo chuỗi tóm tắt đi chợ và liên kết vị trí Google Map
   assert.equal(getShoppingSummaryText(), 'Giỏ đi chợ trống. Bạn đã có đủ nguyên liệu!');
 });
 
+
+test('5. Trừ lượng nguyên liệu đang có trong tủ lạnh khi thêm món thiếu (tránh mua dư)', () => {
+  clearAllShoppingItems();
+
+  // Case A: Truyền fridgeMap (Map) khi missing_ingredients là mảng ID chuỗi
+  const recipe1 = {
+    id: 'rec_002',
+    name: 'Gà kho gừng',
+    missing_ingredients: ['ing_010'],
+    ingredients_required: [{ ingredient_id: 'ing_010', amount: 300 }]
+  };
+  const catalog = [{ id: 'ing_010', name: 'Thịt gà', default_unit: 'g', category: 'Thịt' }];
+  const fridgeMap = new Map([['ing_010', { amount: 200 }]]);
+
+  const added1 = addMissingIngredientsFromRecipe(recipe1, catalog, fridgeMap);
+  assert.equal(added1.length, 1);
+  assert.equal(added1[0].amount, 100); // 300 - 200 = 100g
+
+  // Case B: Định dạng mới từ algorithm.js [{ ingredient_id, missing_amount }]
+  clearAllShoppingItems();
+  const recipe2 = {
+    recipe_id: 'rec_003',
+    recipe_name: 'Canh rau',
+    missing_ingredients: [{ ingredient_id: 'ing_010', missing_amount: 120 }]
+  };
+  const added2 = addMissingIngredientsFromRecipe(recipe2, catalog);
+  assert.equal(added2[0].amount, 120);
+});
+
+test('6. Không gộp khi khác đơn vị (unit) và mã hóa HTML chống XSS trong addShoppingItem', () => {
+  clearAllShoppingItems();
+
+  // Khác đơn vị -> tách thành 2 dòng riêng
+  addShoppingItem({ name: 'Rau muống', amount: 2, unit: 'bó' });
+  addShoppingItem({ name: 'Rau muống', amount: 500, unit: 'g' });
+
+  const list = getShoppingList();
+  assert.equal(list.length, 2);
+  assert.equal(list[0].unit, 'bó');
+  assert.equal(list[0].amount, 2);
+  assert.equal(list[1].unit, 'g');
+  assert.equal(list[1].amount, 500);
+
+  // Chống XSS khi nhập chuỗi chứa thẻ script
+  const xssItem = addShoppingItem({ name: `<script>alert("hack")</script>`, amount: 1, unit: 'gói' });
+  assert.equal(xssItem.name.includes('<script>'), false);
+  assert.equal(xssItem.name, '&lt;script&gt;alert(&quot;hack&quot;)&lt;/script&gt;');
+  clearAllShoppingItems();
+});
