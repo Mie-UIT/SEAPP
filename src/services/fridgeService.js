@@ -106,6 +106,61 @@ export function inferDefaultUnit(name = '', category = '', options = {}) {
 }
 
 /**
+ * Trả về danh sách các đơn vị phù hợp nhất cho một nguyên liệu để hiển thị trên UI dropdown.
+ * Phần tử đầu tiên là đơn vị tự nhiên ưu tiên (ví dụ: Dưa leo -> ['quả', 'g', 'kg'], Rau -> ['bó', 'g', 'kg']).
+ * @param {string} name
+ * @param {string} [category='']
+ * @param {Object} [options={}] - { isLeftover?: boolean, catalogItem?: Object }
+ * @returns {Array<string>}
+ */
+export function getAllowedUnitsForIngredient(name = '', category = '', options = {}) {
+    const { isLeftover = false, catalogItem = null } = options;
+
+    if (isLeftover || String(category || '').trim().toLowerCase() === 'đồ ăn thừa') {
+        return ['phần', 'hộp', 'g'];
+    }
+
+    // Suy luận đơn vị tự nhiên theo tên (không bị ép cứng bởi default_unit='g' của công thức)
+    const naturalUnit = inferDefaultUnit(name, category, { isLeftover: false });
+    const catalogUnit = catalogItem?.default_unit;
+    const convUnits = catalogItem?.conversions ? Object.keys(catalogItem.conversions) : [];
+
+    let baseList;
+    if (naturalUnit === 'bó') {
+        baseList = ['bó', 'g', 'kg'];
+    } else if (naturalUnit === 'quả' || naturalUnit === 'trái') {
+        const isEgg = String(name || '').toLowerCase().includes('trứng');
+        baseList = isEgg ? ['quả'] : [naturalUnit, 'g', 'kg'];
+    } else if (naturalUnit === 'củ') {
+        const isGarlic = String(name || '').toLowerCase().includes('tỏi');
+        baseList = isGarlic ? ['củ', 'tép', 'g', 'kg'] : ['củ', 'g', 'kg'];
+    } else if (naturalUnit === 'nhánh') {
+        baseList = ['nhánh', 'bó', 'g'];
+    } else if (naturalUnit === 'ml' || naturalUnit === 'l') {
+        baseList = ['ml', 'l'];
+    } else if (['gói', 'hũ', 'ổ', 'lon'].includes(naturalUnit)) {
+        baseList = [naturalUnit];
+    } else if (['miếng', 'cây', 'hộp', 'chiếc', 'cái', 'viên', 'bông', 'khúc'].includes(naturalUnit)) {
+        baseList = [naturalUnit, 'g'];
+    } else {
+        baseList = ['g', 'kg'];
+    }
+
+    const merged = [
+        ...(catalogUnit && !baseList.includes(catalogUnit) ? [catalogUnit] : []),
+        ...baseList,
+        ...convUnits
+    ];
+
+    // Đảm bảo naturalUnit ưu tiên đứng đầu nếu nằm trong nhóm hợp lý (ví dụ quả cho Dưa leo, bó cho Rau cải thìa)
+    const unique = Array.from(new Set(merged));
+    if (unique.includes(naturalUnit) && naturalUnit !== 'g') {
+        return [naturalUnit, ...unique.filter(u => u !== naturalUnit)];
+    }
+    return unique;
+}
+
+/**
  * Tính toán tổng dinh dưỡng của lô thực phẩm dựa vào base_nutrition (trên 1 đơn vị) và số lượng
  * @param {Object|null} baseNutrition - { calories, protein, fat, carbs }
  * @param {number} amount - Số lượng thực phẩm

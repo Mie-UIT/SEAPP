@@ -12,7 +12,8 @@ import {
     updateFridgeItem,
     deleteFridgeItem,
     toUserFridgeMap,
-    inferDefaultUnit
+    inferDefaultUnit,
+    getAllowedUnitsForIngredient
 } from './services/fridgeService.js';
 /* ===== ĐIỂM KẾT NỐI VỚI THUẬT TOÁN GỢI Ý (nhóm T04 của bạn Core Dev) =====
  * Khi bạn ấy làm xong, mở 2 dòng import dưới đây (sửa đúng tên file/hàm của bạn ấy)
@@ -171,34 +172,74 @@ function renderBanner() {
 /* ---------------------------------------------------------------
  * 3. Form thêm / sửa / xóa
  * ------------------------------------------------------------- */
-function setAddUnitValue(unit) {
+const UNIT_LABELS = {
+    g: 'Gram (g)',
+    kg: 'Kilogram (kg)',
+    ml: 'Ml',
+    l: 'Lít (l)',
+    quả: 'Quả',
+    gói: 'Gói',
+    hũ: 'Hũ',
+    nhánh: 'Nhánh',
+    củ: 'Củ',
+    trái: 'Trái',
+    miếng: 'Miếng',
+    bó: 'Bó',
+    phần: 'Phần',
+    tép: 'Tép',
+    cây: 'Cây',
+    hộp: 'Hộp',
+    lon: 'Lon',
+    ổ: 'Ổ',
+    chiếc: 'Chiếc',
+    cái: 'Cái',
+    viên: 'Viên',
+    bông: 'Bông',
+    khúc: 'Khúc'
+};
+
+const DEFAULT_ALL_UNITS = ['g', 'kg', 'ml', 'l', 'quả', 'gói', 'hũ', 'nhánh', 'củ', 'trái', 'miếng', 'bó', 'phần'];
+
+function renderAddUnitOptions(units, selectedUnit) {
     const unitSelect = $('add-unit');
-    if (!unitSelect || !unit) return;
-    const hasOption = Array.from(unitSelect.options).some(opt => opt.value === unit);
-    if (!hasOption) {
+    if (!unitSelect) return;
+    const safeUnits = Array.isArray(units) && units.length > 0 ? units : DEFAULT_ALL_UNITS;
+    unitSelect.innerHTML = '';
+    safeUnits.forEach(u => {
         const opt = document.createElement('option');
-        opt.value = unit;
-        opt.textContent = unit.charAt(0).toUpperCase() + unit.slice(1);
+        opt.value = u;
+        opt.textContent = UNIT_LABELS[u] || (u.charAt(0).toUpperCase() + u.slice(1));
         unitSelect.appendChild(opt);
-    }
-    unitSelect.value = unit;
+    });
+    unitSelect.value = selectedUnit && safeUnits.includes(selectedUnit) ? selectedUnit : safeUnits[0];
 }
 
 function resetAddForm() {
     $('add-form').reset();
     delete $('add-name').dataset.prevValue;
-    setAddUnitValue('g');
+    renderAddUnitOptions(DEFAULT_ALL_UNITS, 'g');
 }
 
 function onAddNameInput() {
     const rawName = $('add-name').value.trim();
-    const ing = state.labelToIngredient.get(rawName);
-    if (ing) {
-        setAddUnitValue(ing.default_unit);
-        if (ing.category === 'Đồ ăn thừa') $('add-leftover').checked = true;
-    } else if (rawName) {
-        setAddUnitValue(inferDefaultUnit(rawName));
+    const isLeftover = $('add-leftover').checked;
+    const ing = state.labelToIngredient.get(rawName) || null;
+
+    if (ing && ing.category === 'Đồ ăn thừa') {
+        $('add-leftover').checked = true;
     }
+
+    if (!rawName && !isLeftover) {
+        renderAddUnitOptions(DEFAULT_ALL_UNITS, 'g');
+        return;
+    }
+
+    const allowed = getAllowedUnitsForIngredient(
+        ing ? ing.name : rawName,
+        ing ? ing.category : '',
+        { isLeftover: $('add-leftover').checked, catalogItem: ing }
+    );
+    renderAddUnitOptions(allowed, allowed[0]);
 }
 
 function onAddSubmit(e) {
@@ -208,8 +249,10 @@ function onAddSubmit(e) {
         const ing = state.labelToIngredient.get(label);
         const isLeftover = $('add-leftover').checked || (ing && ing.category === 'Đồ ăn thừa');
 
+        const selectedUnit = $('add-unit').value;
         const payload = {
             amount: Number($('add-amount').value),
+            unit: selectedUnit || undefined,
             expiry_date: $('add-expiry').value || undefined, // bỏ trống -> tự tính từ safe_days
             is_leftover: Boolean(isLeftover),
             merge_if_exists: !isLeftover
@@ -219,7 +262,7 @@ function onAddSubmit(e) {
             payload.ingredient_id = ing.id;
         } else if (isLeftover) {
             payload.name = label;                              // đồ ăn thừa nhập tên tự do
-            payload.unit = $('add-unit').value.trim() || 'phần';
+            payload.unit = selectedUnit || 'phần';
         } else {
             throw new Error('Vui lòng chọn nguyên liệu trong danh sách gợi ý (hoặc tick "Đồ ăn thừa" nếu nhập món tự do).');
         }
@@ -473,6 +516,7 @@ function bindEvents() {
         delete addNameEl.dataset.prevValue;
     });
     addNameEl.addEventListener('input', onAddNameInput);
+    $('add-leftover').addEventListener('change', onAddNameInput);
     $('add-form').addEventListener('submit', onAddSubmit);
     $('edit-form').addEventListener('submit', onEditSubmit);
     $('btn-delete').addEventListener('click', onDelete);
