@@ -545,17 +545,17 @@ function renderRecipeDetail() {
             : '<span style="color: #888; font-size: 12px;">Chưa có</span>';
 
         return `
-        <div class="detail-ing-row" style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #eee;">
-          <div class="detail-ing-left" style="display: flex; align-items: center;">${icon}<span>${esc(r.name)}</span></div>
-          <span class="detail-ing-amount" style="font-weight: 500;">${r.required} ${esc(r.unit)}</span>
+        <div class="detail-ing-row">
+          <div class="detail-ing-left">${icon}<span>${esc(r.name)}</span></div>
+          <span class="detail-ing-amount">${r.required} ${esc(r.unit)}</span>
           <span class="detail-ing-expiry">${rightText}</span>
         </div>`;
     }).join('');
 
     const steps = guide && guide.steps ? guide.steps.map(s => `
-        <div class="step-item" style="margin-bottom: 12px;">
-          <div class="step-num" style="font-weight: bold; color: #1B6B3A;">Bước ${s.step}</div>
-          <div class="step-content"><h4>${esc(s.title)}</h4><p>${esc(s.content)}</p></div>
+        <div class="step-item">
+          <div class="step-num">${s.step}</div>
+          <div class="step-content"><h4>Bước ${s.step}: ${esc(s.title)}</h4><p>${esc(s.content)}</p></div>
         </div>`).join('') : '<p>Chưa có hướng dẫn chi tiết cho món này.</p>';
 
     box.innerHTML = `
