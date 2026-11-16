@@ -23,6 +23,7 @@ import {
   getFridgeGroupedByStatus,
   toUserFridgeMap,
   calculateItemNutrition,
+  inferDefaultUnit,
 } from "./fridgeService.js";
 
 test("1. Cấu hình lưu trữ LocalStorage (storageService): đọc data.json và lưu/đọc kho thực phẩm", async () => {
@@ -287,4 +288,15 @@ test('7. Chuyển Đồ ăn thừa -> Nguyên liệu thô không hợp lệ: ch�
   assert.equal(JSON.stringify(getFridgeItems()), snapshot);
   assert.equal(getLeftoverItems(refDate)[0].category, 'Đồ ăn thừa');
   clearFridge();
+});
+
+test('8. Hàm inferDefaultUnit tự suy luận đơn vị mặc định phù hợp (ưu tiên bó cho rau lá)', () => {
+  assert.equal(inferDefaultUnit('rau cải thìa'), 'bó');
+  assert.equal(inferDefaultUnit('Rau mồng tơi'), 'bó');
+  assert.equal(inferDefaultUnit('trứng gà'), 'quả');
+  assert.equal(inferDefaultUnit('Cà rốt'), 'củ');
+  assert.equal(inferDefaultUnit('Sữa tươi không đường'), 'ml');
+  assert.equal(inferDefaultUnit('Thịt bò'), 'g');
+  assert.equal(inferDefaultUnit('Đậu hũ'), 'miếng');
+  assert.equal(inferDefaultUnit('Canh chua còn dư', '', { isLeftover: true }), 'phần');
 });

@@ -38,6 +38,73 @@ export function findIngredientById(ingredientId, ingredientsCatalog = []) {
     return ingredientsCatalog.find(ing => ing.id === ingredientId) || null;
 }
 
+const UNIT_KEYWORD_RULES = [
+    { unit: 'bó', keywords: ['rau cải', 'cải thìa', 'cải ngọt', 'cải xanh', 'cải bó xôi', 'rau muống', 'rau ngót', 'mồng tơi', 'rau dền', 'rau răm', 'húng lủi', 'rau thơm', 'xà lách', 'tần ô', 'rau đắng', 'ngò om', 'ngò gai', 'rau má'] },
+    { unit: 'nhánh', keywords: ['hành lá', 'ngò rí', 'gừng', 'nghệ', 'riềng', 'lá lốt'] },
+    { unit: 'cây', keywords: ['sả', 'xúc xích', 'cần tây'] },
+    { unit: 'quả', keywords: ['trứng', 'chanh', 'ớt', 'cà chua', 'bí đỏ', 'bí đao', 'dưa leo', 'đậu bắp', 'táo', 'cam', 'chuối', 'bơ', 'xoài', 'ổi', 'thơm', 'dứa'] },
+    { unit: 'củ', keywords: ['hành tím', 'hành tây', 'tỏi', 'cà rốt', 'khoai tây', 'khoai lang', 'khoai môn', 'củ cải', 'su hào', 'củ sắn'] },
+    { unit: 'ml', keywords: ['nước mắm', 'nước tương', 'nước dừa', 'sữa tươi', 'sữa đậu nành', 'dầu ăn', 'dầu hào', 'dầu mè', 'giấm', 'mật ong', 'rượu nấu ăn', 'nước lọc'] },
+    { unit: 'gói', keywords: ['mì gói', 'mì tôm', 'miến', 'hủ tiếu khô', 'lá kim', 'rong biển cuộn', 'bột nêm', 'hạt nêm'] },
+    { unit: 'hũ', keywords: ['sữa chua', 'sa tế', 'chao', 'mắm tôm'] },
+    { unit: 'ổ', keywords: ['bánh mì'] },
+    { unit: 'miếng', keywords: ['đậu hũ', 'đậu phụ', 'chả lụa'] },
+    { unit: 'hộp', keywords: ['thịt hộp', 'cá mòi', 'pate', 'phô mai', 'bơ thực vật'] },
+    { unit: 'lon', keywords: ['nước cốt dừa', 'nước ngọt', 'bia'] },
+    { unit: 'g', keywords: ['thịt', 'sườn', 'ba chỉ', 'nạc', 'bò', 'gà', 'heo', 'cá', 'tôm', 'mực', 'nghêu', 'sò', 'nấm', 'bắp cải', 'bông cải', 'giá đỗ', 'đậu đũa', 'gạo', 'bún', 'phở', 'bột', 'đường', 'muối', 'tiêu', 'kimchi'] }
+];
+
+/**
+ * Suy luận đơn vị tính mặc định tự nhiên theo tên thực phẩm / danh mục
+ * (Ví dụ: "rau cải thìa" -> "bó", "trứng gà" -> "quả", "sữa tươi" -> "ml", "thịt bò" -> "g")
+ * @param {string} name - Tên thực phẩm
+ * @param {string} [category=''] - Danh mục thực phẩm
+ * @param {Object} [options={}] - { isLeftover?: boolean, catalogItem?: Object, ingredientsCatalog?: Array }
+ * @returns {string} Đơn vị mặc định phù hợp
+ */
+export function inferDefaultUnit(name = '', category = '', options = {}) {
+    const { isLeftover = false, catalogItem = null, ingredientsCatalog = [] } = options;
+
+    if (catalogItem && catalogItem.default_unit) {
+        return catalogItem.default_unit;
+    }
+
+    const normalizedName = String(name || '').trim().toLowerCase();
+    if (normalizedName && Array.isArray(ingredientsCatalog) && ingredientsCatalog.length > 0) {
+        const matched = ingredientsCatalog.find(
+            ing => ing && ing.name && ing.name.trim().toLowerCase() === normalizedName
+        );
+        if (matched && matched.default_unit) {
+            return matched.default_unit;
+        }
+    }
+
+    if (isLeftover) {
+        return 'phần';
+    }
+
+    for (const rule of UNIT_KEYWORD_RULES) {
+        if (rule.keywords.some(kw => normalizedName.includes(kw))) {
+            return rule.unit;
+        }
+    }
+
+    // Fallback tổng quát nếu tên có chữ "rau" nhưng không nằm trong danh sách cân ký
+    if (normalizedName.includes('rau')) {
+        return 'bó';
+    }
+    if (normalizedName.includes('sữa') || normalizedName.includes('nước')) {
+        return 'ml';
+    }
+
+    const normalizedCat = String(category || '').trim().toLowerCase();
+    if (normalizedCat.includes('trứng')) return 'quả';
+    if (normalizedCat.includes('đồ uống') || normalizedCat.includes('sữa')) return 'ml';
+    if (normalizedCat.includes('đồ ăn thừa')) return 'phần';
+
+    return 'g';
+}
+
 /**
  * Tính toán tổng dinh dưỡng của lô thực phẩm dựa vào base_nutrition (trên 1 đơn vị) và số lượng
  * @param {Object|null} baseNutrition - { calories, protein, fat, carbs }
@@ -207,7 +274,10 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
         : (catalogItem ? catalogItem.category : (payload.category || 'Khác'));
     const resolvedUnit = unit
         ? String(unit).trim()
-        : (catalogItem ? catalogItem.default_unit : (isLeftoverFlag ? 'phần' : 'g'));
+        : inferDefaultUnit(resolvedName, resolvedCategory, {
+            isLeftover: isLeftoverFlag,
+            catalogItem
+        });
 
     const baseNutrition = catalogItem ? (catalogItem.base_nutrition || null) : (payload.base_nutrition || null);
     const totalNutrition = calculateItemNutrition(baseNutrition, numericAmount) || payload.total_nutrition || null;

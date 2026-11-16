@@ -163,6 +163,12 @@ test('6. Không gộp khi khác đơn vị (unit) và mã hóa HTML chống XSS 
   assert.equal(list[1].unit, 'g');
   assert.equal(list[1].amount, 500);
 
+  // Tự động suy luận đơn vị khi không truyền unit (rau cải thìa -> bó, sữa tươi -> ml)
+  const autoCaiThia = addShoppingItem({ name: 'Rau cải thìa', amount: 2 });
+  assert.equal(autoCaiThia.unit, 'bó');
+  const autoSua = addShoppingItem({ name: 'Sữa tươi', amount: 500 });
+  assert.equal(autoSua.unit, 'ml');
+
   // Chống XSS khi nhập chuỗi chứa thẻ script
   const xssItem = addShoppingItem({ name: `<script>alert("hack")</script>`, amount: 1, unit: 'gói' });
   assert.equal(xssItem.name.includes('<script>'), false);

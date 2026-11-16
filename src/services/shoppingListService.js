@@ -5,6 +5,7 @@
  */
 
 import { getStoreSearchUrl } from './locationService.js';
+import { inferDefaultUnit } from './fridgeService.js';
 
 export const SHOPPING_STORAGE_KEY = 'smartbep_shopping_list';
 
@@ -68,7 +69,8 @@ export function addShoppingItem(item) {
   if (!item || !item.name || !String(item.name).trim()) return null;
 
   const safeName = escapeHtml(String(item.name).trim());
-  const safeUnit = escapeHtml(String(item.unit || 'g').trim());
+  const rawUnit = item.unit ? String(item.unit).trim() : inferDefaultUnit(item.name, item.category || '');
+  const safeUnit = escapeHtml(rawUnit);
   const safeCategory = escapeHtml(String(item.category || 'Khác').trim());
   const safeSource = item.recipe_source ? escapeHtml(String(item.recipe_source).trim()) : 'Tự thêm';
 
