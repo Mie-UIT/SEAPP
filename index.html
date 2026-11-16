@@ -116,7 +116,11 @@
         <form id="add-form">
           <div class="form-group">
             <label class="form-label">Tên nguyên liệu</label>
-            <input id="add-name" list="ingredient-options" type="text" class="input-control" placeholder="Gõ để chọn, ví dụ: Cà chua" autocomplete="off" required>
+            <div class="autocomplete-wrapper">
+              <input id="add-name" type="text" class="input-control" placeholder="Gõ để chọn, ví dụ: Cà chua" autocomplete="off" required>
+              <button type="button" id="add-name-arrow" class="autocomplete-arrow" aria-label="Mở danh sách nguyên liệu">▼</button>
+              <div id="add-name-list" class="autocomplete-list"></div>
+            </div>
             <datalist id="ingredient-options"></datalist>
           </div>
 
@@ -186,7 +190,11 @@
         <form id="edit-form">
           <div class="form-group">
             <label class="form-label">Tên nguyên liệu</label>
-            <input type="text" id="edit-name" list="ingredient-options" class="input-control" autocomplete="off" required>
+            <div class="autocomplete-wrapper">
+              <input type="text" id="edit-name" class="input-control" autocomplete="off" required>
+              <button type="button" id="edit-name-arrow" class="autocomplete-arrow" aria-label="Mở danh sách nguyên liệu">▼</button>
+              <div id="edit-name-list" class="autocomplete-list"></div>
+            </div>
           </div>
 
           <div style="display: flex; gap: 10px;">

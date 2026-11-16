@@ -280,6 +280,7 @@ function renderUnitOptions(unitSelect, units, selectedUnit) {
 function resetAddForm() {
     $('add-form').reset();
     if ($('add-name')) delete $('add-name').dataset.prevValue;
+    if ($('add-name-list')) $('add-name-list').classList.remove('open');
     renderUnitOptions($('add-unit'), DEFAULT_ALL_UNITS, 'g');
 }
 
@@ -609,20 +610,147 @@ function hookNavigation() {
     };
 }
 
-function attachDatalistArrowBehavior(inputEl) {
-    if (!inputEl) return;
-    inputEl.addEventListener('mousedown', e => {
-        // Khi đã có chữ và bấm vào vùng dấu mũi tên bên phải (36px cuối) -> tạm xóa rỗng để mở full danh sách
-        if (inputEl.value && e.offsetX >= inputEl.clientWidth - 36) {
-            inputEl.dataset.prevValue = inputEl.value;
-            inputEl.value = '';
+function normalizeText(str) {
+    return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase()
+        .trim();
+}
+
+function rankIngredientsByQuery(query, catalog = []) {
+    const q = normalizeText(query);
+    const seen = new Set();
+    const uniqueCatalog = catalog.filter(ing => {
+        if (!ing || !ing.name) return false;
+        const key = ing.name.trim().toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
+
+    if (!q) return uniqueCatalog;
+
+    const words = q.split(/\s+/).filter(Boolean);
+    const scored = [];
+
+    uniqueCatalog.forEach(ing => {
+        const normName = normalizeText(ing.name);
+        const nameWords = normName.split(/\s+/);
+        let score = -1;
+
+        if (normName === q) score = 0;
+        else if (normName.startsWith(q)) score = 1;
+        else if (nameWords.some(w => w.startsWith(q))) score = 2;
+        else if (normName.includes(q)) score = 3;
+        else if (words.length > 1 && words.every(w => normName.includes(w))) score = 4;
+
+        if (score !== -1) {
+            scored.push({ ing, score, len: normName.length });
         }
     });
-    inputEl.addEventListener('blur', () => {
-        if (!inputEl.value && inputEl.dataset.prevValue) {
-            inputEl.value = inputEl.dataset.prevValue;
+
+    scored.sort((a, b) => a.score - b.score || a.len - b.len || a.ing.name.localeCompare(b.ing.name, 'vi'));
+    return scored.slice(0, 12).map(s => s.ing);
+}
+
+function setupAutocomplete({ inputEl, listEl, arrowEl, onSelect }) {
+    if (!inputEl || !listEl) return;
+
+    let currentItems = [];
+    let activeIndex = -1;
+
+    function closeList() {
+        listEl.classList.remove('open');
+        listEl.innerHTML = '';
+        currentItems = [];
+        activeIndex = -1;
+    }
+
+    function selectItem(ing) {
+        if (!ing) return;
+        inputEl.value = ing.name;
+        closeList();
+        if (typeof onSelect === 'function') onSelect(ing);
+    }
+
+    function updateHighlight() {
+        const nodes = listEl.querySelectorAll('.autocomplete-item');
+        nodes.forEach((node, idx) => {
+            node.classList.toggle('active', idx === activeIndex);
+        });
+        if (activeIndex >= 0 && nodes[activeIndex]) {
+            nodes[activeIndex].scrollIntoView({ block: 'nearest' });
         }
-        delete inputEl.dataset.prevValue;
+    }
+
+    function openList(items) {
+        currentItems = items;
+        if (items.length === 0) {
+            closeList();
+            return;
+        }
+        activeIndex = 0; // Tự động target gợi ý gần nhất đầu tiên
+        listEl.innerHTML = items.map((ing, idx) => `
+            <div class="autocomplete-item${idx === 0 ? ' active' : ''}" data-idx="${idx}">
+              <span>${esc(ing.name)}</span>
+              <span class="ac-cat">${esc(ing.category || '')}</span>
+            </div>
+        `).join('');
+        listEl.classList.add('open');
+    }
+
+    inputEl.addEventListener('input', () => {
+        const val = inputEl.value.trim();
+        if (!val) {
+            closeList();
+            return;
+        }
+        openList(rankIngredientsByQuery(val, state.catalog));
+    });
+
+    inputEl.addEventListener('keydown', e => {
+        if (!listEl.classList.contains('open') || currentItems.length === 0) return;
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            activeIndex = (activeIndex + 1) % currentItems.length;
+            updateHighlight();
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            activeIndex = (activeIndex - 1 + currentItems.length) % currentItems.length;
+            updateHighlight();
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            selectItem(currentItems[activeIndex >= 0 ? activeIndex : 0]);
+        } else if (e.key === 'Escape') {
+            closeList();
+        }
+    });
+
+    listEl.addEventListener('mousedown', e => {
+        const itemNode = e.target.closest('.autocomplete-item');
+        if (!itemNode) return;
+        e.preventDefault();
+        const idx = Number(itemNode.dataset.idx);
+        selectItem(currentItems[idx]);
+    });
+
+    if (arrowEl) {
+        arrowEl.addEventListener('mousedown', e => {
+            e.preventDefault();
+            if (listEl.classList.contains('open')) {
+                closeList();
+            } else {
+                inputEl.focus();
+                openList(rankIngredientsByQuery('', state.catalog));
+            }
+        });
+    }
+
+    inputEl.addEventListener('blur', () => {
+        setTimeout(closeList, 120);
     });
 }
 
@@ -640,16 +768,26 @@ function bindEvents() {
     });
     const addNameInput = $('add-name');
     if (addNameInput) {
-        attachDatalistArrowBehavior(addNameInput);
         addNameInput.addEventListener('input', onAddNameInput);
+        setupAutocomplete({
+            inputEl: addNameInput,
+            listEl: $('add-name-list'),
+            arrowEl: $('add-name-arrow'),
+            onSelect: onAddNameInput
+        });
     }
     const addLeftover = $('add-leftover');
     if (addLeftover) addLeftover.addEventListener('change', onAddNameInput);
 
     const editNameInput = $('edit-name');
     if (editNameInput) {
-        attachDatalistArrowBehavior(editNameInput);
         editNameInput.addEventListener('input', onEditNameInput);
+        setupAutocomplete({
+            inputEl: editNameInput,
+            listEl: $('edit-name-list'),
+            arrowEl: $('edit-name-arrow'),
+            onSelect: onEditNameInput
+        });
     }
     
     const addForm = $('add-form');
