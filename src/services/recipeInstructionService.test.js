@@ -107,3 +107,36 @@ test('8. Kiểm tra bộ lọc đa tiêu chí kết hợp (filterRecipesByCriter
     assert.ok(item.cook_time_minutes <= 15);
   });
 });
+
+
+test('9. Tìm kiếm an toàn khi thiếu recipe_type / difficulty hoặc chỉ có trường name', () => {
+  const customList = [
+    { recipe_id: 'rec_t1', recipe_name: 'Trứng chiên hành' }, // Thiếu recipe_type và difficulty
+    { recipe_id: 'rec_t2', name: 'Canh cà chua trứng', recipe_type: 'Canh' }, // Chỉ có trường name
+    { recipe_id: 'rec_t3', recipe_name: 'Thịt kho tàu', recipe_type: 'Kho', difficulty: 'Trung bình' }
+  ];
+
+  const trứngRes = searchCookingInstructions('trứng', customList);
+  assert.equal(trứngRes.length, 2);
+  assert.deepEqual(trứngRes.map(r => r.recipe_id), ['rec_t1', 'rec_t2']);
+
+  // Đồng nhất kết quả lọc nấu nhanh giữa filterRecipesByCriteria và filterQuickCookRecipes
+  const all = getAllCookingInstructions();
+  assert.deepEqual(
+    filterRecipesByCriteria(all, { isQuickCook: true, maxMinutes: 20 }),
+    filterQuickCookRecipes(all, 20)
+  );
+});
+
+test('10. Kiểm tra cookingInstructions.js đồng bộ 100% với cooking_instructions.json', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const { dirname, resolve } = await import('node:path');
+
+  const currentDir = dirname(fileURLToPath(import.meta.url));
+  const jsonPath = resolve(currentDir, '../data/cooking_instructions.json');
+  const jsonData = JSON.parse(await readFile(jsonPath, 'utf-8'));
+
+  const jsData = getAllCookingInstructions();
+  assert.deepEqual(jsData, jsonData);
+});
