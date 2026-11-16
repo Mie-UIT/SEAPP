@@ -11,7 +11,8 @@ import {
     addFridgeItem,
     updateFridgeItem,
     deleteFridgeItem,
-    toUserFridgeMap
+    toUserFridgeMap,
+    inferDefaultUnit
 } from './services/fridgeService.js';
 /* ===== ĐIỂM KẾT NỐI VỚI THUẬT TOÁN GỢI Ý (nhóm T04 của bạn Core Dev) =====
  * Khi bạn ấy làm xong, mở 2 dòng import dưới đây (sửa đúng tên file/hàm của bạn ấy)
@@ -170,22 +171,33 @@ function renderBanner() {
 /* ---------------------------------------------------------------
  * 3. Form thêm / sửa / xóa
  * ------------------------------------------------------------- */
+function setAddUnitValue(unit) {
+    const unitSelect = $('add-unit');
+    if (!unitSelect || !unit) return;
+    const hasOption = Array.from(unitSelect.options).some(opt => opt.value === unit);
+    if (!hasOption) {
+        const opt = document.createElement('option');
+        opt.value = unit;
+        opt.textContent = unit.charAt(0).toUpperCase() + unit.slice(1);
+        unitSelect.appendChild(opt);
+    }
+    unitSelect.value = unit;
+}
+
 function resetAddForm() {
     $('add-form').reset();
-    $('add-unit').readOnly = false;
-    $('add-unit').placeholder = 'Chọn nguyên liệu';
+    delete $('add-name').dataset.prevValue;
+    setAddUnitValue('g');
 }
 
 function onAddNameInput() {
-    const ing = state.labelToIngredient.get($('add-name').value.trim());
-    const unitInput = $('add-unit');
+    const rawName = $('add-name').value.trim();
+    const ing = state.labelToIngredient.get(rawName);
     if (ing) {
-        unitInput.value = ing.default_unit;
-        unitInput.readOnly = true;
+        setAddUnitValue(ing.default_unit);
         if (ing.category === 'Đồ ăn thừa') $('add-leftover').checked = true;
-    } else {
-        unitInput.readOnly = false;
-        unitInput.placeholder = 'phần';
+    } else if (rawName) {
+        setAddUnitValue(inferDefaultUnit(rawName));
     }
 }
 
@@ -289,22 +301,21 @@ function renderRecipes() {
         return;
     }
 
-    $('recipe-list').innerHTML = suggestions.map((s, i) => {
-        const total = s.matched.length + s.missing.length;
-        const desc = s.expiringIngredients.length > 0
-            ? `Dùng ${s.expiringIngredients.length} nguyên liệu sắp hết hạn`
-            : `Đủ ${s.matched.length}/${total} nguyên liệu`;
+    $('recipe-list').innerHTML = suggestions.map(s => {
+        const recipe = state.recipes.find(item => item.id === s.recipe_id) || s;
+        const cookTime = recipe.cook_time_minutes || s.cook_time_minutes || 15;
+        const portion = recipe.base_portion || 2;
         return `
-        <div class="recipe-list-card" data-id="${esc(r.id)}" style="cursor: pointer;">
+        <div class="recipe-list-card" data-id="${esc(recipe.id || s.recipe_id)}" style="cursor: pointer;">
           <div>
-            <h3>${esc(r.name)}</h3>
-            <p class="desc">${esc(r.recipe_type)}</p>
+            <h3>${esc(recipe.name || s.recipe_name)}</h3>
+            <p class="desc">${esc(recipe.recipe_type || s.recipe_type || '')}</p>
             <div class="meta" style="display: flex; align-items: center; gap: 6px;">
               <svg width="10" height="10" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M11.8333 6.41667C11.8333 9.40821 9.40821 11.8333 6.41667 11.8333C3.42512 11.8333 1 9.40821 1 6.41667C1 3.42512 3.42512 1 6.41667 1C9.40821 1 11.8333 3.42512 11.8333 6.41667Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#4F5F53"/>
                 <path d="M8.04175 8.58335L6.73416 7.27577C6.53099 7.07265 6.41681 6.79715 6.41675 6.50985V3.16669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#4F5F53"/>
               </svg>
-              <span>${r.cook_time_minutes} phút · ${r.base_portion} người ăn</span>
+              <span>${cookTime} phút · ${portion} người ăn</span>
             </div>
           </div>
           <span class="arrow">❯</span>
@@ -447,7 +458,21 @@ function bindEvents() {
     $('today-banner').addEventListener('click', () => {
         if (state.topRecipeId) openRecipe(state.topRecipeId);
     });
-    $('add-name').addEventListener('input', onAddNameInput);
+    const addNameEl = $('add-name');
+    addNameEl.addEventListener('mousedown', e => {
+        // Khi đã có chữ và bấm vào vùng dấu mũi tên bên phải (36px cuối) -> tạm xóa rỗng để mở full danh sách
+        if (addNameEl.value && e.offsetX >= addNameEl.clientWidth - 36) {
+            addNameEl.dataset.prevValue = addNameEl.value;
+            addNameEl.value = '';
+        }
+    });
+    addNameEl.addEventListener('blur', () => {
+        if (!addNameEl.value && addNameEl.dataset.prevValue) {
+            addNameEl.value = addNameEl.dataset.prevValue;
+        }
+        delete addNameEl.dataset.prevValue;
+    });
+    addNameEl.addEventListener('input', onAddNameInput);
     $('add-form').addEventListener('submit', onAddSubmit);
     $('edit-form').addEventListener('submit', onEditSubmit);
     $('btn-delete').addEventListener('click', onDelete);
