@@ -24,6 +24,7 @@ import {
   toUserFridgeMap,
   calculateItemNutrition,
   inferDefaultUnit,
+  getAllowedUnitsForIngredient,
 } from "./fridgeService.js";
 
 test("1. Cấu hình lưu trữ LocalStorage (storageService): đọc data.json và lưu/đọc kho thực phẩm", async () => {
@@ -299,4 +300,13 @@ test('8. Hàm inferDefaultUnit tự suy luận đơn vị mặc định phù h�
   assert.equal(inferDefaultUnit('Thịt bò'), 'g');
   assert.equal(inferDefaultUnit('Đậu hũ'), 'miếng');
   assert.equal(inferDefaultUnit('Canh chua còn dư', '', { isLeftover: true }), 'phần');
+});
+
+test('9. Hàm getAllowedUnitsForIngredient chỉ trả về các đơn vị phù hợp với từng loại nguyên liệu', () => {
+  assert.deepEqual(getAllowedUnitsForIngredient('Dưa leo', 'Rau củ', { catalogItem: { default_unit: 'g' } }), ['quả', 'g', 'kg']);
+  assert.deepEqual(getAllowedUnitsForIngredient('Rau cải thìa', 'Rau củ', { catalogItem: { default_unit: 'g' } }), ['bó', 'g', 'kg']);
+  assert.deepEqual(getAllowedUnitsForIngredient('Thịt bò', 'Thịt'), ['g', 'kg']);
+  assert.deepEqual(getAllowedUnitsForIngredient('Sữa tươi không đường', 'Sữa & Đồ uống'), ['ml', 'l']);
+  assert.deepEqual(getAllowedUnitsForIngredient('Trứng gà', 'Trứng'), ['quả']);
+  assert.deepEqual(getAllowedUnitsForIngredient('Cơm dư', '', { isLeftover: true }), ['phần', 'hộp', 'g']);
 });
