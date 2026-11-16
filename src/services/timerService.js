@@ -42,19 +42,33 @@ export function triggerVibration(pattern = [400, 200, 400, 200, 800]) {
   return false;
 }
 
+// Singleton AudioContext ở phạm vi module để tránh rò rỉ bộ nhớ / vượt giới hạn trình duyệt
+let sharedAudioCtx = null;
+
+function getSharedAudioContext() {
+  if (typeof window === 'undefined') return null;
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return null;
+
+  if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
+    sharedAudioCtx = new AudioCtx();
+  }
+  if (sharedAudioCtx.state === 'suspended' && typeof sharedAudioCtx.resume === 'function') {
+    sharedAudioCtx.resume().catch(() => {});
+  }
+  return sharedAudioCtx;
+}
+
 /**
  * Phát chuông báo bíp bíp bằng Web Audio API (Dung lượng 0kb, âm thanh trong trẻo, không cần mp3)
  * @param {Object} options
  * @returns {boolean} Trạng thái kích hoạt âm thanh
  */
 export function playAlarmSound(options = { beeps: 3, frequency: 880, durationMs: 150 }) {
-  if (typeof window === 'undefined') return false;
-
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) return false;
-
   try {
-    const ctx = new AudioCtx();
+    const ctx = getSharedAudioContext();
+    if (!ctx) return false;
+
     const { beeps = 3, frequency = 880, durationMs = 150 } = options;
 
     for (let i = 0; i < beeps; i++) {
@@ -105,16 +119,16 @@ export async function requestNotificationPermission() {
  * @returns {boolean}
  */
 export function sendTimerNotification(title = 'SmartBếp Báo Hết Giờ!', body = 'Món ăn của bạn đã nấu xong rồi, hãy tắt bếp nhé.') {
-  if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
-    try {
+  try {
+    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
       new Notification(title, {
         body,
         icon: '/public/icons/icon-192.png'
       });
       return true;
-    } catch {
-      return false;
     }
+  } catch {
+    return false;
   }
   return false;
 }
@@ -124,13 +138,16 @@ export function sendTimerNotification(title = 'SmartBếp Báo Hết Giờ!', bo
  * @param {string} dishName - Tên món ăn vừa nấu xong
  */
 export function triggerCookingAlarm(dishName = 'Món ăn') {
-  playAlarmSound();
-  triggerVibration();
-  sendTimerNotification('SmartBếp: Nấu xong rồi! 🍲', `${dishName} đã hết thời gian nấu, mau kiểm tra và tắt bếp nhé.`);
+  try { playAlarmSound(); } catch { /* ignore */ }
+  try { triggerVibration(); } catch { /* ignore */ }
+  try {
+    sendTimerNotification('SmartBếp: Nấu xong rồi! 🍲', `${dishName} đã hết thời gian nấu, mau kiểm tra và tắt bếp nhé.`);
+  } catch { /* ignore */ }
 }
 
 /**
  * Factory tạo đối tượng Điều khiển Đồng hồ Bấm giờ
+ * Sử dụng mốc thời gian thực Date.now() để tránh trôi giờ khi trình duyệt ngủ đông tab chạy nền.
  * @param {number} durationSeconds - Số giây đếm ngược ban đầu
  * @param {Object} callbacks - { onTick, onFinish, onStateChange }
  * @returns {Object} Bộ điều khiển Timer
@@ -138,6 +155,8 @@ export function triggerCookingAlarm(dishName = 'Món ăn') {
 export function createCookingTimer(durationSeconds = 300, callbacks = {}) {
   let totalSeconds = Math.max(1, Math.floor(durationSeconds));
   let remainingSeconds = totalSeconds;
+  let baseSecondsAtStart = totalSeconds;
+  let startTime = null;
   let isRunning = false;
   let isPaused = false;
   let intervalId = null;
@@ -148,19 +167,23 @@ export function createCookingTimer(durationSeconds = 300, callbacks = {}) {
     }
   }
 
-  function tick() {
-    if (remainingSeconds > 0) {
-      remainingSeconds--;
-      if (typeof callbacks.onTick === 'function') {
-        callbacks.onTick(remainingSeconds, formatTime(remainingSeconds));
-      }
-      notifyState();
+  function syncRemainingFromClock() {
+    if (startTime === null) return;
+    const elapsed = Math.floor((Date.now() - startTime) / 1000);
+    remainingSeconds = Math.max(0, baseSecondsAtStart - elapsed);
+  }
 
-      if (remainingSeconds === 0) {
-        stop();
-        if (typeof callbacks.onFinish === 'function') {
-          callbacks.onFinish(getState());
-        }
+  function tick() {
+    syncRemainingFromClock();
+    if (typeof callbacks.onTick === 'function') {
+      callbacks.onTick(remainingSeconds, formatTime(remainingSeconds));
+    }
+    notifyState();
+
+    if (remainingSeconds === 0) {
+      stop();
+      if (typeof callbacks.onFinish === 'function') {
+        callbacks.onFinish(getState());
       }
     }
   }
@@ -170,6 +193,8 @@ export function createCookingTimer(durationSeconds = 300, callbacks = {}) {
     if (remainingSeconds <= 0) {
       remainingSeconds = totalSeconds;
     }
+    baseSecondsAtStart = remainingSeconds;
+    startTime = Date.now();
     isRunning = true;
     isPaused = false;
     notifyState();
@@ -183,6 +208,8 @@ export function createCookingTimer(durationSeconds = 300, callbacks = {}) {
 
   function pause() {
     if (!isRunning || isPaused) return;
+    syncRemainingFromClock();
+    startTime = null;
     if (intervalId) {
       clearInterval(intervalId);
       intervalId = null;
@@ -202,6 +229,7 @@ export function createCookingTimer(durationSeconds = 300, callbacks = {}) {
       clearInterval(intervalId);
       intervalId = null;
     }
+    startTime = null;
     isRunning = false;
     isPaused = false;
     notifyState();
@@ -213,6 +241,7 @@ export function createCookingTimer(durationSeconds = 300, callbacks = {}) {
       totalSeconds = Math.floor(newSeconds);
     }
     remainingSeconds = totalSeconds;
+    baseSecondsAtStart = totalSeconds;
     if (typeof callbacks.onTick === 'function') {
       callbacks.onTick(remainingSeconds, formatTime(remainingSeconds));
     }
