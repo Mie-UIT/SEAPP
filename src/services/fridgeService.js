@@ -295,18 +295,36 @@ export function updateFridgeItem(itemId, updates = {}, ingredientsCatalog = [], 
     const existingItem = currentItems[index];
     const nextItem = { ...existingItem };
 
-    // Nếu cập nhật sang nguyên liệu khác trong data.json
-    if (updates.ingredient_id !== undefined && updates.ingredient_id !== existingItem.ingredient_id) {
-        const catalogItem = findIngredientById(updates.ingredient_id, ingredientsCatalog);
-        if (!updates.is_leftover && !nextItem.is_leftover && ingredientsCatalog.length > 0 && !catalogItem) {
-            throw new Error(`Nguyên liệu "${updates.ingredient_id}" không tồn tại trong danh mục data.json.`);
+    // Xác định TRẠNG THÁI ĐÍCH trước khi validate (tránh đọc nhầm giá trị is_leftover cũ)
+    const wasLeftover = Boolean(existingItem.is_leftover);
+    const targetIsLeftover = updates.is_leftover !== undefined ? Boolean(updates.is_leftover) : wasLeftover;
+    const targetIngredientId = updates.ingredient_id !== undefined ? updates.ingredient_id : existingItem.ingredient_id;
+    const toRaw = wasLeftover && !targetIsLeftover;       // Đồ ăn thừa -> Nguyên liệu thô
+    const toLeftover = !wasLeftover && targetIsLeftover;  // Nguyên liệu thô -> Đồ ăn thừa
+
+    const targetCatalogItem = findIngredientById(targetIngredientId, ingredientsCatalog);
+
+    // Nguyên liệu thô bắt buộc có ingredient_id chuẩn (không được dùng mã tạm leftover_xxx)
+    if (!targetIsLeftover) {
+        if (!targetIngredientId || typeof targetIngredientId !== 'string' || targetIngredientId.startsWith('leftover_')) {
+            throw new Error('Nguyên liệu nấu ăn bắt buộc phải có mã nguyên liệu (ingredient_id) hợp lệ trong danh mục.');
         }
-        nextItem.ingredient_id = updates.ingredient_id;
-        if (catalogItem) {
-            nextItem.name = catalogItem.name;
-            nextItem.category = catalogItem.category;
-            nextItem.unit = catalogItem.default_unit;
-            nextItem.base_nutrition = catalogItem.base_nutrition || null;
+        if (ingredientsCatalog.length > 0 && !targetCatalogItem) {
+            throw new Error(`Nguyên liệu "${targetIngredientId}" không tồn tại trong danh mục data.json.`);
+        }
+    }
+
+    // Nếu cập nhật sang nguyên liệu khác trong data.json, hoặc chuyển Đồ ăn thừa -> Nguyên liệu thô
+    const ingredientChanged = updates.ingredient_id !== undefined && updates.ingredient_id !== existingItem.ingredient_id;
+    if (ingredientChanged || toRaw) {
+        nextItem.ingredient_id = targetIngredientId;
+        if (targetCatalogItem) {
+            nextItem.name = targetCatalogItem.name;
+            nextItem.category = targetCatalogItem.category;
+            nextItem.unit = targetCatalogItem.default_unit;
+            nextItem.base_nutrition = targetCatalogItem.base_nutrition || null;
+        } else if (toRaw) {
+            nextItem.category = 'Khác';
         }
     }
 
@@ -331,7 +349,7 @@ export function updateFridgeItem(itemId, updates = {}, ingredientsCatalog = [], 
         nextItem.amount = Math.round(numericAmount * 100) / 100;
     }
 
-    if (updates.amount !== undefined || updates.ingredient_id !== undefined || updates.base_nutrition !== undefined) {
+    if (updates.amount !== undefined || updates.ingredient_id !== undefined || updates.base_nutrition !== undefined || toRaw) {
         nextItem.total_nutrition = calculateItemNutrition(nextItem.base_nutrition, nextItem.amount);
     }
 
@@ -345,12 +363,21 @@ export function updateFridgeItem(itemId, updates = {}, ingredientsCatalog = [], 
         nextItem.expiry_date = formatDate(updates.expiry_date);
     }
 
-    // Nếu cập nhật cờ đồ ăn thừa
-    if (updates.is_leftover !== undefined) {
-        nextItem.is_leftover = Boolean(updates.is_leftover);
-        if (nextItem.is_leftover) {
-            nextItem.category = 'Đồ ăn thừa';
-        }
+    // Đồng bộ cờ đồ ăn thừa theo trạng thái đích
+    nextItem.is_leftover = targetIsLeftover;
+    if (targetIsLeftover) {
+        nextItem.category = 'Đồ ăn thừa';
+    }
+
+    // Nguyên liệu thô -> Đồ ăn thừa: ép hạn bảo quản tối đa 2 ngày (giống addFridgeItem)
+    // nếu người dùng không chỉ định expiry_date riêng. Giữ ngày sớm hơn để không kéo dài hạn dùng.
+    if (toLeftover && updates.expiry_date === undefined) {
+        const safeDays = targetCatalogItem ? targetCatalogItem.safe_days : 2;
+        const leftoverExpiry = calculateExpiryDate(formatDate(referenceDate), Math.min(2, safeDays));
+        const currentExpiry = nextItem.expiry_date ? formatDate(nextItem.expiry_date) : null;
+        nextItem.expiry_date = currentExpiry && toDayTimestamp(currentExpiry) <= toDayTimestamp(leftoverExpiry)
+            ? currentExpiry
+            : leftoverExpiry;
     }
 
     // Tính lại remaining_days, status (danger / warning / safe) và color_label (Đỏ / Vàng / Xanh)
