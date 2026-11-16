@@ -19,6 +19,7 @@ import {
 
 // Import thuật toán gợi ý từ thư mục js/ ngang hàng với src/
 import { matchAndRankRecipes } from '../../js/algorithm.js';
+import { convertToDefaultUnitApprox } from './services/unitService.js';
 
 const matchRecipes = matchAndRankRecipes;
 const scaleIngredients = null;
@@ -103,9 +104,34 @@ function buildIngredientDatalist() {
 /* ---------------------------------------------------------------
  * 2. Dashboard tủ lạnh & Gợi ý thông minh (Có fallback tự động)
  * ------------------------------------------------------------- */
+function buildNormalizedFridgeMap() {
+    const items = listFridgeItems();
+    const fridgeMap = {};
+
+    items.forEach(item => {
+        if (item.is_leftover || !item.ingredient_id) return;
+        const catalogItem = state.catalog.find(c => c.id === item.ingredient_id);
+        const convertedAmount = catalogItem
+            ? convertToDefaultUnitApprox(catalogItem, item.amount, item.unit)
+            : (Number(item.amount) || 0);
+
+        if (!fridgeMap[item.ingredient_id]) {
+            fridgeMap[item.ingredient_id] = {
+                amount: convertedAmount,
+                remaining_days: item.remaining_days
+            };
+        } else {
+            fridgeMap[item.ingredient_id].amount = Math.round((fridgeMap[item.ingredient_id].amount + convertedAmount) * 100) / 100;
+            fridgeMap[item.ingredient_id].remaining_days = Math.min(fridgeMap[item.ingredient_id].remaining_days, item.remaining_days);
+        }
+    });
+
+    return fridgeMap;
+}
+
 function computeSuggestions() {
     try {
-        const fridgeMap = toUserFridgeMap();
+        const fridgeMap = buildNormalizedFridgeMap();
         if (!fridgeMap || Object.keys(fridgeMap).length === 0) return [];
 
         let results = [];
