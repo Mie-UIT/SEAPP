@@ -275,12 +275,14 @@ function renderUnitOptions(unitSelect, units, selectedUnit) {
         unitSelect.appendChild(opt);
     });
     unitSelect.value = selectedUnit && safeUnits.includes(selectedUnit) ? selectedUnit : safeUnits[0];
+    if (typeof unitSelect._syncDropdown === 'function') unitSelect._syncDropdown();
 }
 
 function resetAddForm() {
     $('add-form').reset();
     if ($('add-name')) delete $('add-name').dataset.prevValue;
     if ($('add-name-list')) $('add-name-list').classList.remove('open');
+    if ($('add-unit-list')) $('add-unit-list').classList.remove('open');
     renderUnitOptions($('add-unit'), DEFAULT_ALL_UNITS, 'g');
 }
 
@@ -754,6 +756,61 @@ function setupAutocomplete({ inputEl, listEl, arrowEl, onSelect }) {
     });
 }
 
+function setupUnitDropdown({ selectEl, displayEl, listEl, arrowEl }) {
+    if (!selectEl || !displayEl || !listEl) return;
+
+    function closeList() {
+        listEl.classList.remove('open');
+    }
+
+    function syncDisplay() {
+        const selectedOpt = selectEl.options[selectEl.selectedIndex];
+        displayEl.textContent = selectedOpt ? selectedOpt.textContent : (selectEl.value || 'Gram (g)');
+        renderItems();
+    }
+
+    function renderItems() {
+        const currentVal = selectEl.value;
+        listEl.innerHTML = Array.from(selectEl.options).map(opt => `
+            <div class="autocomplete-item${opt.value === currentVal ? ' active' : ''}" data-val="${esc(opt.value)}">
+              <span>${esc(opt.textContent)}</span>
+            </div>
+        `).join('');
+    }
+
+    function toggleList(e) {
+        if (e) e.preventDefault();
+        if (listEl.classList.contains('open')) {
+            closeList();
+        } else {
+            renderItems();
+            listEl.classList.add('open');
+        }
+    }
+
+    selectEl._syncDropdown = syncDisplay;
+
+    displayEl.addEventListener('mousedown', toggleList);
+    if (arrowEl) arrowEl.addEventListener('mousedown', toggleList);
+
+    listEl.addEventListener('mousedown', e => {
+        const itemNode = e.target.closest('.autocomplete-item');
+        if (!itemNode) return;
+        e.preventDefault();
+        selectEl.value = itemNode.dataset.val;
+        syncDisplay();
+        closeList();
+    });
+
+    document.addEventListener('mousedown', e => {
+        if (!displayEl.contains(e.target) && !listEl.contains(e.target) && (!arrowEl || !arrowEl.contains(e.target))) {
+            closeList();
+        }
+    });
+
+    syncDisplay();
+}
+
 function bindEvents() {
     $('ingredient-list').addEventListener('click', e => {
         const card = e.target.closest('[data-id]');
@@ -789,6 +846,19 @@ function bindEvents() {
             onSelect: onEditNameInput
         });
     }
+
+    setupUnitDropdown({
+        selectEl: $('add-unit'),
+        displayEl: $('add-unit-display'),
+        listEl: $('add-unit-list'),
+        arrowEl: $('add-unit-arrow')
+    });
+    setupUnitDropdown({
+        selectEl: $('edit-unit'),
+        displayEl: $('edit-unit-display'),
+        listEl: $('edit-unit-list'),
+        arrowEl: $('edit-unit-arrow')
+    });
     
     const addForm = $('add-form');
     if (addForm) addForm.addEventListener('submit', onAddSubmit);

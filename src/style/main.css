@@ -711,3 +711,11 @@ body {
   color: #1b6b3a;
   font-weight: 600;
 }
+.unit-display {
+  cursor: pointer;
+  text-align: left;
+  padding-right: 40px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

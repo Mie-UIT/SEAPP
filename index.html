@@ -131,22 +131,11 @@
             </div>
             <div class="form-group" style="flex: 1;">
               <label class="form-label">Đơn vị</label>
-              <div class="select-wrapper">
-                <select id="add-unit" class="input-control" required>
-                  <option value="g">Gram (g)</option>
-                  <option value="kg">Kilogram (kg)</option>
-                  <option value="ml">Ml</option>
-                  <option value="l">Lít (l)</option>
-                  <option value="quả">Quả</option>
-                  <option value="gói">Gói</option>
-                  <option value="hũ">Hũ</option>
-                  <option value="nhánh">Nhánh</option>
-                  <option value="củ">Củ</option>
-                  <option value="trái">Trái</option>
-                  <option value="miếng">Miếng</option>
-                  <option value="bó">Bó</option>
-                  <option value="phần">Phần</option>
-                </select>
+              <div class="autocomplete-wrapper">
+                <select id="add-unit" hidden></select>
+                <button type="button" id="add-unit-display" class="input-control unit-display">Gram (g)</button>
+                <button type="button" id="add-unit-arrow" class="autocomplete-arrow" aria-label="Chọn đơn vị">▼</button>
+                <div id="add-unit-list" class="autocomplete-list"></div>
               </div>
             </div>
           </div>
@@ -204,22 +193,11 @@
             </div>
             <div class="form-group" style="flex: 1;">
               <label class="form-label">Đơn vị</label>
-              <div class="select-wrapper">
-                <select id="edit-unit" class="input-control" required>
-                  <option value="g">Gram (g)</option>
-                  <option value="kg">Kilogram (kg)</option>
-                  <option value="ml">Ml</option>
-                  <option value="l">Lít (l)</option>
-                  <option value="quả">Quả</option>
-                  <option value="gói">Gói</option>
-                  <option value="hũ">Hũ</option>
-                  <option value="nhánh">Nhánh</option>
-                  <option value="củ">Củ</option>
-                  <option value="trái">Trái</option>
-                  <option value="miếng">Miếng</option>
-                  <option value="bó">Bó</option>
-                  <option value="phần">Phần</option>
-                </select>
+              <div class="autocomplete-wrapper">
+                <select id="edit-unit" hidden></select>
+                <button type="button" id="edit-unit-display" class="input-control unit-display">Gram (g)</button>
+                <button type="button" id="edit-unit-arrow" class="autocomplete-arrow" aria-label="Chọn đơn vị">▼</button>
+                <div id="edit-unit-list" class="autocomplete-list"></div>
               </div>
             </div>
           </div>
