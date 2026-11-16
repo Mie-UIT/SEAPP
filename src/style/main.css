@@ -273,8 +273,11 @@ body {
 .input-control::placeholder {
   color: var(--chu-goi-y);
 }
-.input-control:focus {
+.input-control:focus,
+.unit-display.open,
+.date-display.open {
   border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(27, 107, 58, 0.12);
 }
 
 .form-row {
@@ -718,4 +721,107 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Custom Date Picker đồng bộ viền xanh lá với các dropdown */
+.date-display.placeholder {
+  color: var(--chu-goi-y);
+}
+.date-picker-popup {
+  padding: 12px;
+  max-height: none;
+  border-color: var(--primary);
+  box-shadow: 0 10px 28px rgba(27, 107, 58, 0.16);
+}
+.dp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.dp-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--primary, #1b6b3a);
+}
+.dp-nav-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--vien, #dce5de);
+  background: #fff;
+  color: var(--chu);
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dp-nav-btn:hover {
+  background: #e8f5e9;
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.dp-weekdays,
+.dp-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+.dp-weekdays span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--chu-phu);
+  padding: 4px 0;
+}
+.dp-day {
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 13px;
+  color: var(--chu);
+  cursor: pointer;
+}
+.dp-day:hover {
+  background: #e8f5e9;
+  color: #1b6b3a;
+}
+.dp-day.today {
+  border: 1px solid var(--primary);
+  font-weight: 600;
+}
+.dp-day.selected {
+  background: var(--primary, #1b6b3a);
+  color: #fff;
+  font-weight: 700;
+}
+.dp-quick-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #eef2ee;
+  flex-wrap: wrap;
+}
+.dp-quick-btn {
+  flex: 1;
+  min-width: 54px;
+  padding: 6px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid #c8e6c9;
+  background: #f1f8e9;
+  color: #1b6b3a;
+  cursor: pointer;
+}
+.dp-quick-btn:hover {
+  background: #dcedc8;
+}
+.dp-quick-btn.clear {
+  border-color: var(--vien);
+  background: #fafafa;
+  color: var(--chu-phu);
 }

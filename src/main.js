@@ -285,6 +285,10 @@ function resetAddForm() {
     if ($('add-name')) delete $('add-name').dataset.prevValue;
     if ($('add-name-list')) $('add-name-list').classList.remove('open');
     if ($('add-unit-list')) $('add-unit-list').classList.remove('open');
+    if ($('add-expiry-popup')) $('add-expiry-popup').classList.remove('open');
+    if ($('add-expiry') && typeof $('add-expiry')._syncDateDisplay === 'function') {
+        $('add-expiry')._syncDateDisplay();
+    }
     renderUnitOptions($('add-unit'), DEFAULT_ALL_UNITS, 'g');
 }
 
@@ -374,6 +378,9 @@ function openEdit(itemId) {
     renderUnitOptions($('edit-unit'), unitList, item.unit);
 
     $('edit-expiry').value = toInputDate(item.expiry_date);
+    if (typeof $('edit-expiry')._syncDateDisplay === 'function') {
+        $('edit-expiry')._syncDateDisplay();
+    }
     window.showScreen('edit-form-screen');
 }
 
@@ -839,6 +846,140 @@ function setupUnitDropdown({ selectEl, displayEl, listEl, arrowEl, amountInputEl
     syncDisplay();
 }
 
+function setupDatePicker({ inputEl, displayEl, arrowEl, popupEl, allowClear = true, placeholder = 'Chọn ngày (tự tính nếu để trống)' }) {
+    if (!inputEl || !displayEl || !popupEl) return;
+
+    let viewYear;
+    let viewMonth;
+
+    function formatDisplay(ymd) {
+        if (!ymd || !ymd.includes('-')) return placeholder;
+        const [y, m, d] = ymd.split('-');
+        return `${d}/${m}/${y}`;
+    }
+
+    function toYmd(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function syncDisplay() {
+        const val = inputEl.value;
+        displayEl.textContent = val ? formatDisplay(val) : placeholder;
+        displayEl.classList.toggle('placeholder', !val);
+    }
+
+    function closePopup() {
+        popupEl.classList.remove('open');
+        displayEl.classList.remove('open');
+    }
+
+    function renderCalendar() {
+        const todayYmd = toYmd(new Date());
+        const selectedYmd = inputEl.value;
+
+        const firstDay = new Date(viewYear, viewMonth, 1);
+        const startWeekday = (firstDay.getDay() + 6) % 7; // T2 = 0 .. CN = 6
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+        let daysHtml = '';
+        for (let i = 0; i < startWeekday; i++) {
+            daysHtml += '<span></span>';
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+            const ymd = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const cls = [
+                'dp-day',
+                ymd === todayYmd ? 'today' : '',
+                ymd === selectedYmd ? 'selected' : ''
+            ].filter(Boolean).join(' ');
+            daysHtml += `<button type="button" class="${cls}" data-ymd="${ymd}">${d}</button>`;
+        }
+
+        popupEl.innerHTML = `
+            <div class="dp-header">
+              <button type="button" class="dp-nav-btn" data-nav="-1">‹</button>
+              <span class="dp-title">Tháng ${viewMonth + 1}/${viewYear}</span>
+              <button type="button" class="dp-nav-btn" data-nav="1">›</button>
+            </div>
+            <div class="dp-weekdays">
+              <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+            </div>
+            <div class="dp-days">${daysHtml}</div>
+            <div class="dp-quick-row">
+              <button type="button" class="dp-quick-btn" data-add="2">+2 ngày</button>
+              <button type="button" class="dp-quick-btn" data-add="5">+5 ngày</button>
+              <button type="button" class="dp-quick-btn" data-add="7">+7 ngày</button>
+              ${allowClear ? '<button type="button" class="dp-quick-btn clear" data-clear="1">Xóa</button>' : ''}
+            </div>
+        `;
+    }
+
+    function openPopup() {
+        const base = inputEl.value ? new Date(inputEl.value + 'T00:00:00') : new Date();
+        viewYear = Number.isNaN(base.getTime()) ? new Date().getFullYear() : base.getFullYear();
+        viewMonth = Number.isNaN(base.getTime()) ? new Date().getMonth() : base.getMonth();
+        renderCalendar();
+        popupEl.classList.add('open');
+        displayEl.classList.add('open');
+    }
+
+    function togglePopup(e) {
+        if (e) e.preventDefault();
+        if (popupEl.classList.contains('open')) closePopup();
+        else openPopup();
+    }
+
+    inputEl._syncDateDisplay = syncDisplay;
+
+    displayEl.addEventListener('mousedown', togglePopup);
+    if (arrowEl) arrowEl.addEventListener('mousedown', togglePopup);
+
+    popupEl.addEventListener('mousedown', e => {
+        e.preventDefault();
+        const navBtn = e.target.closest('[data-nav]');
+        if (navBtn) {
+            const delta = Number(navBtn.dataset.nav);
+            const next = new Date(viewYear, viewMonth + delta, 1);
+            viewYear = next.getFullYear();
+            viewMonth = next.getMonth();
+            renderCalendar();
+            return;
+        }
+        const dayBtn = e.target.closest('[data-ymd]');
+        if (dayBtn) {
+            inputEl.value = dayBtn.dataset.ymd;
+            syncDisplay();
+            closePopup();
+            return;
+        }
+        const addBtn = e.target.closest('[data-add]');
+        if (addBtn) {
+            const target = new Date();
+            target.setDate(target.getDate() + Number(addBtn.dataset.add));
+            inputEl.value = toYmd(target);
+            syncDisplay();
+            closePopup();
+            return;
+        }
+        if (e.target.closest('[data-clear]')) {
+            inputEl.value = '';
+            syncDisplay();
+            closePopup();
+        }
+    });
+
+    document.addEventListener('mousedown', e => {
+        if (!displayEl.contains(e.target) && !popupEl.contains(e.target) && (!arrowEl || !arrowEl.contains(e.target))) {
+            closePopup();
+        }
+    });
+
+    syncDisplay();
+}
+
 function bindEvents() {
     $('ingredient-list').addEventListener('click', e => {
         const card = e.target.closest('[data-id]');
@@ -890,6 +1031,22 @@ function bindEvents() {
         arrowEl: $('edit-unit-arrow'),
         amountInputEl: $('edit-amount'),
         nameInputEl: $('edit-name')
+    });
+
+    setupDatePicker({
+        inputEl: $('add-expiry'),
+        displayEl: $('add-expiry-display'),
+        arrowEl: $('add-expiry-arrow'),
+        popupEl: $('add-expiry-popup'),
+        allowClear: true
+    });
+    setupDatePicker({
+        inputEl: $('edit-expiry'),
+        displayEl: $('edit-expiry-display'),
+        arrowEl: $('edit-expiry-arrow'),
+        popupEl: $('edit-expiry-popup'),
+        allowClear: false,
+        placeholder: 'Chọn ngày'
     });
     
     const addForm = $('add-form');

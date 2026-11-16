@@ -142,7 +142,12 @@
 
           <div class="form-group">
             <label class="form-label">Hạn sử dụng</label>
-            <input id="add-expiry" type="date" class="input-control">
+            <div class="autocomplete-wrapper">
+              <input id="add-expiry" type="date" hidden>
+              <button type="button" id="add-expiry-display" class="input-control unit-display date-display placeholder">Chọn ngày (tự tính nếu để trống)</button>
+              <button type="button" id="add-expiry-arrow" class="autocomplete-arrow" aria-label="Chọn ngày">📅</button>
+              <div id="add-expiry-popup" class="autocomplete-list date-picker-popup"></div>
+            </div>
             <small style="color:#666;">Để trống để tự tính theo hạn bảo quản chuẩn</small>
           </div>
 
@@ -204,7 +209,12 @@
 
           <div class="form-group">
             <label class="form-label">Hạn sử dụng</label>
-            <input id="edit-expiry" type="date" class="input-control" required>
+            <div class="autocomplete-wrapper">
+              <input id="edit-expiry" type="date" hidden>
+              <button type="button" id="edit-expiry-display" class="input-control unit-display date-display">Chọn ngày</button>
+              <button type="button" id="edit-expiry-arrow" class="autocomplete-arrow" aria-label="Chọn ngày">📅</button>
+              <div id="edit-expiry-popup" class="autocomplete-list date-picker-popup"></div>
+            </div>
           </div>
 
           <div class="form-tip">
