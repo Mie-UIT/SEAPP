@@ -27,6 +27,27 @@ function generateItemId() {
     return `item_${Date.now()}_${itemSequence}`;
 }
 
+export const COUNTABLE_UNITS = [
+    'bó', 'quả', 'củ', 'trái', 'nhánh', 'tép', 'cây', 'miếng',
+    'gói', 'hũ', 'hộp', 'lon', 'ổ', 'viên', 'chiếc', 'cái', 'khúc', 'bông', 'phần'
+];
+
+/**
+ * Chuẩn hóa số lượng theo đơn vị: đơn vị đếm được (bó, quả, củ...) luôn là số nguyên >= 1
+ * @param {number} amount
+ * @param {string} unit
+ * @returns {number}
+ */
+export function normalizeAmountByUnit(amount, unit) {
+    const num = Number(amount);
+    if (!Number.isFinite(num) || num <= 0) return num;
+    const normalizedUnit = String(unit || '').trim().toLowerCase();
+    if (COUNTABLE_UNITS.includes(normalizedUnit)) {
+        return Math.max(1, Math.round(num));
+    }
+    return Math.round(num * 100) / 100;
+}
+
 /**
  * Tìm nguyên liệu trong danh mục ingredients của data.json theo ingredient_id
  * @param {string} ingredientId
@@ -334,8 +355,9 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
             catalogItem
         });
 
+    const finalAmount = normalizeAmountByUnit(numericAmount, resolvedUnit);
     const baseNutrition = catalogItem ? (catalogItem.base_nutrition || null) : (payload.base_nutrition || null);
-    const totalNutrition = calculateItemNutrition(baseNutrition, numericAmount) || payload.total_nutrition || null;
+    const totalNutrition = calculateItemNutrition(baseNutrition, finalAmount) || payload.total_nutrition || null;
 
     const currentItems = getStoredFridgeItems();
 
@@ -347,7 +369,7 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
 
         if (existingIndex !== -1) {
             const existing = currentItems[existingIndex];
-            const mergedAmount = Math.round((Number(existing.amount) + numericAmount) * 100) / 100;
+            const mergedAmount = normalizeAmountByUnit(Number(existing.amount) + finalAmount, existing.unit || resolvedUnit);
             const mergedBaseNutrition = existing.base_nutrition || baseNutrition;
             const mergedTotalNutrition = calculateItemNutrition(mergedBaseNutrition, mergedAmount);
             // So sánh bằng timestamp để giữ đúng ngày hết hạn sớm hơn (hỗ trợ chuẩn DD-MM-YYYY qua các tháng)
@@ -377,7 +399,7 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
         ingredient_id: resolvedIngredientId,
         name: resolvedName,
         category: resolvedCategory,
-        amount: Math.round(numericAmount * 100) / 100,
+        amount: finalAmount,
         unit: resolvedUnit,
         base_nutrition: baseNutrition,
         total_nutrition: totalNutrition,
@@ -465,16 +487,18 @@ export function updateFridgeItem(itemId, updates = {}, ingredientsCatalog = [], 
         nextItem.base_nutrition = updates.base_nutrition;
     }
 
-    // Nếu cập nhật số lượng
+    // Nếu cập nhật số lượng (hoặc đổi sang đơn vị đếm được)
     if (updates.amount !== undefined) {
         const numericAmount = Number(updates.amount);
         if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
             throw new Error('Số lượng cập nhật (amount) phải lớn hơn 0. Nếu hết thực phẩm, hãy dùng hàm xóa.');
         }
-        nextItem.amount = Math.round(numericAmount * 100) / 100;
+        nextItem.amount = normalizeAmountByUnit(numericAmount, nextItem.unit);
+    } else if (updates.unit !== undefined) {
+        nextItem.amount = normalizeAmountByUnit(nextItem.amount, nextItem.unit);
     }
 
-    if (updates.amount !== undefined || updates.ingredient_id !== undefined || updates.base_nutrition !== undefined || toRaw) {
+    if (updates.amount !== undefined || updates.unit !== undefined || updates.ingredient_id !== undefined || updates.base_nutrition !== undefined || toRaw) {
         nextItem.total_nutrition = calculateItemNutrition(nextItem.base_nutrition, nextItem.amount);
     }
 

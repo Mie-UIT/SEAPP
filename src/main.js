@@ -12,7 +12,8 @@ import {
     updateFridgeItem,
     deleteFridgeItem,
     toUserFridgeMap,
-    getAllowedUnitsForIngredient
+    getAllowedUnitsForIngredient,
+    COUNTABLE_UNITS
 } from './services/fridgeService.js';
 
 // Import thuật toán gợi ý từ thư mục js/ ngang hàng với src/
@@ -756,7 +757,25 @@ function setupAutocomplete({ inputEl, listEl, arrowEl, onSelect }) {
     });
 }
 
-function setupUnitDropdown({ selectEl, displayEl, listEl, arrowEl }) {
+function syncAmountInputStep(unit, amountInput) {
+    if (!amountInput) return;
+    const isCountable = COUNTABLE_UNITS.includes(String(unit || '').trim().toLowerCase());
+    if (isCountable) {
+        amountInput.step = '1';
+        amountInput.min = '1';
+        if (amountInput.value !== '') {
+            const val = Number(amountInput.value);
+            if (Number.isFinite(val)) {
+                amountInput.value = String(Math.max(1, Math.round(val)));
+            }
+        }
+    } else {
+        amountInput.step = 'any';
+        amountInput.min = '0.01';
+    }
+}
+
+function setupUnitDropdown({ selectEl, displayEl, listEl, arrowEl, amountInputEl }) {
     if (!selectEl || !displayEl || !listEl) return;
 
     function closeList() {
@@ -766,6 +785,7 @@ function setupUnitDropdown({ selectEl, displayEl, listEl, arrowEl }) {
     function syncDisplay() {
         const selectedOpt = selectEl.options[selectEl.selectedIndex];
         displayEl.textContent = selectedOpt ? selectedOpt.textContent : (selectEl.value || 'Gram (g)');
+        syncAmountInputStep(selectEl.value, amountInputEl);
         renderItems();
     }
 
@@ -851,13 +871,15 @@ function bindEvents() {
         selectEl: $('add-unit'),
         displayEl: $('add-unit-display'),
         listEl: $('add-unit-list'),
-        arrowEl: $('add-unit-arrow')
+        arrowEl: $('add-unit-arrow'),
+        amountInputEl: $('add-amount')
     });
     setupUnitDropdown({
         selectEl: $('edit-unit'),
         displayEl: $('edit-unit-display'),
         listEl: $('edit-unit-list'),
-        arrowEl: $('edit-unit-arrow')
+        arrowEl: $('edit-unit-arrow'),
+        amountInputEl: $('edit-amount')
     });
     
     const addForm = $('add-form');

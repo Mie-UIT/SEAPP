@@ -25,6 +25,7 @@ import {
   calculateItemNutrition,
   inferDefaultUnit,
   getAllowedUnitsForIngredient,
+  normalizeAmountByUnit,
 } from "./fridgeService.js";
 
 test("1. Cấu hình lưu trữ LocalStorage (storageService): đọc data.json và lưu/đọc kho thực phẩm", async () => {
@@ -309,4 +310,25 @@ test('9. Hàm getAllowedUnitsForIngredient chỉ trả về các đơn vị phù
   assert.deepEqual(getAllowedUnitsForIngredient('Sữa tươi không đường', 'Sữa & Đồ uống'), ['ml', 'l']);
   assert.deepEqual(getAllowedUnitsForIngredient('Trứng gà', 'Trứng'), ['quả']);
   assert.deepEqual(getAllowedUnitsForIngredient('Cơm dư', '', { isLeftover: true }), ['phần', 'hộp', 'g']);
+});
+
+test('10. Chuẩn hóa số lượng: đơn vị đếm được (bó, quả, củ...) luôn ép về số nguyên >= 1', async () => {
+  clearFridge();
+  const { ingredients } = await loadStaticData();
+  const refDate = '10-11-2026';
+
+  assert.equal(normalizeAmountByUnit(1.6, 'bó'), 2);
+  assert.equal(normalizeAmountByUnit(0.3, 'quả'), 1);
+  assert.equal(normalizeAmountByUnit(1.5, 'kg'), 1.5);
+
+  const added = addFridgeItem(
+    { ingredient_id: 'ing_012', amount: 1.4, unit: 'bó', added_date: refDate },
+    ingredients,
+    refDate
+  );
+  assert.equal(added.amount, 1);
+
+  const updated = updateFridgeItem(added.item_id, { amount: 2.7 }, ingredients, refDate);
+  assert.equal(updated.amount, 3);
+  clearFridge();
 });
