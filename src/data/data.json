@@ -6,6 +6,7 @@
       "category": "Rau củ",
       "safe_days": 7,
       "default_unit": "g",
+      "conversions": { "bó": 300, "kg": 1000 },
       "base_nutrition": {
         "calories": 0.35,
         "protein": 0.05,
@@ -487,6 +488,7 @@
       "category": "Rau củ",
       "safe_days": 14,
       "default_unit": "g",
+      "conversions": { "củ": 150, "kg": 1000 },
       "base_nutrition": {
         "calories": 0.77,
         "protein": 0.02,
@@ -577,7 +579,8 @@
       "name": "Sả",
       "category": "Rau củ",
       "safe_days": 14,
-      "default_unit": "cây",
+      "default_unit": "g",
+      "conversions": { "cây": 40 },
       "base_nutrition": {
         "calories": 0.99,
         "protein": 0.018,
@@ -717,15 +720,19 @@
     },
     {
       "id": "ing_056",
-      "name": "Khoai tây",
+      "name": "Khoai lang",
       "category": "Rau củ",
       "safe_days": 14,
-      "default_unit": "củ",
+      "default_unit": "g",
+      "conversions": {
+        "củ": 200,
+        "kg": 1000
+      },
       "base_nutrition": {
-        "calories": 110,
-        "protein": 3,
-        "fat": 0,
-        "carbs": 26
+        "calories": 0.86,
+        "protein": 0.016,
+        "fat": 0.001,
+        "carbs": 0.2
       }
     },
     {
@@ -1785,7 +1792,7 @@
         },
         {
           "ingredient_id": "ing_045",
-          "amount": 3
+          "amount": 120
         },
         {
           "ingredient_id": "ing_008",
@@ -2161,7 +2168,7 @@
         },
         {
           "ingredient_id": "ing_045",
-          "amount": 3
+          "amount": 120
         },
         {
           "ingredient_id": "ing_004",
@@ -2195,7 +2202,7 @@
         },
         {
           "ingredient_id": "ing_045",
-          "amount": 4
+          "amount": 160
         }
       ],
       "is_vegetarian": false,
@@ -2340,7 +2347,7 @@
       },
       "ingredients_required": [
         {
-          "ingredient_id": "ing_006",
+          "ingredient_id": "ing_010",
           "amount": 100
         },
         {
@@ -2378,8 +2385,8 @@
           "amount": 200
         },
         {
-          "ingredient_id": "ing_056",
-          "amount": 3
+          "ingredient_id": "ing_038",
+          "amount": 450
         },
         {
           "ingredient_id": "ing_004",
@@ -2408,12 +2415,12 @@
       },
       "ingredients_required": [
         {
-          "ingredient_id": "ing_006",
+          "ingredient_id": "ing_010",
           "amount": 300
         },
         {
-          "ingredient_id": "ing_015",
-          "amount": 0.5
+          "ingredient_id": "ing_072",
+          "amount": 500
         },
         {
           "ingredient_id": "ing_007",
@@ -2450,7 +2457,7 @@
           "amount": 50
         },
         {
-          "ingredient_id": "ing_006",
+          "ingredient_id": "ing_010",
           "amount": 100
         },
         {
@@ -2565,7 +2572,7 @@
         },
         {
           "ingredient_id": "ing_020",
-          "amount": 0.25
+          "amount": 50
         },
         {
           "ingredient_id": "ing_059",
@@ -2611,7 +2618,7 @@
         },
         {
           "ingredient_id": "ing_045",
-          "amount": 1
+          "amount": 40
         }
       ],
       "is_vegetarian": false,
@@ -2649,19 +2656,19 @@
         },
         {
           "ingredient_id": "ing_013",
-          "amount": 1
-        },
-        {
-          "ingredient_id": "ing_021",
-          "amount": 0.5
-        },
-        {
-          "ingredient_id": "ing_063",
           "amount": 100
         },
         {
-          "ingredient_id": "ing_030",
+          "ingredient_id": "ing_064",
           "amount": 1
+        },
+        {
+          "ingredient_id": "ing_014",
+          "amount": 100
+        },
+        {
+          "ingredient_id": "ing_040",
+          "amount": 100
         }
       ],
       "is_vegetarian": true,
@@ -2698,12 +2705,12 @@
           "amount": 2
         },
         {
-          "ingredient_id": "ing_021",
-          "amount": 0.5
+          "ingredient_id": "ing_013",
+          "amount": 50
         },
         {
           "ingredient_id": "ing_062",
-          "amount": 0.5
+          "amount": 50
         }
       ],
       "is_vegetarian": false,
@@ -2728,7 +2735,7 @@
           "amount": 2
         },
         {
-          "ingredient_id": "ing_012",
+          "ingredient_id": "ing_019",
           "amount": 150
         },
         {
@@ -2762,7 +2769,7 @@
           "amount": 400
         },
         {
-          "ingredient_id": "ing_012",
+          "ingredient_id": "ing_019",
           "amount": 150
         },
         {
@@ -2774,7 +2781,7 @@
           "amount": 2
         },
         {
-          "ingredient_id": "ing_026",
+          "ingredient_id": "ing_016",
           "amount": 0.5
         },
         {
@@ -2839,7 +2846,7 @@
         },
         {
           "ingredient_id": "ing_035",
-          "amount": 300
+          "amount": 0.3
         },
         {
           "ingredient_id": "ing_003",
@@ -2872,7 +2879,7 @@
       },
       "ingredients_required": [
         {
-          "ingredient_id": "ing_014",
+          "ingredient_id": "ing_039",
           "amount": 3
         },
         {
@@ -2880,7 +2887,7 @@
           "amount": 150
         },
         {
-          "ingredient_id": "ing_012",
+          "ingredient_id": "ing_019",
           "amount": 200
         },
         {
@@ -2948,7 +2955,7 @@
           "amount": 150
         },
         {
-          "ingredient_id": "ing_012",
+          "ingredient_id": "ing_019",
           "amount": 200
         },
         {
