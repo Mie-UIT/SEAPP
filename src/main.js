@@ -641,6 +641,19 @@ function hookNavigation() {
     const baseShowScreen = window.showScreen;
     window.showScreen = function (screenId) {
         baseShowScreen(screenId);
+
+        const screenEl = $(screenId);
+        if (screenEl) {
+            const scrollBox = screenEl.querySelector('.content-scroll');
+            if (scrollBox) scrollBox.scrollTop = 0;
+
+            const navItems = screenEl.querySelectorAll('.bottom-nav .nav-item');
+            if (navItems.length >= 2) {
+                navItems[0].classList.toggle('active', screenId === 'dashboard-screen');
+                navItems[1].classList.toggle('active', screenId === 'recipes-screen');
+            }
+        }
+
         if (screenId === 'dashboard-screen') renderDashboard();
         if (screenId === 'recipes-screen') renderRecipes();
         if (screenId === 'add-form-screen') resetAddForm();
