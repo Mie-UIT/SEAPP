@@ -113,7 +113,6 @@ function computeSuggestions() {
             }
         }
 
-        // Fallback thông minh: Tự động chấm điểm món ăn dựa trên nguyên liệu thực tế trong tủ nếu algorithm.js chưa trả về kết quả
         if (!results || results.length === 0) {
             results = state.recipes.map(recipe => {
                 const reqs = recipe.ingredients_required || [];
@@ -215,7 +214,6 @@ function renderBanner() {
     state.topRecipeId = recipe.id;
     $('banner-title').textContent = recipe.name || 'Món ngon mỗi ngày';
 
-    // Hiển thị danh sách nguyên liệu cụ thể có trong tủ lạnh khớp với món ăn
     const fridgeMap = toUserFridgeMap();
     const matchedNames = [];
     (recipe.ingredients_required || []).forEach(req => {
@@ -360,7 +358,6 @@ function renderRecipes() {
         const recipe = state.recipes.find(r => r.id === recipeId) || s.recipe || s;
         const matchRatio = s.match_ratio !== undefined ? s.match_ratio : 100;
 
-        // Lấy các nguyên liệu có sẵn để hiển thị ở mô tả thẻ món ăn
         const fridgeMap = toUserFridgeMap();
         const matchedNames = [];
         (recipe.ingredients_required || []).forEach(req => {
@@ -394,7 +391,7 @@ function renderRecipes() {
 }
 
 /* ---------------------------------------------------------------
- * 5. Chi tiết món (Có dấu tick nguyên liệu sẵn có & xóa chữ đối chiếu)
+ * 5. Chi tiết món (Có ảnh món ăn, dấu tick nguyên liệu & video YouTube)
  * ------------------------------------------------------------- */
 function openRecipe(recipeId) {
     const recipe = state.recipes.find(r => r.id === recipeId);
@@ -416,7 +413,6 @@ function renderRecipeDetail() {
     const guide = state.instructions.find(g => g.recipe_id === recipe.id) || null;
     const fridgeItemsList = listFridgeItems();
 
-    // Đối chiếu nguyên liệu với tủ lạnh để đánh dấu tick
     const rows = (recipe.ingredients_required || []).map(req => {
         const info = state.catalog.find(i => i.id === req.ingredient_id);
         const ingName = info ? info.name : req.ingredient_id;
@@ -436,7 +432,6 @@ function renderRecipeDetail() {
     });
 
     const ingredientRows = rows.map(r => {
-        // Dấu tick xanh nếu có trong tủ, dấu chấm nếu chưa có
         const icon = r.inFridge 
             ? '<span style="color: #1B6B3A; font-weight: bold; margin-right: 6px;">✓</span>' 
             : '<span style="color: #888; margin-right: 6px;">•</span>';
@@ -460,6 +455,8 @@ function renderRecipeDetail() {
         </div>`).join('') : '<p>Chưa có hướng dẫn chi tiết cho món này.</p>';
 
     box.innerHTML = `
+        ${guide && guide.image_url ? `<img src="${esc(guide.image_url)}" alt="${esc(recipe.name)}" loading="lazy" style="width:100%;height:180px;object-fit:cover;border-radius:16px;margin-bottom:16px;">` : ''}
+
         <div class="recipe-hero-box" style="background: #E8F5E9; padding: 20px; border-radius: 16px; margin-bottom: 16px;">
           <span class="hero-tag" style="font-size: 12px; color: #2E7D32; font-weight: bold;">TỪ TỦ LẠNH ĐẾN BÀN ĂN</span>
           <h1 style="margin: 6px 0; font-size: 22px; color: #1B5E20;">${esc(recipe.name)}</h1>
@@ -483,6 +480,8 @@ function renderRecipeDetail() {
         </div>
 
         ${guide && guide.tips ? `<div class="spice-note" style="background: #FFF8E1; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 13px;">💡 <strong>Mẹo:</strong> ${esc(guide.tips)}</div>` : ''}
+
+        ${guide && guide.video_url ? `<a href="${esc(guide.video_url)}" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;padding:12px;background:#F1F8E9;border:1px solid #C8E6C9;border-radius:12px;color:#1B6B3A;font-weight:600;text-decoration:none;">▶ Xem video hướng dẫn nấu ăn trên YouTube</a>` : ''}
 
         <button class="btn-submit" type="button" data-act="home" style="width: 100%; padding: 12px; background: #1B6B3A; color: #fff; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; margin-top: 16px;">Về tủ lạnh</button>
     `;
