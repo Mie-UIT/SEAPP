@@ -15,16 +15,10 @@ import {
     inferDefaultUnit,
     getAllowedUnitsForIngredient
 } from './services/fridgeService.js';
-/* ===== ĐIỂM KẾT NỐI VỚI THUẬT TOÁN GỢI Ý (nhóm T04 của bạn Core Dev) =====
- * Khi bạn ấy làm xong, mở 2 dòng import dưới đây (sửa đúng tên file/hàm của bạn ấy)
- * và gán vào matchRecipes / scaleIngredients. Không cần sửa chỗ nào khác.
- *
- *   import { matchAndRankRecipes } from './services/algorithm.js';
- *   import { scaleRecipeIngredients } from './services/recipeSuggestService.js';
- *   const matchRecipes = matchAndRankRecipes;       // (fridgeMap, recipes, catalog) => danh sách món
- *   const scaleIngredients = scaleRecipeIngredients; // (recipe, servings, fridgeMap, catalog) => dòng nguyên liệu
- */
-const matchRecipes = null;
+import { matchAndRankRecipes } from '../js/algorithm.js';
+import { toDefaultUnit } from './services/unitService.js';
+
+const matchRecipes = matchAndRankRecipes;
 const scaleIngredients = null;
 
 /* ---------------------------------------------------------------
@@ -107,9 +101,41 @@ function buildIngredientDatalist() {
 /* ---------------------------------------------------------------
  * 2. Dashboard tủ lạnh
  * ------------------------------------------------------------- */
+function buildNormalizedFridgeMap() {
+    const items = listFridgeItems();
+    const fridgeMap = {};
+
+    items.forEach(item => {
+        if (item.is_leftover) return;
+        const ingId = item.ingredient_id;
+        if (!ingId) return;
+
+        const catalogItem = state.catalog.find(c => c.id === ingId);
+        let amount = Number(item.amount) || 0;
+        if (catalogItem && item.unit && item.unit !== catalogItem.default_unit) {
+            try {
+                amount = toDefaultUnit(catalogItem, amount, item.unit);
+            } catch {
+                // Nếu chưa có hệ số quy đổi (vd quả -> g), giữ nguyên số lượng để vẫn tính khớp nguyên liệu
+            }
+        }
+
+        if (!fridgeMap[ingId]) {
+            fridgeMap[ingId] = { amount, remaining_days: item.remaining_days };
+        } else {
+            fridgeMap[ingId].amount = Math.round((fridgeMap[ingId].amount + amount) * 100) / 100;
+            fridgeMap[ingId].remaining_days = Math.min(fridgeMap[ingId].remaining_days, item.remaining_days);
+        }
+    });
+
+    return fridgeMap;
+}
+
 function computeSuggestions() {
-    if (!matchRecipes) return [];   // chưa có thuật toán gợi ý
-    return matchRecipes(toUserFridgeMap(), state.recipes, state.catalog);
+    if (!matchRecipes) return [];
+    const fridgeMap = buildNormalizedFridgeMap();
+    if (Object.keys(fridgeMap).length === 0) return [];
+    return matchRecipes(fridgeMap, state.recipes, state.catalog);
 }
 
 function renderDashboard() {
@@ -155,18 +181,24 @@ function renderDashboard() {
 
 function renderBanner() {
     const banner = $('today-banner');
-    const top = computeSuggestions()[0];
+    const top = computeSuggestions().find(s => s.match_ratio > 0);
     if (!top) {
         banner.style.display = 'none';
         state.topRecipeId = null;
         return;
     }
     banner.style.display = '';
-    state.topRecipeId = top.recipe.id;
-    $('banner-title').textContent = top.recipe.name;
-    $('banner-desc').textContent = top.expiringIngredients.length > 0
-        ? `Dùng ${top.expiringIngredients.length} nguyên liệu sắp hết hạn`
-        : `Đủ ${top.matched.length}/${top.matched.length + top.missing.length} nguyên liệu`;
+    state.topRecipeId = top.recipe_id;
+    $('banner-title').textContent = top.recipe_name;
+    const statusParts = [`Khớp ${top.match_ratio}%`];
+    if (top.urgency_score >= 80) {
+        statusParts.push('Ưu tiên dùng đồ sắp hết hạn');
+    } else if (top.missing_count === 0) {
+        statusParts.push('Đủ nguyên liệu');
+    } else {
+        statusParts.push(`Thiếu ${top.missing_count} nguyên liệu`);
+    }
+    $('banner-desc').textContent = statusParts.join(' · ');
 }
 
 /* ---------------------------------------------------------------
@@ -348,11 +380,16 @@ function renderRecipes() {
         const recipe = state.recipes.find(item => item.id === s.recipe_id) || s;
         const cookTime = recipe.cook_time_minutes || s.cook_time_minutes || 15;
         const portion = recipe.base_portion || 2;
+        const matchLabel = s.match_ratio > 0
+            ? (s.missing_count === 0
+                ? `<span style="color:#1B6B3A;font-weight:600;">Khớp ${s.match_ratio}% · Đủ nguyên liệu</span>`
+                : `<span style="color:#7A5200;font-weight:600;">Khớp ${s.match_ratio}% · Thiếu ${s.missing_count} món</span>`)
+            : `<span>${esc(recipe.recipe_type || s.recipe_type || '')}</span>`;
         return `
         <div class="recipe-list-card" data-id="${esc(recipe.id || s.recipe_id)}" style="cursor: pointer;">
           <div>
             <h3>${esc(recipe.name || s.recipe_name)}</h3>
-            <p class="desc">${esc(recipe.recipe_type || s.recipe_type || '')}</p>
+            <p class="desc">${matchLabel}</p>
             <div class="meta" style="display: flex; align-items: center; gap: 6px;">
               <svg width="10" height="10" viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M11.8333 6.41667C11.8333 9.40821 9.40821 11.8333 6.41667 11.8333C3.42512 11.8333 1 9.40821 1 6.41667C1 3.42512 3.42512 1 6.41667 1C9.40821 1 11.8333 3.42512 11.8333 6.41667Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#4F5F53"/>
