@@ -892,32 +892,6 @@
       }
     },
     {
-      "id": "ing_leftover_01",
-      "name": "Cơm nguội còn thừa",
-      "category": "Đồ ăn thừa",
-      "safe_days": 2,
-      "default_unit": "hộp",
-      "base_nutrition": {
-        "calories": 260,
-        "protein": 5.4,
-        "fat": 0.6,
-        "carbs": 56
-      }
-    },
-    {
-      "id": "ing_leftover_02",
-      "name": "Thịt kho tiêu thừa (đã nấu)",
-      "category": "Đồ ăn thừa",
-      "safe_days": 3,
-      "default_unit": "phần",
-      "base_nutrition": {
-        "calories": 380,
-        "protein": 20,
-        "fat": 33,
-        "carbs": 5
-      }
-    },
-    {
       "id": "ing_069",
       "name": "Sữa tươi không đường",
       "category": "Sữa & Đồ uống",
@@ -1022,6 +996,20 @@
         "protein": 0.01,
         "fat": 0.005,
         "carbs": 0.024
+      }
+    },
+    {
+      "id": "ing_078",
+      "name": "Gạo tẻ",
+      "category": "Tinh bột",
+      "safe_days": 180,
+      "default_unit": "g",
+      "conversions": { "kg": 1000 },
+      "base_nutrition": {
+        "calories": 1.3,
+        "protein": 0.027,
+        "fat": 0.003,
+        "carbs": 0.28
       }
     }
   ],
@@ -2381,7 +2369,7 @@
       },
       "ingredients_required": [
         {
-          "ingredient_id": "ing_001",
+          "ingredient_id": "ing_031",
           "amount": 200
         },
         {
@@ -2449,8 +2437,8 @@
       },
       "ingredients_required": [
         {
-          "ingredient_id": "ing_028",
-          "amount": 2
+          "ingredient_id": "ing_055",
+          "amount": 300
         },
         {
           "ingredient_id": "ing_027",
@@ -2639,7 +2627,7 @@
       },
       "ingredients_required": [
         {
-          "ingredient_id": "ing_038",
+          "ingredient_id": "ing_078",
           "amount": 200
         },
         {
@@ -2688,30 +2676,12 @@
         "carbs": 48
       },
       "ingredients_required": [
-        {
-          "ingredient_id": "ing_038",
-          "amount": 100
-        },
-        {
-          "ingredient_id": "ing_022",
-          "amount": 40
-        },
-        {
-          "ingredient_id": "ing_064",
-          "amount": 2
-        },
-        {
-          "ingredient_id": "ing_025",
-          "amount": 2
-        },
-        {
-          "ingredient_id": "ing_013",
-          "amount": 50
-        },
-        {
-          "ingredient_id": "ing_062",
-          "amount": 50
-        }
+        { "ingredient_id": "ing_078", "amount": 200 },
+        { "ingredient_id": "ing_064", "amount": 2 },
+        { "ingredient_id": "ing_025", "amount": 2 },
+        { "ingredient_id": "ing_013", "amount": 50 },
+        { "ingredient_id": "ing_014", "amount": 50 },
+        { "ingredient_id": "ing_063", "amount": 2 }
       ],
       "is_vegetarian": false,
       "is_diet_friendly": false,
