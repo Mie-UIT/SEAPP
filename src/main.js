@@ -232,8 +232,7 @@ const UNIT_LABELS = {
 
 const DEFAULT_ALL_UNITS = ['g', 'kg', 'ml', 'l', 'quả', 'gói', 'hũ', 'nhánh', 'củ', 'trái', 'miếng', 'bó', 'phần'];
 
-function renderAddUnitOptions(units, selectedUnit) {
-    const unitSelect = $('add-unit');
+function renderUnitOptions(unitSelect, units, selectedUnit) {
     if (!unitSelect) return;
     const safeUnits = Array.isArray(units) && units.length > 0 ? units : DEFAULT_ALL_UNITS;
     unitSelect.innerHTML = '';
@@ -244,6 +243,10 @@ function renderAddUnitOptions(units, selectedUnit) {
         unitSelect.appendChild(opt);
     });
     unitSelect.value = selectedUnit && safeUnits.includes(selectedUnit) ? selectedUnit : safeUnits[0];
+}
+
+function renderAddUnitOptions(units, selectedUnit) {
+    renderUnitOptions($('add-unit'), units, selectedUnit);
 }
 
 function resetAddForm() {
@@ -310,20 +313,59 @@ function openEdit(itemId) {
     const item = listFridgeItems().find(i => i.item_id === itemId);
     if (!item) return;
     state.editingId = itemId;
-    $('edit-name').value = item.name; // Cho phép sửa trực tiếp tại đây
+    const editNameEl = $('edit-name');
+    editNameEl.value = item.name;
+    delete editNameEl.dataset.prevValue;
     $('edit-amount').value = item.amount;
-    $('edit-unit').value = item.unit;
+
+    const ing = state.catalog.find(c => c.id === item.ingredient_id) || null;
+    const allowed = getAllowedUnitsForIngredient(item.name, item.category, {
+        isLeftover: item.is_leftover,
+        catalogItem: ing
+    });
+    const unitList = item.unit && !allowed.includes(item.unit) ? [item.unit, ...allowed] : allowed;
+    renderUnitOptions($('edit-unit'), unitList, item.unit);
+
     $('edit-expiry').value = toInputDate(item.expiry_date);
     window.showScreen('edit-form-screen');
+}
+
+function onEditNameInput() {
+    const rawName = $('edit-name').value.trim();
+    if (!rawName) return;
+    const existing = listFridgeItems().find(i => i.item_id === state.editingId);
+    const ing = state.labelToIngredient.get(rawName) || null;
+    const allowed = getAllowedUnitsForIngredient(
+        ing ? ing.name : rawName,
+        ing ? ing.category : (existing?.category || ''),
+        { isLeftover: Boolean(existing?.is_leftover && !ing), catalogItem: ing }
+    );
+    renderUnitOptions($('edit-unit'), allowed, allowed[0]);
 }
 
 function onEditSubmit(e) {
     e.preventDefault();
     try {
-        updateFridgeItem(state.editingId, {
+        const existing = listFridgeItems().find(i => i.item_id === state.editingId);
+        const rawName = $('edit-name').value.trim();
+        const ing = state.labelToIngredient.get(rawName) || null;
+        const selectedUnit = $('edit-unit').value;
+
+        const updates = {
             amount: Number($('edit-amount').value),
+            unit: selectedUnit || undefined,
             expiry_date: $('edit-expiry').value
-        }, state.catalog);
+        };
+
+        if (ing) {
+            updates.ingredient_id = ing.id;
+            if (ing.category === 'Đồ ăn thừa') updates.is_leftover = true;
+            else if (existing?.is_leftover) updates.is_leftover = false;
+        } else if (rawName) {
+            updates.name = rawName;
+        }
+
+        updateFridgeItem(state.editingId, updates, state.catalog);
         window.showScreen('dashboard-screen');
     } catch (err) {
         alert(err.message);
@@ -526,6 +568,23 @@ function hookNavigation() {
     };
 }
 
+function attachDatalistArrowBehavior(inputEl) {
+    if (!inputEl) return;
+    inputEl.addEventListener('mousedown', e => {
+        // Khi đã có chữ và bấm vào vùng dấu mũi tên bên phải (36px cuối) -> tạm xóa rỗng để mở full danh sách
+        if (inputEl.value && e.offsetX >= inputEl.clientWidth - 36) {
+            inputEl.dataset.prevValue = inputEl.value;
+            inputEl.value = '';
+        }
+    });
+    inputEl.addEventListener('blur', () => {
+        if (!inputEl.value && inputEl.dataset.prevValue) {
+            inputEl.value = inputEl.dataset.prevValue;
+        }
+        delete inputEl.dataset.prevValue;
+    });
+}
+
 function bindEvents() {
     $('ingredient-list').addEventListener('click', e => {
         const card = e.target.closest('[data-id]');
@@ -539,22 +598,14 @@ function bindEvents() {
         if (state.topRecipeId) openRecipe(state.topRecipeId);
     });
     const addNameEl = $('add-name');
-    addNameEl.addEventListener('mousedown', e => {
-        // Khi đã có chữ và bấm vào vùng dấu mũi tên bên phải (36px cuối) -> tạm xóa rỗng để mở full danh sách
-        if (addNameEl.value && e.offsetX >= addNameEl.clientWidth - 36) {
-            addNameEl.dataset.prevValue = addNameEl.value;
-            addNameEl.value = '';
-        }
-    });
-    addNameEl.addEventListener('blur', () => {
-        if (!addNameEl.value && addNameEl.dataset.prevValue) {
-            addNameEl.value = addNameEl.dataset.prevValue;
-        }
-        delete addNameEl.dataset.prevValue;
-    });
+    attachDatalistArrowBehavior(addNameEl);
     addNameEl.addEventListener('input', onAddNameInput);
     $('add-leftover').addEventListener('change', onAddNameInput);
     $('add-form').addEventListener('submit', onAddSubmit);
+
+    const editNameEl = $('edit-name');
+    attachDatalistArrowBehavior(editNameEl);
+    editNameEl.addEventListener('input', onEditNameInput);
     $('edit-form').addEventListener('submit', onEditSubmit);
     $('btn-delete').addEventListener('click', onDelete);
     $('recipe-detail-content').addEventListener('click', onDetailClick);
