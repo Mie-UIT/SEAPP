@@ -93,8 +93,8 @@ function buildIngredientDatalist() {
     state.labelToIngredient.clear();
 
     state.catalog.forEach(ing => {
-        // Một số nguyên liệu trùng tên (vd Khoai tây g / củ) nên gắn thêm đơn vị để phân biệt
-        const label = `${ing.name} (${ing.default_unit})`;
+        const label = ing.name;
+        if (state.labelToIngredient.has(label)) return;
         state.labelToIngredient.set(label, ing);
         const opt = document.createElement('option');
         opt.value = label;
