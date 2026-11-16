@@ -4,7 +4,7 @@
  * Hoạt động 100% Client-side, không cần backend hay Firebase.
  */
 
-import cookingData from '../data/cooking_instructions.json' with { type: 'json' };
+import cookingData from '../data/cookingInstructions.js';
 
 /**
  * Lấy toàn bộ danh sách 53 hướng dẫn nấu ăn
@@ -37,10 +37,10 @@ export function searchCookingInstructions(keyword = '', recipesList = null) {
   if (!safeKeyword) return source;
 
   return source.filter(item => {
-    const nameMatch = item.recipe_name?.toLowerCase().includes(safeKeyword) || item.name?.toLowerCase().includes(safeKeyword);
-    const typeMatch = item.recipe_type?.toLowerCase().includes(safeKeyword);
-    const diffMatch = item.difficulty?.toLowerCase().includes(safeKeyword);
-    return Boolean(nameMatch || typeMatch || diffMatch);
+    const name = (item.recipe_name || item.name || '').toLowerCase();
+    const type = (item.recipe_type || '').toLowerCase();
+    const diff = (item.difficulty || '').toLowerCase();
+    return name.includes(safeKeyword) || type.includes(safeKeyword) || diff.includes(safeKeyword);
   });
 }
 
@@ -103,12 +103,7 @@ export function filterRecipesByCriteria(recipesList = null, criteria = {}) {
 
   if (criteria.isQuickCook) {
     const max = typeof criteria.maxMinutes === 'number' ? criteria.maxMinutes : 15;
-    result = result.filter(item => {
-      if (typeof item.cook_time_minutes === 'number') {
-        return item.cook_time_minutes <= max;
-      }
-      return Boolean(item.is_quick_cook);
-    });
+    result = filterQuickCookRecipes(result, max);
   }
 
   return result;
