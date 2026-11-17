@@ -15,6 +15,7 @@ import {
     getFridgeItems as getStoredFridgeItems,
     saveFridgeItems
 } from './storageService.js';
+import { convertFromDefaultUnitApprox } from './unitService.js';
 
 let itemSequence = 0;
 
@@ -25,6 +26,40 @@ let itemSequence = 0;
 function generateItemId() {
     itemSequence += 1;
     return `item_${Date.now()}_${itemSequence}`;
+}
+
+export const INTEGER_UNITS = [
+    'bó', 'gói', 'hũ', 'hộp', 'lon', 'viên', 'nhánh', 'tép', 'cây', 'chiếc', 'cái', 'bông'
+];
+
+export const HALF_STEP_UNITS = [
+    'quả', 'trái', 'củ', 'miếng', 'ổ', 'khúc', 'phần'
+];
+
+export const COUNTABLE_UNITS = [...INTEGER_UNITS, ...HALF_STEP_UNITS];
+
+/**
+ * Chuẩn hóa số lượng theo đơn vị:
+ * - Nhóm nguyên (bó, gói, hũ, trứng...): số nguyên >= 1
+ * - Nhóm nửa đơn vị (quả dưa leo, củ, trái, miếng...): bội số của 0.5 >= 0.5
+ * @param {number} amount
+ * @param {string} unit
+ * @param {string} [name='']
+ * @returns {number}
+ */
+export function normalizeAmountByUnit(amount, unit, name = '') {
+    const num = Number(amount);
+    if (!Number.isFinite(num) || num <= 0) return num;
+    const normalizedUnit = String(unit || '').trim().toLowerCase();
+    const isEgg = normalizedUnit === 'quả' && String(name || '').toLowerCase().includes('trứng');
+
+    if (INTEGER_UNITS.includes(normalizedUnit) || isEgg) {
+        return Math.max(1, Math.round(num));
+    }
+    if (HALF_STEP_UNITS.includes(normalizedUnit)) {
+        return Math.max(0.5, Math.round(num * 2) / 2);
+    }
+    return Math.round(num * 100) / 100;
 }
 
 /**
@@ -103,6 +138,61 @@ export function inferDefaultUnit(name = '', category = '', options = {}) {
     if (normalizedCat.includes('đồ ăn thừa')) return 'phần';
 
     return 'g';
+}
+
+/**
+ * Trả về danh sách các đơn vị phù hợp nhất cho một nguyên liệu để hiển thị trên UI dropdown.
+ * Phần tử đầu tiên là đơn vị tự nhiên ưu tiên (ví dụ: Dưa leo -> ['quả', 'g', 'kg'], Rau -> ['bó', 'g', 'kg']).
+ * @param {string} name
+ * @param {string} [category='']
+ * @param {Object} [options={}] - { isLeftover?: boolean, catalogItem?: Object }
+ * @returns {Array<string>}
+ */
+export function getAllowedUnitsForIngredient(name = '', category = '', options = {}) {
+    const { isLeftover = false, catalogItem = null } = options;
+
+    if (isLeftover || String(category || '').trim().toLowerCase() === 'đồ ăn thừa') {
+        return ['phần', 'hộp', 'g'];
+    }
+
+    // Suy luận đơn vị tự nhiên theo tên (không bị ép cứng bởi default_unit='g' của công thức)
+    const naturalUnit = inferDefaultUnit(name, category, { isLeftover: false });
+    const catalogUnit = catalogItem?.default_unit;
+    const convUnits = catalogItem?.conversions ? Object.keys(catalogItem.conversions) : [];
+
+    let baseList;
+    if (naturalUnit === 'bó') {
+        baseList = ['bó', 'g', 'kg'];
+    } else if (naturalUnit === 'quả' || naturalUnit === 'trái') {
+        const isEgg = String(name || '').toLowerCase().includes('trứng');
+        baseList = isEgg ? ['quả'] : [naturalUnit, 'g', 'kg'];
+    } else if (naturalUnit === 'củ') {
+        const isGarlic = String(name || '').toLowerCase().includes('tỏi');
+        baseList = isGarlic ? ['củ', 'tép', 'g', 'kg'] : ['củ', 'g', 'kg'];
+    } else if (naturalUnit === 'nhánh') {
+        baseList = ['nhánh', 'bó', 'g'];
+    } else if (naturalUnit === 'ml' || naturalUnit === 'l') {
+        baseList = ['ml', 'l'];
+    } else if (['gói', 'hũ', 'ổ', 'lon'].includes(naturalUnit)) {
+        baseList = [naturalUnit];
+    } else if (['miếng', 'cây', 'hộp', 'chiếc', 'cái', 'viên', 'bông', 'khúc'].includes(naturalUnit)) {
+        baseList = [naturalUnit, 'g'];
+    } else {
+        baseList = ['g', 'kg'];
+    }
+
+    const merged = [
+        ...(catalogUnit && !baseList.includes(catalogUnit) ? [catalogUnit] : []),
+        ...baseList,
+        ...convUnits
+    ];
+
+    // Đảm bảo naturalUnit ưu tiên đứng đầu nếu nằm trong nhóm hợp lý (ví dụ quả cho Dưa leo, bó cho Rau cải thìa)
+    const unique = Array.from(new Set(merged));
+    if (unique.includes(naturalUnit) && naturalUnit !== 'g') {
+        return [naturalUnit, ...unique.filter(u => u !== naturalUnit)];
+    }
+    return unique;
 }
 
 /**
@@ -279,8 +369,9 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
             catalogItem
         });
 
+    const finalAmount = normalizeAmountByUnit(numericAmount, resolvedUnit, resolvedName);
     const baseNutrition = catalogItem ? (catalogItem.base_nutrition || null) : (payload.base_nutrition || null);
-    const totalNutrition = calculateItemNutrition(baseNutrition, numericAmount) || payload.total_nutrition || null;
+    const totalNutrition = calculateItemNutrition(baseNutrition, finalAmount) || payload.total_nutrition || null;
 
     const currentItems = getStoredFridgeItems();
 
@@ -292,7 +383,7 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
 
         if (existingIndex !== -1) {
             const existing = currentItems[existingIndex];
-            const mergedAmount = Math.round((Number(existing.amount) + numericAmount) * 100) / 100;
+            const mergedAmount = normalizeAmountByUnit(Number(existing.amount) + finalAmount, existing.unit || resolvedUnit, existing.name || resolvedName);
             const mergedBaseNutrition = existing.base_nutrition || baseNutrition;
             const mergedTotalNutrition = calculateItemNutrition(mergedBaseNutrition, mergedAmount);
             // So sánh bằng timestamp để giữ đúng ngày hết hạn sớm hơn (hỗ trợ chuẩn DD-MM-YYYY qua các tháng)
@@ -322,7 +413,7 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
         ingredient_id: resolvedIngredientId,
         name: resolvedName,
         category: resolvedCategory,
-        amount: Math.round(numericAmount * 100) / 100,
+        amount: finalAmount,
         unit: resolvedUnit,
         base_nutrition: baseNutrition,
         total_nutrition: totalNutrition,
@@ -410,16 +501,18 @@ export function updateFridgeItem(itemId, updates = {}, ingredientsCatalog = [], 
         nextItem.base_nutrition = updates.base_nutrition;
     }
 
-    // Nếu cập nhật số lượng
+    // Nếu cập nhật số lượng (hoặc đổi sang đơn vị đếm được)
     if (updates.amount !== undefined) {
         const numericAmount = Number(updates.amount);
         if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
             throw new Error('Số lượng cập nhật (amount) phải lớn hơn 0. Nếu hết thực phẩm, hãy dùng hàm xóa.');
         }
-        nextItem.amount = Math.round(numericAmount * 100) / 100;
+        nextItem.amount = normalizeAmountByUnit(numericAmount, nextItem.unit, nextItem.name);
+    } else if (updates.unit !== undefined) {
+        nextItem.amount = normalizeAmountByUnit(nextItem.amount, nextItem.unit, nextItem.name);
     }
 
-    if (updates.amount !== undefined || updates.ingredient_id !== undefined || updates.base_nutrition !== undefined || toRaw) {
+    if (updates.amount !== undefined || updates.unit !== undefined || updates.ingredient_id !== undefined || updates.base_nutrition !== undefined || toRaw) {
         nextItem.total_nutrition = calculateItemNutrition(nextItem.base_nutrition, nextItem.amount);
     }
 
@@ -554,4 +647,119 @@ export function toUserFridgeMap(fridgeItems, referenceDate = new Date()) {
     });
 
     return fridgeMap;
+}
+
+// Gợi ý nguyên liệu thay thế tương đương khi thiếu nguyên liệu chính
+export const INGREDIENT_SUBSTITUTES = {
+    ing_001: ['ing_009', 'ing_028', 'ing_012'], // Rau ngót <-> Cải thìa, Mồng tơi, Rau muống
+    ing_002: ['ing_010', 'ing_005', 'ing_043'], // Thịt nạc <-> Thịt băm, Ba chỉ, Thịt gà
+    ing_003: ['ing_046'],                       // Hành tím <-> Hành tây
+    ing_005: ['ing_002', 'ing_010'],            // Thịt ba chỉ <-> Thịt nạc, Thịt băm
+    ing_009: ['ing_001', 'ing_012', 'ing_072'], // Rau cải thìa <-> Rau ngót, Rau muống, Bắp cải
+    ing_010: ['ing_002', 'ing_005'],            // Thịt heo băm <-> Thịt nạc, Ba chỉ
+    ing_012: ['ing_009', 'ing_028', 'ing_054'], // Rau muống <-> Cải thìa, Mồng tơi, Rau dền
+    ing_015: ['ing_017', 'ing_030', 'ing_051'], // Cá thu <-> Cá bông lau, Điêu hồng, Cá nục
+    ing_017: ['ing_015', 'ing_030'],
+    ing_025: ['ing_006', 'ing_039'],            // Trứng gà/vịt <-> Trứng cút, Đậu hũ
+    ing_027: ['ing_055', 'ing_002'],            // Tôm tươi <-> Mực, Thịt nạc
+    ing_028: ['ing_001', 'ing_054', 'ing_009'], // Mồng tơi <-> Rau ngót, Rau dền, Cải thìa
+    ing_030: ['ing_015', 'ing_017', 'ing_051'],
+    ing_031: ['ing_002', 'ing_043'],            // Thịt bò <-> Thịt nạc, Thịt gà
+    ing_032: ['ing_033'],                       // Bông cải trắng <-> Bông cải xanh
+    ing_033: ['ing_032', 'ing_009'],
+    ing_034: ['ing_040', 'ing_062'],            // Nấm rơm <-> Nấm đùi gà, Nấm đông cô
+    ing_039: ['ing_025'],                       // Đậu hũ <-> Trứng
+    ing_043: ['ing_060', 'ing_002'],            // Thịt gà <-> Đùi gà, Thịt nạc
+    ing_046: ['ing_003']                        // Hành tây <-> Hành tím
+};
+
+/**
+ * Tìm danh sách nguyên liệu thay thế phù hợp khi thiếu nguyên liệu chính,
+ * ưu tiên đưa nguyên liệu đang có sẵn trong tủ lạnh lên đầu.
+ * @param {string} ingredientId
+ * @param {Array} [catalog=[]]
+ * @param {Array} [fridgeItems=[]]
+ * @returns {Array<{id: string, name: string, inFridge: boolean}>}
+ */
+export function getIngredientSubstitutes(ingredientId, catalog = [], fridgeItems = []) {
+    const subIds = INGREDIENT_SUBSTITUTES[ingredientId];
+    if (!Array.isArray(subIds) || subIds.length === 0) return [];
+
+    const fridgeSet = new Set(
+        (Array.isArray(fridgeItems) ? fridgeItems : [])
+            .filter(i => !i.is_leftover && i.ingredient_id)
+            .map(i => i.ingredient_id)
+    );
+
+    const list = subIds
+        .map(id => {
+            const ing = findIngredientById(id, catalog);
+            if (!ing) return null;
+            return { id: ing.id, name: ing.name, inFridge: fridgeSet.has(ing.id) };
+        })
+        .filter(Boolean);
+
+    list.sort((a, b) => Number(b.inFridge) - Number(a.inFridge));
+    return list;
+}
+
+/**
+ * Trừ số lượng nguyên liệu đã dùng khi nấu xong khỏi tủ lạnh (LocalStorage).
+ * Tự động ưu tiên trừ lô sắp hết hạn trước; nếu lượng còn lại <= 0 thì xóa khỏi kho.
+ * @param {Array<{ingredient_id: string, amount: number}>} usages - Danh sách lượng dùng theo default_unit
+ * @param {Array} [catalog=[]]
+ * @param {string|Date} [referenceDate=new Date()]
+ * @returns {{ updatedCount: number, removedCount: number }}
+ */
+export function deductFridgeIngredients(usages = [], catalog = [], referenceDate = new Date()) {
+    if (!Array.isArray(usages) || usages.length === 0) {
+        return { updatedCount: 0, removedCount: 0 };
+    }
+
+    const items = listFridgeItems(referenceDate);
+    let updatedCount = 0;
+    let removedCount = 0;
+
+    usages.forEach(({ ingredient_id, amount }) => {
+        let remainingToDeduct = Number(amount) || 0;
+        if (!ingredient_id || remainingToDeduct <= 0) return;
+
+        const catalogItem = findIngredientById(ingredient_id, catalog);
+        const catNameLower = catalogItem?.name ? catalogItem.name.trim().toLowerCase() : '';
+        // Lọc các lô nguyên liệu thô khớp mã hoặc khớp tên, sắp xếp theo remaining_days tăng dần (hết hạn sớm trừ trước)
+        const matchingLots = items
+            .filter(it => !it.is_leftover && (
+                it.ingredient_id === ingredient_id ||
+                (catNameLower && it.name && it.name.trim().toLowerCase() === catNameLower)
+            ))
+            .sort((a, b) => a.remaining_days - b.remaining_days);
+
+        for (const lot of matchingLots) {
+            if (remainingToDeduct <= 0) break;
+
+            const deductInLotUnit = catalogItem
+                ? convertFromDefaultUnitApprox(catalogItem, remainingToDeduct, lot.unit)
+                : remainingToDeduct;
+
+            const lotAmount = Number(lot.amount) || 0;
+            const rawNext = Math.round((lotAmount - deductInLotUnit) * 100) / 100;
+            const normalizedNext = rawNext > 0 ? normalizeAmountByUnit(rawNext, lot.unit, lot.name) : 0;
+
+            if (rawNext <= 0.01 || normalizedNext <= 0) {
+                // Trừ hết lô này -> xóa khỏi tủ lạnh
+                const fullLotInDefault = catalogItem
+                    ? (lot.unit === catalogItem.default_unit ? lotAmount : (deductInLotUnit > 0 ? remainingToDeduct * (lotAmount / deductInLotUnit) : lotAmount))
+                    : lotAmount;
+                deleteFridgeItem(lot.item_id);
+                removedCount += 1;
+                remainingToDeduct = Math.max(0, Math.round((remainingToDeduct - fullLotInDefault) * 100) / 100);
+            } else {
+                updateFridgeItem(lot.item_id, { amount: normalizedNext }, catalog, referenceDate);
+                updatedCount += 1;
+                remainingToDeduct = 0;
+            }
+        }
+    });
+
+    return { updatedCount, removedCount };
 }

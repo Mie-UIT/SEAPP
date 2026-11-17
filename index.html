@@ -83,7 +83,7 @@
 
       <div class="bottom-nav">
         <!-- Tab Tủ lạnh (Đang active) -->
-        <a href="#" class="nav-item active" onclick="showScreen('dashboard-screen'); setActiveNav(this);">
+        <a href="#" class="nav-item active" onclick="showScreen('dashboard-screen'); return false;">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M5 10H19M15 7V13M5 6C5 4.93913 5.42143 3.92172 6.17157 3.17157C6.92172 2.42143 7.93913 2 9 2H15C16.0609 2 17.0783 2.42143 17.8284 3.17157C18.5786 3.92172 19 4.93913 19 6V20C19 20.5304 18.7893 21.0391 18.4142 21.4142C18.0391 21.7893 17.5304 22 17 22H7C6.46957 22 5.96086 21.7893 5.58579 21.4142C5.21071 21.0391 5 20.5304 5 20V6Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#2E7D32"/>
           </svg>
@@ -91,7 +91,7 @@
         </a>
 
         <!-- Tab Gợi ý món ăn -->
-        <a href="#" class="nav-item" onclick="showScreen('recipes-screen'); setActiveNav(this);">
+        <a href="#" class="nav-item" onclick="showScreen('recipes-screen'); return false;">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M15.9999 2L13.6999 4.3C13.1502 4.86079 12.8423 5.61474 12.8423 6.4C12.8423 7.18526 13.1502 7.93921 13.6999 8.5L15.4999 10.3C16.0607 10.8497 16.8147 11.1576 17.5999 11.1576C18.3852 11.1576 19.1391 10.8497 19.6999 10.3L21.9999 8M14.9999 15L3.29992 3.3C2.9008 3.69105 2.58373 4.15782 2.36726 4.67295C2.1508 5.18809 2.03931 5.74123 2.03931 6.3C2.03931 6.85877 2.1508 7.41191 2.36726 7.92705C2.58373 8.44218 2.9008 8.90895 3.29992 9.3L10.5999 16.6C11.2999 17.3 12.5999 17.3 13.3999 16.6L14.9999 15ZM14.9999 15L21.9999 22M2.09992 21.8L8.49992 15.5M18.9999 5L11.9999 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#4F5F53"/>
           </svg>
@@ -116,40 +116,38 @@
         <form id="add-form">
           <div class="form-group">
             <label class="form-label">Tên nguyên liệu</label>
-            <input id="add-name" list="ingredient-options" type="text" class="input-control" placeholder="Gõ để chọn, ví dụ: Cà chua" autocomplete="off" required>
+            <div class="autocomplete-wrapper">
+              <input id="add-name" type="text" class="input-control" placeholder="Gõ để chọn, ví dụ: Cà chua" autocomplete="off" required>
+              <button type="button" id="add-name-arrow" class="autocomplete-arrow" aria-label="Mở danh sách nguyên liệu">▼</button>
+              <div id="add-name-list" class="autocomplete-list"></div>
+            </div>
             <datalist id="ingredient-options"></datalist>
           </div>
 
           <div style="display: flex; gap: 10px;">
             <div class="form-group" style="flex: 1;">
               <label class="form-label">Số lượng</label>
-              <input id="add-amount" type="number" step="any" min="0.01" class="input-control" placeholder="3" required>
+              <input id="add-amount" type="number" step="any" min="0.01" class="input-control" placeholder="0" required>
             </div>
             <div class="form-group" style="flex: 1;">
               <label class="form-label">Đơn vị</label>
-              <div class="select-wrapper">
-                <select id="add-unit" class="input-control" required>
-                  <option value="g">Gram (g)</option>
-                  <option value="kg">Kilogram (kg)</option>
-                  <option value="ml">Ml</option>
-                  <option value="l">Lít (l)</option>
-                  <option value="quả">Quả</option>
-                  <option value="gói">Gói</option>
-                  <option value="hũ">Hũ</option>
-                  <option value="nhánh">Nhánh</option>
-                  <option value="củ">Củ</option>
-                  <option value="trái">Trái</option>
-                  <option value="miếng">Miếng</option>
-                  <option value="bó">Bó</option>
-                  <option value="phần">Phần</option>
-                </select>
+              <div class="autocomplete-wrapper">
+                <select id="add-unit" hidden></select>
+                <button type="button" id="add-unit-display" class="input-control unit-display">Gram (g)</button>
+                <button type="button" id="add-unit-arrow" class="autocomplete-arrow" aria-label="Chọn đơn vị">▼</button>
+                <div id="add-unit-list" class="autocomplete-list"></div>
               </div>
             </div>
           </div>
 
           <div class="form-group">
             <label class="form-label">Hạn sử dụng</label>
-            <input id="add-expiry" type="date" class="input-control">
+            <div class="autocomplete-wrapper">
+              <input id="add-expiry" type="date" hidden>
+              <button type="button" id="add-expiry-display" class="input-control unit-display date-display placeholder">Chọn ngày (tự tính nếu để trống)</button>
+              <button type="button" id="add-expiry-arrow" class="autocomplete-arrow" aria-label="Chọn ngày">▼</button>
+              <div id="add-expiry-popup" class="autocomplete-list date-picker-popup"></div>
+            </div>
             <small style="color:#666;">Để trống để tự tính theo hạn bảo quản chuẩn</small>
           </div>
 
@@ -186,7 +184,11 @@
         <form id="edit-form">
           <div class="form-group">
             <label class="form-label">Tên nguyên liệu</label>
-            <input type="text" id="edit-name" class="input-control" required>
+            <div class="autocomplete-wrapper">
+              <input type="text" id="edit-name" class="input-control" autocomplete="off" required>
+              <button type="button" id="edit-name-arrow" class="autocomplete-arrow" aria-label="Mở danh sách nguyên liệu">▼</button>
+              <div id="edit-name-list" class="autocomplete-list"></div>
+            </div>
           </div>
 
           <div style="display: flex; gap: 10px;">
@@ -196,29 +198,23 @@
             </div>
             <div class="form-group" style="flex: 1;">
               <label class="form-label">Đơn vị</label>
-              <div class="select-wrapper">
-                <select id="edit-unit" class="input-control" required>
-                  <option value="g">Gram (g)</option>
-                  <option value="kg">Kilogram (kg)</option>
-                  <option value="ml">Ml</option>
-                  <option value="l">Lít (l)</option>
-                  <option value="quả">Quả</option>
-                  <option value="gói">Gói</option>
-                  <option value="hũ">Hũ</option>
-                  <option value="nhánh">Nhánh</option>
-                  <option value="củ">Củ</option>
-                  <option value="trái">Trái</option>
-                  <option value="miếng">Miếng</option>
-                  <option value="bó">Bó</option>
-                  <option value="phần">Phần</option>
-                </select>
+              <div class="autocomplete-wrapper">
+                <select id="edit-unit" hidden></select>
+                <button type="button" id="edit-unit-display" class="input-control unit-display">Gram (g)</button>
+                <button type="button" id="edit-unit-arrow" class="autocomplete-arrow" aria-label="Chọn đơn vị">▼</button>
+                <div id="edit-unit-list" class="autocomplete-list"></div>
               </div>
             </div>
           </div>
 
           <div class="form-group">
             <label class="form-label">Hạn sử dụng</label>
-            <input id="edit-expiry" type="date" class="input-control" required>
+            <div class="autocomplete-wrapper">
+              <input id="edit-expiry" type="date" hidden>
+              <button type="button" id="edit-expiry-display" class="input-control unit-display date-display">Chọn ngày</button>
+              <button type="button" id="edit-expiry-arrow" class="autocomplete-arrow" aria-label="Chọn ngày">▼</button>
+              <div id="edit-expiry-popup" class="autocomplete-list date-picker-popup"></div>
+            </div>
           </div>
 
           <div class="form-tip">
@@ -265,18 +261,18 @@
       </div>
 
       <div class="bottom-nav">
-        <!-- Tab Tủ lạnh (Đang active) -->
-        <a href="#" class="nav-item active" onclick="showScreen('dashboard-screen'); setActiveNav(this);">
+        <!-- Tab Tủ lạnh -->
+        <a href="#" class="nav-item" onclick="showScreen('dashboard-screen'); return false;">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M5 10H19M15 7V13M5 6C5 4.93913 5.42143 3.92172 6.17157 3.17157C6.92172 2.42143 7.93913 2 9 2H15C16.0609 2 17.0783 2.42143 17.8284 3.17157C18.5786 3.92172 19 4.93913 19 6V20C19 20.5304 18.7893 21.0391 18.4142 21.4142C18.0391 21.7893 17.5304 22 17 22H7C6.46957 22 5.96086 21.7893 5.58579 21.4142C5.21071 21.0391 5 20.5304 5 20V6Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#2E7D32"/>
+            <path d="M5 10H19M15 7V13M5 6C5 4.93913 5.42143 3.92172 6.17157 3.17157C6.92172 2.42143 7.93913 2 9 2H15C16.0609 2 17.0783 2.42143 17.8284 3.17157C18.5786 3.92172 19 4.93913 19 6V20C19 20.5304 18.7893 21.0391 18.4142 21.4142C18.0391 21.7893 17.5304 22 17 22H7C6.46957 22 5.96086 21.7893 5.58579 21.4142C5.21071 21.0391 5 20.5304 5 20V6Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#4F5F53"/>
           </svg>
           <span>Tủ lạnh</span>
         </a>
 
-        <!-- Tab Gợi ý món ăn -->
-        <a href="#" class="nav-item" onclick="showScreen('recipes-screen'); setActiveNav(this);">
+        <!-- Tab Gợi ý món ăn (Đang active) -->
+        <a href="#" class="nav-item active" onclick="showScreen('recipes-screen'); return false;">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M15.9999 2L13.6999 4.3C13.1502 4.86079 12.8423 5.61474 12.8423 6.4C12.8423 7.18526 13.1502 7.93921 13.6999 8.5L15.4999 10.3C16.0607 10.8497 16.8147 11.1576 17.5999 11.1576C18.3852 11.1576 19.1391 10.8497 19.6999 10.3L21.9999 8M14.9999 15L3.29992 3.3C2.9008 3.69105 2.58373 4.15782 2.36726 4.67295C2.1508 5.18809 2.03931 5.74123 2.03931 6.3C2.03931 6.85877 2.1508 7.41191 2.36726 7.92705C2.58373 8.44218 2.9008 8.90895 3.29992 9.3L10.5999 16.6C11.2999 17.3 12.5999 17.3 13.3999 16.6L14.9999 15ZM14.9999 15L21.9999 22M2.09992 21.8L8.49992 15.5M18.9999 5L11.9999 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#4F5F53"/>
+            <path d="M15.9999 2L13.6999 4.3C13.1502 4.86079 12.8423 5.61474 12.8423 6.4C12.8423 7.18526 13.1502 7.93921 13.6999 8.5L15.4999 10.3C16.0607 10.8497 16.8147 11.1576 17.5999 11.1576C18.3852 11.1576 19.1391 10.8497 19.6999 10.3L21.9999 8M14.9999 15L3.29992 3.3C2.9008 3.69105 2.58373 4.15782 2.36726 4.67295C2.1508 5.18809 2.03931 5.74123 2.03931 6.3C2.03931 6.85877 2.1508 7.41191 2.36726 7.92705C2.58373 8.44218 2.9008 8.90895 3.29992 9.3L10.5999 16.6C11.2999 17.3 12.5999 17.3 13.3999 16.6L14.9999 15ZM14.9999 15L21.9999 22M2.09992 21.8L8.49992 15.5M18.9999 5L11.9999 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#2E7D32"/>
           </svg>
           <span>Gợi ý món ăn</span>
         </a>
@@ -294,6 +290,28 @@
 
         <!-- main.js tự vẽ toàn bộ nội dung món (ảnh, nguyên liệu, các bước, video) vào đây -->
         <div id="recipe-detail-content"></div>
+      </div>
+    </div>
+
+    <!-- Popup tìm nơi mua nguyên liệu thiếu qua Google Maps -->
+    <div id="location-modal" class="map-modal-backdrop" aria-hidden="true">
+      <div class="map-modal-card">
+        <div class="map-modal-header">
+          <h3>Tìm mua nguyên liệu</h3>
+          <button type="button" id="location-modal-close" class="map-modal-close" aria-label="Đóng">✕</button>
+        </div>
+        <p id="location-missing-desc" style="font-size: 13px; color: #555; margin: 0 0 10px;"></p>
+        <div id="location-gps-status" class="map-gps-status">Đang xác định vị trí GPS của bạn...</div>
+        <div id="location-store-grid" class="store-btn-grid"></div>
+      </div>
+    </div>
+
+    <!-- Popup chúc mừng hoàn thành món ăn -->
+    <div id="cook-complete-modal" class="map-modal-backdrop" aria-hidden="true">
+      <div class="map-modal-card celebrate-card">
+        <h3 style="margin: 0 0 8px; color: #1b5e20; font-size: 20px;">Chúc bạn ăn ngon miệng!</h3>
+        <p id="cook-complete-desc" style="font-size: 13px; color: #4f5f53; margin: 0 0 16px; line-height: 1.5;"></p>
+        <button type="button" id="cook-complete-home" class="btn-submit" style="margin: 0;">Về tủ lạnh</button>
       </div>
     </div>
 
