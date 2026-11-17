@@ -145,7 +145,7 @@
             <div class="autocomplete-wrapper">
               <input id="add-expiry" type="date" hidden>
               <button type="button" id="add-expiry-display" class="input-control unit-display date-display placeholder">Chọn ngày (tự tính nếu để trống)</button>
-              <button type="button" id="add-expiry-arrow" class="autocomplete-arrow" aria-label="Chọn ngày">📅</button>
+              <button type="button" id="add-expiry-arrow" class="autocomplete-arrow" aria-label="Chọn ngày">▼</button>
               <div id="add-expiry-popup" class="autocomplete-list date-picker-popup"></div>
             </div>
             <small style="color:#666;">Để trống để tự tính theo hạn bảo quản chuẩn</small>
@@ -212,7 +212,7 @@
             <div class="autocomplete-wrapper">
               <input id="edit-expiry" type="date" hidden>
               <button type="button" id="edit-expiry-display" class="input-control unit-display date-display">Chọn ngày</button>
-              <button type="button" id="edit-expiry-arrow" class="autocomplete-arrow" aria-label="Chọn ngày">📅</button>
+              <button type="button" id="edit-expiry-arrow" class="autocomplete-arrow" aria-label="Chọn ngày">▼</button>
               <div id="edit-expiry-popup" class="autocomplete-list date-picker-popup"></div>
             </div>
           </div>
@@ -290,6 +290,28 @@
 
         <!-- main.js tự vẽ toàn bộ nội dung món (ảnh, nguyên liệu, các bước, video) vào đây -->
         <div id="recipe-detail-content"></div>
+      </div>
+    </div>
+
+    <!-- Popup tìm nơi mua nguyên liệu thiếu qua Google Maps -->
+    <div id="location-modal" class="map-modal-backdrop" aria-hidden="true">
+      <div class="map-modal-card">
+        <div class="map-modal-header">
+          <h3>Tìm mua nguyên liệu</h3>
+          <button type="button" id="location-modal-close" class="map-modal-close" aria-label="Đóng">✕</button>
+        </div>
+        <p id="location-missing-desc" style="font-size: 13px; color: #555; margin: 0 0 10px;"></p>
+        <div id="location-gps-status" class="map-gps-status">Đang xác định vị trí GPS của bạn...</div>
+        <div id="location-store-grid" class="store-btn-grid"></div>
+      </div>
+    </div>
+
+    <!-- Popup chúc mừng hoàn thành món ăn -->
+    <div id="cook-complete-modal" class="map-modal-backdrop" aria-hidden="true">
+      <div class="map-modal-card celebrate-card">
+        <h3 style="margin: 0 0 8px; color: #1b5e20; font-size: 20px;">Chúc bạn ăn ngon miệng!</h3>
+        <p id="cook-complete-desc" style="font-size: 13px; color: #4f5f53; margin: 0 0 16px; line-height: 1.5;"></p>
+        <button type="button" id="cook-complete-home" class="btn-submit" style="margin: 0;">Về tủ lạnh</button>
       </div>
     </div>
 

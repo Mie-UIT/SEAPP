@@ -825,3 +825,435 @@ body {
   background: #fafafa;
   color: var(--chu-phu);
 }
+
+/* Hộp nguyên liệu thiếu & Popup định vị Google Maps */
+.missing-box {
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+.missing-box-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #7a5200;
+  margin-bottom: 6px;
+}
+.missing-box-items {
+  font-size: 13px;
+  color: #4f5f53;
+  margin-bottom: 10px;
+  line-height: 1.45;
+}
+.btn-find-ing {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: none;
+  background: var(--primary, #1b6b3a);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn-find-ing:hover {
+  opacity: 0.92;
+}
+.map-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 200;
+  padding: 12px;
+}
+.map-modal-backdrop.open {
+  display: flex;
+}
+.map-modal-card {
+  width: 100%;
+  max-width: 410px;
+  background: #fff;
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  border: 1.5px solid var(--primary, #1b6b3a);
+}
+.map-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.map-modal-header h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #1b5e20;
+}
+.map-modal-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: #f1f5f2;
+  color: #4f5f53;
+  font-size: 14px;
+  cursor: pointer;
+}
+.map-gps-status {
+  font-size: 12px;
+  color: #4f5f53;
+  background: #e8f5e9;
+  padding: 8px 10px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+.store-btn-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.store-btn {
+  padding: 12px 10px;
+  border-radius: 12px;
+  border: 1px solid #c8e6c9;
+  background: #f9fbf9;
+  color: #1b2a1e;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+.store-btn:hover {
+  background: #e8f5e9;
+  border-color: var(--primary, #1b6b3a);
+  color: #1b6b3a;
+}
+
+/* Chế độ Chuẩn bị & Bắt đầu nấu + Đồng hồ bấm giờ */
+.cook-prep-box {
+  background: #f6faf7;
+  border: 1px solid #d5e8d9;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+.cook-mode-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.cook-mode-btn {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #c8e6c9;
+  background: #fff;
+  color: #4f5f53;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cook-mode-btn.active {
+  background: var(--primary, #1b6b3a);
+  border-color: var(--primary, #1b6b3a);
+  color: #fff;
+}
+.usage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px dashed #e2ece4;
+  font-size: 13px;
+}
+.usage-row:last-child {
+  border-bottom: none;
+}
+.qty-stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.qty-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid #1b6b3a;
+  background: #fff;
+  color: #1b6b3a;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.qty-val {
+  min-width: 58px;
+  text-align: center;
+  font-weight: 600;
+  color: #1b2a1e;
+}
+.sub-hint {
+  font-size: 11px;
+  color: #556b5a;
+  margin-top: 2px;
+  padding-left: 18px;
+}
+.sub-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #edf2ee;
+  color: #4f5f53;
+  font-weight: 600;
+  margin-right: 4px;
+}
+.sub-badge.in-fridge {
+  background: #e8f5e9;
+  color: #1b6b3a;
+}
+.btn-start-cook {
+  width: 100%;
+  padding: 13px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, #1b6b3a, #2e7d32);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  margin: 8px 0 16px;
+  box-shadow: 0 4px 14px rgba(27, 107, 58, 0.25);
+}
+.btn-complete-cook {
+  width: 100%;
+  padding: 13px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, #2e7d32, #43a047);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 16px;
+  box-shadow: 0 4px 14px rgba(46, 125, 50, 0.28);
+}
+.timer-box {
+  background: #e8f5e9;
+  border: 1.5px solid var(--primary, #1b6b3a);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+.timer-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #2e7d32;
+  margin-bottom: 4px;
+}
+.timer-clock {
+  font-size: 34px;
+  font-weight: 800;
+  color: #1b5e20;
+  letter-spacing: 2px;
+  margin: 4px 0 10px;
+}
+.timer-controls {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.timer-ctrl-btn {
+  padding: 7px 14px;
+  border-radius: 9px;
+  border: 1px solid #1b6b3a;
+  background: #fff;
+  color: #1b6b3a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.timer-ctrl-btn.primary {
+  background: #1b6b3a;
+  color: #fff;
+}
+.btn-step-timer {
+  margin-top: 8px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid #a5d6a7;
+  background: #f1f8e9;
+  color: #1b6b3a;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.btn-step-timer:hover {
+  background: #dcedc8;
+}
+.celebrate-card {
+  text-align: center;
+  padding: 24px 18px;
+}
+.celebrate-emoji {
+  font-size: 44px;
+  margin-bottom: 8px;
+}
+
+/* Làm đẹp phần Nguyên liệu trong Chi tiết món */
+.ing-summary-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e8f5e9;
+  color: #1b6b3a;
+}
+.ing-progress-bar {
+  width: 100%;
+  height: 6px;
+  background: #e6ede8;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.ing-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2e7d32, #43a047);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+.detail-ing-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 8px 14px 6px;
+  border: 1px solid #e6ede8;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  margin-bottom: 16px;
+}
+.detail-ing-header {
+  display: grid;
+  grid-template-columns: 1fr 74px 98px;
+  gap: 8px;
+  padding: 4px 4px 8px;
+  border-bottom: 1px solid #eef2ee;
+  font-size: 11px;
+  font-weight: 700;
+  color: #6b7c70;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.detail-ing-header span:nth-child(2),
+.detail-ing-header span:nth-child(3) {
+  text-align: right;
+}
+.detail-ing-card .detail-ing-row {
+  grid-template-columns: 1fr 74px 98px;
+  padding: 11px 4px;
+}
+.detail-ing-card .detail-ing-amount {
+  font-weight: 600;
+  color: #2f3e34;
+}
+.ing-status-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.ing-status-icon.ok {
+  background: #e8f5e9;
+  color: #1b6b3a;
+}
+.ing-status-icon.partial {
+  background: #fff8e1;
+  color: #7a5200;
+}
+.ing-status-icon.missing {
+  background: #ffebee;
+  color: #b3261e;
+}
+.ing-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ing-badge.ok {
+  background: #e8f5e9;
+  color: #1b6b3a;
+}
+.ing-badge.partial {
+  background: #fff8e1;
+  color: #7a5200;
+}
+.ing-badge.missing {
+  background: #ffebee;
+  color: #b3261e;
+}
+
+.qty-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.sub-swap-btn {
+  border: 1px solid #d5e8d9;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+.sub-swap-btn:hover {
+  background: #dcedc8;
+  border-color: var(--primary, #1b6b3a);
+}
+.btn-undo-swap {
+  border: none;
+  background: transparent;
+  color: #1b6b3a;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 4px;
+  text-decoration: underline;
+}
+
+.btn-start-cook:disabled {
+  background: #b9c9be;
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+.cook-lock-note {
+  font-size: 12px;
+  color: #7a5200;
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin: -8px 0 16px;
+  line-height: 1.45;
+}
