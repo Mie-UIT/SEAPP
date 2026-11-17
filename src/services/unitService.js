@@ -110,3 +110,33 @@ export function convertToDefaultUnitApprox(ing, amount, fromUnit) {
 
     return numAmount;
 }
+
+/**
+ * Quy đổi ngược số lượng từ default_unit sang đơn vị đích (hỗ trợ quy đổi xấp xỉ)
+ * Dùng khi trừ kho tủ lạnh lúc người dùng nấu xong món ăn.
+ * @param {Object} ing
+ * @param {number} amountInDefault
+ * @param {string} toUnit
+ * @returns {number}
+ */
+export function convertFromDefaultUnitApprox(ing, amountInDefault, toUnit) {
+    const numAmount = Number(amountInDefault) || 0;
+    if (!ing || !toUnit || toUnit === ing.default_unit) return numAmount;
+
+    try {
+        return fromDefaultUnit(ing, numAmount, toUnit);
+    } catch {
+        // Thử quy đổi xấp xỉ qua gram trung gian
+    }
+
+    const fromKey = String(ing.default_unit || '').trim().toLowerCase();
+    const toKey = String(toUnit).trim().toLowerCase();
+    const table = APPROX_GRAMS_BY_ID[ing.id] || GENERIC_WEIGHT_MAP;
+
+    if (table[fromKey] && table[toKey]) {
+        const converted = (numAmount * table[fromKey]) / table[toKey];
+        return Math.round(converted * 100) / 100;
+    }
+
+    return numAmount;
+}
