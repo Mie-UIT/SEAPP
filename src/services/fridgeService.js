@@ -74,19 +74,25 @@ export function findIngredientById(ingredientId, ingredientsCatalog = []) {
 }
 
 const UNIT_KEYWORD_RULES = [
+    { unit: 'bông', keywords: ['bông cải', 'nấm tuyết'] },
+    { unit: 'g', keywords: ['lá chanh'] },
+    { unit: 'cái', keywords: ['đùi gà'] },
+    { unit: 'viên', keywords: ['bò viên', 'cá viên'] },
+    { unit: 'chiếc', keywords: ['lạp xưởng'] },
+    { unit: 'khúc', keywords: ['mía'] },
     { unit: 'bó', keywords: ['rau cải', 'cải thìa', 'cải ngọt', 'cải xanh', 'cải bó xôi', 'rau muống', 'rau ngót', 'mồng tơi', 'rau dền', 'rau răm', 'húng lủi', 'rau thơm', 'xà lách', 'tần ô', 'rau đắng', 'ngò om', 'ngò gai', 'rau má'] },
     { unit: 'nhánh', keywords: ['hành lá', 'ngò rí', 'gừng', 'nghệ', 'riềng', 'lá lốt'] },
     { unit: 'cây', keywords: ['sả', 'xúc xích', 'cần tây'] },
     { unit: 'quả', keywords: ['trứng', 'chanh', 'ớt', 'cà chua', 'bí đỏ', 'bí đao', 'dưa leo', 'đậu bắp', 'táo', 'cam', 'chuối', 'bơ', 'xoài', 'ổi', 'thơm', 'dứa'] },
     { unit: 'củ', keywords: ['hành tím', 'hành tây', 'tỏi', 'cà rốt', 'khoai tây', 'khoai lang', 'khoai môn', 'củ cải', 'su hào', 'củ sắn'] },
     { unit: 'ml', keywords: ['nước mắm', 'nước tương', 'nước dừa', 'sữa tươi', 'sữa đậu nành', 'dầu ăn', 'dầu hào', 'dầu mè', 'giấm', 'mật ong', 'rượu nấu ăn', 'nước lọc'] },
-    { unit: 'gói', keywords: ['mì gói', 'mì tôm', 'miến', 'hủ tiếu khô', 'lá kim', 'rong biển cuộn', 'bột nêm', 'hạt nêm'] },
+    { unit: 'gói', keywords: ['mì gói', 'mì tôm', 'mì ăn liền', 'miến', 'hủ tiếu khô', 'lá kim', 'rong biển cuộn', 'bột nêm', 'hạt nêm'] },
     { unit: 'hũ', keywords: ['sữa chua', 'sa tế', 'chao', 'mắm tôm'] },
     { unit: 'ổ', keywords: ['bánh mì'] },
     { unit: 'miếng', keywords: ['đậu hũ', 'đậu phụ', 'chả lụa'] },
     { unit: 'hộp', keywords: ['thịt hộp', 'cá mòi', 'pate', 'phô mai', 'bơ thực vật'] },
     { unit: 'lon', keywords: ['nước cốt dừa', 'nước ngọt', 'bia'] },
-    { unit: 'g', keywords: ['thịt', 'sườn', 'ba chỉ', 'nạc', 'bò', 'gà', 'heo', 'cá', 'tôm', 'mực', 'nghêu', 'sò', 'nấm', 'bắp cải', 'bông cải', 'giá đỗ', 'đậu đũa', 'gạo', 'bún', 'phở', 'bột', 'đường', 'muối', 'tiêu', 'kimchi'] }
+    { unit: 'g', keywords: ['thịt', 'sườn', 'ba chỉ', 'nạc', 'bò', 'gà', 'heo', 'cá', 'tôm', 'mực', 'nghêu', 'sò', 'nấm', 'bắp cải', 'giá đỗ', 'đậu đũa', 'gạo', 'bún', 'phở', 'bột', 'đường', 'muối', 'tiêu', 'kimchi'] }
 ];
 
 /**
@@ -176,7 +182,7 @@ export function getAllowedUnitsForIngredient(name = '', category = '', options =
     } else if (['gói', 'hũ', 'ổ', 'lon'].includes(naturalUnit)) {
         baseList = [naturalUnit];
     } else if (['miếng', 'cây', 'hộp', 'chiếc', 'cái', 'viên', 'bông', 'khúc'].includes(naturalUnit)) {
-        baseList = [naturalUnit, 'g'];
+        baseList = naturalUnit === 'bông' ? ['bông', 'g', 'kg'] : [naturalUnit, 'g'];
     } else {
         baseList = ['g', 'kg'];
     }

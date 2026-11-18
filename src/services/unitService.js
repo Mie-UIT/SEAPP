@@ -65,6 +65,8 @@ const APPROX_GRAMS_BY_ID = {
     ing_028: { 'bó': 300, g: 1, kg: 1000 }, // Rau mồng tơi
     ing_029: { 'nhánh': 5, 'bó': 50, g: 1, kg: 1000 }, // Ngò rí
     ing_035: { 'quả': 1000, 'trái': 1000, g: 1, kg: 1000 }, // Bí đỏ
+    ing_032: { 'bông': 300, g: 1, kg: 1000 }, // Bông cải trắng
+    ing_033: { 'bông': 300, g: 1, kg: 1000 }, // Bông cải xanh
     ing_038: { 'củ': 150, g: 1, kg: 1000 }, // Khoai tây
     ing_039: { 'miếng': 100, g: 1, kg: 1000 }, // Đậu hũ
     ing_045: { 'cây': 20, 'bó': 100, g: 1, kg: 1000 }, // Sả

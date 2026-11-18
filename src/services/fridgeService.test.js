@@ -306,6 +306,8 @@ test('8. Hàm inferDefaultUnit tự suy luận đơn vị mặc định phù h�
 test('9. Hàm getAllowedUnitsForIngredient chỉ trả về các đơn vị phù hợp với từng loại nguyên liệu', () => {
   assert.deepEqual(getAllowedUnitsForIngredient('Dưa leo', 'Rau củ', { catalogItem: { default_unit: 'g' } }), ['quả', 'g', 'kg']);
   assert.deepEqual(getAllowedUnitsForIngredient('Rau cải thìa', 'Rau củ', { catalogItem: { default_unit: 'g' } }), ['bó', 'g', 'kg']);
+  assert.deepEqual(getAllowedUnitsForIngredient('Lá chanh', 'Rau củ', { catalogItem: { default_unit: 'g' } }), ['g', 'kg']);
+  assert.deepEqual(getAllowedUnitsForIngredient('Bông cải xanh', 'Rau củ', { catalogItem: { default_unit: 'g' } }), ['bông', 'g', 'kg']);
   assert.deepEqual(getAllowedUnitsForIngredient('Thịt bò', 'Thịt'), ['g', 'kg']);
   assert.deepEqual(getAllowedUnitsForIngredient('Sữa tươi không đường', 'Sữa & Đồ uống'), ['ml', 'l']);
   assert.deepEqual(getAllowedUnitsForIngredient('Trứng gà', 'Trứng'), ['quả']);
