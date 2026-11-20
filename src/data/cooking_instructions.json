@@ -1,5 +1,5 @@
 [
-{
+  {
     "recipe_id": "rec_001",
     "recipe_name": "Canh rau ngót nấu thịt nạc",
     "recipe_type": "Món canh",
@@ -112,7 +112,7 @@
     "is_diet_friendly": true,
     "is_quick_cook": true
   },
- {
+  {
     "recipe_id": "rec_004",
     "recipe_name": "Rau muống xào tỏi",
     "recipe_type": "Món rau",
@@ -380,7 +380,7 @@
     "recipe_id": "rec_011",
     "recipe_name": "Cá điêu hồng chiên giòn",
     "recipe_type": "Món mặn",
-    "image_url": "http://cdn.hstatic.net/files/200000700229/article/ca-dieu-hong-chien-gion-1_6887d1357f3e4fab96925ed4f70e57d0.jpg",
+    "image_url": "https://cdn.hstatic.net/files/200000700229/article/ca-dieu-hong-chien-gion-1_6887d1357f3e4fab96925ed4f70e57d0.jpg",
     "video_url": "https://www.youtube.com/results?search_query=c%C3%A1ch+chi%C3%AAn+c%C3%A1+%C4%91i%C3%AAu+h%E1%BB%93ng+gi%C3%B2n+r%E1%BB%A5m+kh%C3%B4ng+d%C3%ADnh+ch%E1%BA%A3o",
     "prep_time_minutes": 15,
     "cook_time_minutes": 15,
@@ -494,7 +494,7 @@
     "recipe_id": "rec_014",
     "recipe_name": "Canh bí đỏ nấu tôm",
     "recipe_type": "Món canh",
-    "image_url": "http://file.hstatic.net/200000562209/article/canh_bi_do_nau_tom_bo_duong_-_jamono_2816fe19c6bd4ebb82c0c81fffc2b7a6.jpg",
+    "image_url": "https://file.hstatic.net/200000562209/article/canh_bi_do_nau_tom_bo_duong_-_jamono_2816fe19c6bd4ebb82c0c81fffc2b7a6.jpg",
     "video_url": "https://www.youtube.com/results?search_query=c%C3%A1ch+n%E1%BA%A5u+canh+b%C3%AD+%C4%91%E1%BB%8F+t%C3%B4m+t%C6%B0%C6%A1i+ng%E1%BB%8Dt+b%C3%B9i",
     "prep_time_minutes": 15,
     "cook_time_minutes": 15,
@@ -531,7 +531,7 @@
     "recipe_id": "rec_015",
     "recipe_name": "Thịt kho tiêu",
     "recipe_type": "Món mặn",
-    "image_url": "http://file.hstatic.net/200000700229/article/thit-kho-tieu_85bcf516b8d34a15b42986f332ad0ce5.jpg",
+    "image_url": "https://file.hstatic.net/200000700229/article/thit-kho-tieu_85bcf516b8d34a15b42986f332ad0ce5.jpg",
     "video_url": "https://www.youtube.com/results?search_query=c%C3%A1ch+l%C3%A0m+th%E1%BB%8Bt+kho+ti%C3%AAu+%C4%91%E1%BA%ADm+%C4%91%C3%A0+v%C3%A9t+s%E1%BA%A1ch+n%E1%BB%93i+c%C6%A1m",
     "prep_time_minutes": 10,
     "cook_time_minutes": 20,
@@ -1136,7 +1136,7 @@
     "recipe_id": "rec_031",
     "recipe_name": "Đậu hũ chiên sả",
     "recipe_type": "Món mặn",
-    "image_url": "http://cdn.hstatic.net/files/200000700229/article/dau-hu-chien-sa-ot-1_befda4ae9c4445cbb3401758327e1d4a.jpg",
+    "image_url": "https://cdn.hstatic.net/files/200000700229/article/dau-hu-chien-sa-ot-1_befda4ae9c4445cbb3401758327e1d4a.jpg",
     "video_url": "https://www.youtube.com/results?search_query=c%C3%A1ch+l%C3%A0m+%C4%91%E1%BA%ADu+h%C5%A9+chi%C3%AAn+s%E1%BA%A3+%E1%BB%9Bt+v%C3%A0ng+gi%C3%B2n",
     "prep_time_minutes": 10,
     "cook_time_minutes": 12,
@@ -1476,7 +1476,7 @@
     "recipe_id": "rec_040",
     "recipe_name": "Mực nhồi thịt",
     "recipe_type": "Món mặn",
-    "image_url": "http://file.hstatic.net/200000700229/article/muc-nhoi-thit-chien-sot-ca-chua_d306de2f825a41b18309b14a05f9adb7.jpg",
+    "image_url": "https://file.hstatic.net/200000700229/article/muc-nhoi-thit-chien-sot-ca-chua_d306de2f825a41b18309b14a05f9adb7.jpg",
     "video_url": "https://www.youtube.com/results?search_query=c%C3%A1ch+l%C3%A0m+m%E1%BB%B1c+nh%E1%BB%93i+th%E1%BB%8Bt+h%E1%BA%A5p+ho%E1%BA%B7c+s%E1%BB%91t+c%C3%A0",
     "prep_time_minutes": 25,
     "cook_time_minutes": 20,
@@ -1514,7 +1514,7 @@
     "recipe_id": "rec_041",
     "recipe_name": "Tôm rim thịt",
     "recipe_type": "Món mặn",
-    "image_url": "http://file.hstatic.net/200000700229/article/cach-lam-tom-rang-thit-chay-canh-thumb_93defb8c824a4b19a9a3adc833472451.jpg",
+    "image_url": "https://file.hstatic.net/200000700229/article/cach-lam-tom-rang-thit-chay-canh-thumb_93defb8c824a4b19a9a3adc833472451.jpg",
     "video_url": "https://www.youtube.com/results?search_query=c%C3%A1ch+l%C3%A0m+t%C3%B4m+rim+th%E1%BB%8Bt+ba+ch%E1%BB%89+%C4%91%E1%BA%ADm+%C4%91%C3%A0+%C4%91%E1%BB%8F+%C3%A1u",
     "prep_time_minutes": 15,
     "cook_time_minutes": 20,
@@ -1976,7 +1976,7 @@
     "recipe_id": "rec_053",
     "recipe_name": "Canh thịt bò nấu cà chua",
     "recipe_type": "Món canh",
-    "image_url": "http://file.hstatic.net/200000700229/article/canh-thit-bo-ca-chua-1_b2443839e1cc436ab46a4985345810a6.jpg",
+    "image_url": "https://file.hstatic.net/200000700229/article/canh-thit-bo-ca-chua-1_b2443839e1cc436ab46a4985345810a6.jpg",
     "video_url": "https://www.youtube.com/results?search_query=c%C3%A1ch+n%E1%BA%A5u+canh+th%E1%BB%8Bt+b%C3%B2+c%C3%A0+chua+chua+thanh+ng%E1%BB%8Dt+th%E1%BB%8Bt",
     "prep_time_minutes": 10,
     "cook_time_minutes": 12,

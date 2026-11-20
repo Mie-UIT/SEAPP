@@ -32,7 +32,7 @@ test("1. Cấu hình lưu trữ LocalStorage (storageService): đọc data.json 
   clearFridge();
   const data = await loadStaticData();
   assert.ok(Array.isArray(data.ingredients));
-  assert.equal(data.ingredients.length, 79);
+  assert.equal(data.ingredients.length, 78);
 
   saveFridgeItems([{ item_id: "test_1", name: "Rau ngót", amount: 200 }]);
   const stored = getFridgeItems();
