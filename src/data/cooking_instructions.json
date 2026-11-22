@@ -8,13 +8,7 @@
     "prep_time_minutes": 10,
     "cook_time_minutes": 15,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Nước mắm",
-      "Hạt nêm",
-      "Muối",
-      "Tiêu",
-      "Dầu ăn"
-    ],
+    "seasonings": ["Nước mắm", "Hạt nêm", "Muối", "Tiêu", "Dầu ăn"],
     "steps": [
       {
         "step": 1,
@@ -84,12 +78,7 @@
     "prep_time_minutes": 10,
     "cook_time_minutes": 12,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Nước mắm",
-      "Muối",
-      "Hạt nêm",
-      "Tiêu"
-    ],
+    "seasonings": ["Nước mắm", "Muối", "Hạt nêm", "Tiêu"],
     "steps": [
       {
         "step": 1,
@@ -121,13 +110,7 @@
     "prep_time_minutes": 10,
     "cook_time_minutes": 8,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Dầu ăn",
-      "Dầu hào",
-      "Hạt nêm",
-      "Nước mắm",
-      "Bột ngọt"
-    ],
+    "seasonings": ["Dầu ăn", "Dầu hào", "Hạt nêm", "Nước mắm", "Bột ngọt"],
     "steps": [
       {
         "step": 1,
@@ -159,12 +142,7 @@
     "prep_time_minutes": 20,
     "cook_time_minutes": 5,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Giấm gạo",
-      "Đường cát",
-      "Muối tinh",
-      "Nước mắm"
-    ],
+    "seasonings": ["Giấm gạo", "Đường cát", "Muối tinh", "Nước mắm"],
     "steps": [
       {
         "step": 1,
@@ -196,13 +174,7 @@
     "prep_time_minutes": 15,
     "cook_time_minutes": 25,
     "difficulty": "Trung bình",
-    "seasonings": [
-      "Nước mắm ngon",
-      "Nước màu",
-      "Đường",
-      "Tiêu",
-      "Dầu ăn"
-    ],
+    "seasonings": ["Nước mắm ngon", "Nước màu", "Đường", "Tiêu", "Dầu ăn"],
     "steps": [
       {
         "step": 1,
@@ -272,13 +244,7 @@
     "prep_time_minutes": 15,
     "cook_time_minutes": 5,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Nước mắm ngon",
-      "Đường",
-      "Nước cốt chanh",
-      "Tỏi",
-      "Ớt"
-    ],
+    "seasonings": ["Nước mắm ngon", "Đường", "Nước cốt chanh", "Tỏi", "Ớt"],
     "steps": [
       {
         "step": 1,
@@ -348,12 +314,7 @@
     "prep_time_minutes": 10,
     "cook_time_minutes": 10,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Nước mắm",
-      "Hạt nêm",
-      "Muối",
-      "Hành tím"
-    ],
+    "seasonings": ["Nước mắm", "Hạt nêm", "Muối", "Hành tím"],
     "steps": [
       {
         "step": 1,
@@ -385,13 +346,7 @@
     "prep_time_minutes": 15,
     "cook_time_minutes": 15,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Muối",
-      "Chanh",
-      "Gừng",
-      "Nước mắm tỏi ớt",
-      "Dầu ăn"
-    ],
+    "seasonings": ["Muối", "Chanh", "Gừng", "Nước mắm tỏi ớt", "Dầu ăn"],
     "steps": [
       {
         "step": 1,
@@ -423,13 +378,7 @@
     "prep_time_minutes": 15,
     "cook_time_minutes": 10,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Dầu hào",
-      "Nước tương",
-      "Tỏi",
-      "Tiêu",
-      "Dầu ăn"
-    ],
+    "seasonings": ["Dầu hào", "Nước tương", "Tỏi", "Tiêu", "Dầu ăn"],
     "steps": [
       {
         "step": 1,
@@ -461,13 +410,7 @@
     "prep_time_minutes": 15,
     "cook_time_minutes": 20,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Nước mắm",
-      "Hạt nêm",
-      "Tiêu",
-      "Dầu mè",
-      "Hành lá"
-    ],
+    "seasonings": ["Nước mắm", "Hạt nêm", "Tiêu", "Dầu mè", "Hành lá"],
     "steps": [
       {
         "step": 1,
@@ -499,12 +442,7 @@
     "prep_time_minutes": 15,
     "cook_time_minutes": 15,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Nước mắm",
-      "Hạt nêm",
-      "Hành lá",
-      "Ngò gai (mùi tàu)"
-    ],
+    "seasonings": ["Nước mắm", "Hạt nêm", "Hành lá", "Ngò gai (mùi tàu)"],
     "steps": [
       {
         "step": 1,
@@ -574,13 +512,7 @@
     "prep_time_minutes": 15,
     "cook_time_minutes": 35,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Muối",
-      "Hạt nêm",
-      "Nước mắm",
-      "Ngò rí",
-      "Hành lá"
-    ],
+    "seasonings": ["Muối", "Hạt nêm", "Nước mắm", "Ngò rí", "Hành lá"],
     "steps": [
       {
         "step": 1,
@@ -612,12 +544,7 @@
     "prep_time_minutes": 10,
     "cook_time_minutes": 6,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Dầu hào ngon",
-      "Tỏi tép",
-      "Dầu ăn",
-      "Hạt nêm"
-    ],
+    "seasonings": ["Dầu hào ngon", "Tỏi tép", "Dầu ăn", "Hạt nêm"],
     "steps": [
       {
         "step": 1,
@@ -649,13 +576,7 @@
     "prep_time_minutes": 10,
     "cook_time_minutes": 12,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Cà chua chín mọng",
-      "Nước mắm",
-      "Đường",
-      "Hành lá",
-      "Tiêu"
-    ],
+    "seasonings": ["Cà chua chín mọng", "Nước mắm", "Đường", "Hành lá", "Tiêu"],
     "steps": [
       {
         "step": 1,
@@ -687,12 +608,7 @@
     "prep_time_minutes": 15,
     "cook_time_minutes": 8,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Dầu hào chay/mặn",
-      "Nước tương",
-      "Hạt nêm",
-      "Dầu mè"
-    ],
+    "seasonings": ["Dầu hào chay/mặn", "Nước tương", "Hạt nêm", "Dầu mè"],
     "steps": [
       {
         "step": 1,
@@ -724,13 +640,7 @@
     "prep_time_minutes": 15,
     "cook_time_minutes": 10,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Dầu mè",
-      "Tỏi phi",
-      "Nước tương",
-      "Hạt nêm",
-      "Gừng"
-    ],
+    "seasonings": ["Dầu mè", "Tỏi phi", "Nước tương", "Hạt nêm", "Gừng"],
     "steps": [
       {
         "step": 1,
@@ -839,13 +749,7 @@
     "prep_time_minutes": 25,
     "cook_time_minutes": 45,
     "difficulty": "Trung bình",
-    "seasonings": [
-      "Muối",
-      "Nước mắm",
-      "Hạt nêm",
-      "Hành lá",
-      "Tiêu"
-    ],
+    "seasonings": ["Muối", "Nước mắm", "Hạt nêm", "Hành lá", "Tiêu"],
     "steps": [
       {
         "step": 1,
@@ -913,13 +817,7 @@
     "prep_time_minutes": 5,
     "cook_time_minutes": 5,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Nước mắm",
-      "Hạt nêm",
-      "Tiêu",
-      "Hành lá",
-      "Hành tím"
-    ],
+    "seasonings": ["Nước mắm", "Hạt nêm", "Tiêu", "Hành lá", "Hành tím"],
     "steps": [
       {
         "step": 1,
@@ -1028,13 +926,7 @@
     "prep_time_minutes": 10,
     "cook_time_minutes": 12,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Nước mắm",
-      "Hạt nêm",
-      "Tiêu",
-      "Hành lá",
-      "Ngò rí"
-    ],
+    "seasonings": ["Nước mắm", "Hạt nêm", "Tiêu", "Hành lá", "Ngò rí"],
     "steps": [
       {
         "step": 1,
@@ -1104,12 +996,7 @@
     "prep_time_minutes": 10,
     "cook_time_minutes": 8,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Nước mắm",
-      "Hạt nêm",
-      "Muối",
-      "Hành tím"
-    ],
+    "seasonings": ["Nước mắm", "Hạt nêm", "Muối", "Hành tím"],
     "steps": [
       {
         "step": 1,
@@ -1141,13 +1028,7 @@
     "prep_time_minutes": 10,
     "cook_time_minutes": 12,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Sả băm nhuyễn",
-      "Ớt băm",
-      "Hạt nêm",
-      "Bột nghệ",
-      "Dầu ăn"
-    ],
+    "seasonings": ["Sả băm nhuyễn", "Ớt băm", "Hạt nêm", "Bột nghệ", "Dầu ăn"],
     "steps": [
       {
         "step": 1,
@@ -1179,13 +1060,7 @@
     "prep_time_minutes": 15,
     "cook_time_minutes": 10,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Sả sợi",
-      "Hạt nêm",
-      "Tiêu",
-      "Bột chiên giòn",
-      "Dầu ăn"
-    ],
+    "seasonings": ["Sả sợi", "Hạt nêm", "Tiêu", "Bột chiên giòn", "Dầu ăn"],
     "steps": [
       {
         "step": 1,
@@ -1329,13 +1204,7 @@
     "prep_time_minutes": 15,
     "cook_time_minutes": 15,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Nước mắm ngon",
-      "Đường",
-      "Tỏi ớt băm",
-      "Tiêu",
-      "Dầu ăn"
-    ],
+    "seasonings": ["Nước mắm ngon", "Đường", "Tỏi ớt băm", "Tiêu", "Dầu ăn"],
     "steps": [
       {
         "step": 1,
@@ -1367,13 +1236,7 @@
     "prep_time_minutes": 10,
     "cook_time_minutes": 8,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Nước mắm",
-      "Hạt nêm",
-      "Hành tím băm",
-      "Hành lá",
-      "Tiêu"
-    ],
+    "seasonings": ["Nước mắm", "Hạt nêm", "Hành tím băm", "Hành lá", "Tiêu"],
     "steps": [
       {
         "step": 1,
@@ -1405,13 +1268,7 @@
     "prep_time_minutes": 15,
     "cook_time_minutes": 12,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Dầu hào",
-      "Tỏi băm",
-      "Hạt nêm",
-      "Tiêu",
-      "Hành lá"
-    ],
+    "seasonings": ["Dầu hào", "Tỏi băm", "Hạt nêm", "Tiêu", "Hành lá"],
     "steps": [
       {
         "step": 1,
@@ -1686,7 +1543,7 @@
       {
         "step": 1,
         "title": "Sơ chế rau củ",
-        "content": "Khoai tây, dưa leo, ớt chuông thái sợi mỏng. Đậu hũ cắt thanh chiên vàng. Trứng ốp la lòng đào hoặc thái sợi."
+        "content": "Cà rốt, dưa leo thái sợi mỏng; nấm đùi gà thái lát. Đậu hũ cắt thanh chiên vàng. Trứng ốp la lòng đào hoặc thái sợi."
       },
       {
         "step": 2,
@@ -1713,12 +1570,7 @@
     "prep_time_minutes": 20,
     "cook_time_minutes": 15,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Lá rong biển cuộn cơm",
-      "Dầu mè",
-      "Muối tinh",
-      "Mè rang"
-    ],
+    "seasonings": ["Lá rong biển cuộn cơm", "Dầu mè", "Muối tinh", "Mè rang"],
     "steps": [
       {
         "step": 1,
@@ -1750,13 +1602,7 @@
     "prep_time_minutes": 5,
     "cook_time_minutes": 8,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Nước mắm",
-      "Hạt nêm",
-      "Hành lá",
-      "Tiêu",
-      "Dầu ăn"
-    ],
+    "seasonings": ["Nước mắm", "Hạt nêm", "Hành lá", "Tiêu", "Dầu ăn"],
     "steps": [
       {
         "step": 1,
@@ -1827,13 +1673,7 @@
     "prep_time_minutes": 10,
     "cook_time_minutes": 6,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Dầu hào",
-      "Hạt nêm",
-      "Tỏi băm",
-      "Tiêu",
-      "Dầu ăn"
-    ],
+    "seasonings": ["Dầu hào", "Hạt nêm", "Tỏi băm", "Tiêu", "Dầu ăn"],
     "steps": [
       {
         "step": 1,
@@ -1865,14 +1705,7 @@
     "prep_time_minutes": 15,
     "cook_time_minutes": 30,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Muối",
-      "Nước mắm",
-      "Hạt nêm",
-      "Ngò rí",
-      "Hành lá",
-      "Tiêu"
-    ],
+    "seasonings": ["Muối", "Nước mắm", "Hạt nêm", "Ngò rí", "Hành lá", "Tiêu"],
     "steps": [
       {
         "step": 1,
@@ -1904,14 +1737,7 @@
     "prep_time_minutes": 20,
     "cook_time_minutes": 20,
     "difficulty": "Trung bình",
-    "seasonings": [
-      "Nước mắm",
-      "Đường",
-      "Hạt nêm",
-      "Hành lá",
-      "Tiêu",
-      "Dầu ăn"
-    ],
+    "seasonings": ["Nước mắm", "Đường", "Hạt nêm", "Hành lá", "Tiêu", "Dầu ăn"],
     "steps": [
       {
         "step": 1,
@@ -1943,13 +1769,7 @@
     "prep_time_minutes": 15,
     "cook_time_minutes": 10,
     "difficulty": "Dễ",
-    "seasonings": [
-      "Dầu hào",
-      "Hạt nêm",
-      "Tỏi tép",
-      "Tiêu",
-      "Dầu mè"
-    ],
+    "seasonings": ["Dầu hào", "Hạt nêm", "Tỏi tép", "Tiêu", "Dầu mè"],
     "steps": [
       {
         "step": 1,
