@@ -1,0 +1,634 @@
+{
+  "metadata": {
+    "currency": "VND",
+    "updated_at": "2026-11-22",
+    "default_source": "Tham khảo Bách Hóa Xanh & chợ truyền thống TP.HCM (nhập tay)",
+    "note": "price_per_unit là đơn giá VNĐ cho đúng 1 default_unit trong data.json."
+  },
+  "items": {
+    "ing_001": {
+      "name": "Rau ngót",
+      "unit": "g",
+      "price_per_unit": 20,
+      "reference_pack": "5.000đ / bó 250g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_002": {
+      "name": "Thịt nạc",
+      "unit": "g",
+      "price_per_unit": 132,
+      "reference_pack": "39.600đ / 300g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_003": {
+      "name": "Hành tím",
+      "unit": "g",
+      "price_per_unit": 98,
+      "reference_pack": "19.600đ / 200g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_004": {
+      "name": "Tỏi",
+      "unit": "tép",
+      "price_per_unit": 86,
+      "reference_pack": "17.200đ / 200g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_005": {
+      "name": "Thịt ba chỉ",
+      "unit": "g",
+      "price_per_unit": 141,
+      "reference_pack": "42.300đ / 300g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_006": {
+      "name": "Trứng cút",
+      "unit": "quả",
+      "price_per_unit": 833,
+      "reference_pack": "25.000đ / vỉ 30 quả",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_007": {
+      "name": "Hành lá",
+      "unit": "nhánh",
+      "price_per_unit": 4300,
+      "reference_pack": "8.600 / 100g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_008": {
+      "name": "Ớt sừng",
+      "unit": "quả",
+      "price_per_unit": 1416,
+      "reference_pack": "4.720đ / 50g (~15g/quả)",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_009": {
+      "name": "Rau cải thìa",
+      "unit": "g",
+      "price_per_unit": 17,
+      "reference_pack": "5.000đ / bó 300g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_010": {
+      "name": "Thịt heo băm",
+      "unit": "g",
+      "price_per_unit": 115,
+      "reference_pack": "11.459đ / 100g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_011": {
+      "name": "Gừng",
+      "unit": "g",
+      "price_per_unit": 28,
+      "reference_pack": "2.816đ / 100g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_012": {
+      "name": "Rau muống",
+      "unit": "bó",
+      "price_per_unit": 5000,
+      "reference_pack": "5.000đ / bó 400g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_013": {
+      "name": "Dưa leo",
+      "unit": "g",
+      "price_per_unit": 27,
+      "reference_pack": "13.280đ / 500g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_014": {
+      "name": "Cà rốt",
+      "unit": "g",
+      "price_per_unit": 33,
+      "reference_pack": "8.300đ / 250g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_015": {
+      "name": "Cá thu tươi",
+      "unit": "g",
+      "price_per_unit": 131,
+      "reference_pack": "39.2000đ / 300g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_016": {
+      "name": "Thơm (Dứa)",
+      "unit": "g",
+      "price_per_unit": 25,
+      "reference_pack": "24.900đ / trái ~1kg",
+      "source": "WinMart",
+      "updated_at": "2026-11-23"
+    },
+    "ing_017": {
+      "name": "Cá bông lau",
+      "unit": "g",
+      "price_per_unit": 330,
+      "reference_pack": "99.000đ / 300g",
+      "source": "KingFoodMart",
+      "updated_at": "2026-11-23"
+    },
+    "ing_018": {
+      "name": "Giá đỗ",
+      "unit": "g",
+      "price_per_unit": 17,
+      "reference_pack": "5.000đ / 300g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_019": {
+      "name": "Cà chua",
+      "unit": "g",
+      "price_per_unit": 44,
+      "reference_pack": "21.900đ / 500g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_020": {
+      "name": "Bạc hà (Dọc mùng)",
+      "unit": "g",
+      "price_per_unit": 37,
+      "reference_pack": "7.400đ / 200g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_021": {
+      "name": "Ngò om",
+      "unit": "g",
+      "price_per_unit": 114,
+      "reference_pack": "5.700đ / bó 50g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_022": {
+      "name": "Bún tươi",
+      "unit": "g",
+      "price_per_unit": 19,
+      "reference_pack": "9.500đ / gói 500g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_023": {
+      "name": "Cà pháo",
+      "unit": "g",
+      "price_per_unit": 22,
+      "reference_pack": "22.000đ / 1kg",
+      "source": "5phutmart",
+      "updated_at": "2026-11-23"
+    },
+    "ing_024": {
+      "name": "Chanh",
+      "unit": "g",
+      "price_per_unit": 22,
+      "reference_pack": "22.300đ / 1kg",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_025": {
+      "name": "Trứng vịt/Trứng gà",
+      "unit": "quả",
+      "price_per_unit": 2300,
+      "reference_pack": "23.000đ / vỉ 10 quả",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_026": {
+      "name": "Nước dừa",
+      "unit": "ml",
+      "price_per_unit": 39,
+      "reference_pack": "39.000đ / 1l",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_027": {
+      "name": "Tôm tươi",
+      "unit": "g",
+      "price_per_unit": 189,
+      "reference_pack": "37.800đ / 200g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_028": {
+      "name": "Rau mồng tơi",
+      "unit": "bó",
+      "price_per_unit": 3750,
+      "reference_pack": "5.000đ / 400g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_029": {
+      "name": "Ngò rí",
+      "unit": "nhánh",
+      "price_per_unit": 530,
+      "reference_pack": "5.300đ / bó ~10 nhánh (50g)",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_030": {
+      "name": "Cá điêu hồng",
+      "unit": "g",
+      "price_per_unit": 89,
+      "reference_pack": "89.000đ / 1kg",
+      "source": "Satrafoods",
+      "updated_at": "2026-11-23"
+    },
+    "ing_031": {
+      "name": "Thịt bò",
+      "unit": "g",
+      "price_per_unit": 249,
+      "reference_pack": "49.800đ / 200g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_032": {
+      "name": "Bông cải trắng",
+      "unit": "g",
+      "price_per_unit": 35,
+      "reference_pack": "10.500đ / 300g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_033": {
+      "name": "Bông cải xanh",
+      "unit": "g",
+      "price_per_unit": 15,
+      "reference_pack": "7.500đ / 500g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-23"
+    },
+    "ing_034": {
+      "name": "Nấm rơm",
+      "unit": "g",
+      "price_per_unit": 130,
+      "reference_pack": "26.000đ / khay 200g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_035": {
+      "name": "Bí đỏ",
+      "unit": "g",
+      "price_per_unit": 22,
+      "reference_pack": "22.000đ / 1kg",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_036": {
+      "name": "Nấm tuyết khô",
+      "unit": "bông",
+      "price_per_unit": 15000,
+      "reference_pack": "15.000đ / bông ~30g",
+      "source": "Chợ truyền thống TP.HCM",
+      "updated_at": "2026-11-22"
+    },
+    "ing_037": {
+      "name": "Sườn heo",
+      "unit": "g",
+      "price_per_unit": 165,
+      "reference_pack": "165.000đ / 1kg",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_038": {
+      "name": "Khoai tây",
+      "unit": "g",
+      "price_per_unit": 32,
+      "reference_pack": "32.000đ / 1kg",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_039": {
+      "name": "Đậu hũ",
+      "unit": "miếng",
+      "price_per_unit": 5000,
+      "reference_pack": "5.000đ / miếng ~100g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_040": {
+      "name": "Nấm đùi gà",
+      "unit": "g",
+      "price_per_unit": 90,
+      "reference_pack": "18.000đ / gói 200g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_041": {
+      "name": "Đậu đũa",
+      "unit": "g",
+      "price_per_unit": 35,
+      "reference_pack": "35.000đ / 1kg",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_042": {
+      "name": "Rong biển khô",
+      "unit": "g",
+      "price_per_unit": 500,
+      "reference_pack": "25.000đ / gói 50g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_043": {
+      "name": "Thịt gà",
+      "unit": "g",
+      "price_per_unit": 95,
+      "reference_pack": "95.000đ / 1kg",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_044": {
+      "name": "Lá chanh",
+      "unit": "g",
+      "price_per_unit": 100,
+      "reference_pack": "2.000đ / gói 20g",
+      "source": "Chợ truyền thống TP.HCM",
+      "updated_at": "2026-11-22"
+    },
+    "ing_045": {
+      "name": "Sả",
+      "unit": "g",
+      "price_per_unit": 30,
+      "reference_pack": "30.000đ / 1kg",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_046": {
+      "name": "Hành tây",
+      "unit": "g",
+      "price_per_unit": 28,
+      "reference_pack": "28.000đ / 1kg",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_047": {
+      "name": "Rau răm",
+      "unit": "g",
+      "price_per_unit": 5000,
+      "reference_pack": "5.000đ / bó 50g",
+      "source": "Chợ truyền thống TP.HCM",
+      "updated_at": "2026-11-22"
+    },
+    "ing_048": {
+      "name": "Rau húng lủi",
+      "unit": "g",
+      "price_per_unit": 5000,
+      "reference_pack": "5.000đ / bó 50g",
+      "source": "Chợ truyền thống TP.HCM",
+      "updated_at": "2026-11-22"
+    },
+    "ing_049": {
+      "name": "Chân giò heo",
+      "unit": "g",
+      "price_per_unit": 125,
+      "reference_pack": "125.000đ / 1kg",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_050": {
+      "name": "Măng",
+      "unit": "g",
+      "price_per_unit": 40,
+      "reference_pack": "12.000đ / gói 300g",
+      "source": "Chợ truyền thống TP.HCM",
+      "updated_at": "2026-11-22"
+    },
+    "ing_051": {
+      "name": "Cá nục",
+      "unit": "g",
+      "price_per_unit": 75,
+      "reference_pack": "75.000đ / 1kg",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_052": {
+      "name": "Mía cây",
+      "unit": "khúc",
+      "price_per_unit": 3000,
+      "reference_pack": "3.000đ / khúc",
+      "source": "Chợ truyền thống TP.HCM",
+      "updated_at": "2026-11-22"
+    },
+    "ing_053": {
+      "name": "Bí đao",
+      "unit": "quả",
+      "price_per_unit": 15000,
+      "reference_pack": "15.000đ / quả ~600g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_054": {
+      "name": "Rau dền",
+      "unit": "bó",
+      "price_per_unit": 12000,
+      "reference_pack": "12.000đ / bó 300g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_055": {
+      "name": "Vè mực",
+      "unit": "g",
+      "price_per_unit": 180,
+      "reference_pack": "180.000đ / 1kg",
+      "source": "Chợ truyền thống TP.HCM",
+      "updated_at": "2026-11-22"
+    },
+    "ing_056": {
+      "name": "Khoai lang",
+      "unit": "g",
+      "price_per_unit": 30,
+      "reference_pack": "30.000đ / 1kg",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_057": {
+      "name": "Giò sống",
+      "unit": "g",
+      "price_per_unit": 160,
+      "reference_pack": "32.000đ / gói 200g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_058": {
+      "name": "Đậu phộng rang",
+      "unit": "g",
+      "price_per_unit": 120,
+      "reference_pack": "12.000đ / gói 100g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_059": {
+      "name": "Đậu bắp",
+      "unit": "quả",
+      "price_per_unit": 600,
+      "reference_pack": "40.000đ / 1kg (~15g/quả)",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_060": {
+      "name": "Đùi gà",
+      "unit": "cái",
+      "price_per_unit": 18000,
+      "reference_pack": "120.000đ / 1kg (~150g/cái)",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_061": {
+      "name": "Ớt chuông",
+      "unit": "g",
+      "price_per_unit": 70,
+      "reference_pack": "70.000đ / 1kg",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_062": {
+      "name": "Nấm đông cô",
+      "unit": "g",
+      "price_per_unit": 120,
+      "reference_pack": "18.000đ / gói 150g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_063": {
+      "name": "Xúc xích",
+      "unit": "cây",
+      "price_per_unit": 6000,
+      "reference_pack": "30.000đ / gói 5 cây",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_064": {
+      "name": "Rong biển cuộn cơm",
+      "unit": "gói",
+      "price_per_unit": 25000,
+      "reference_pack": "25.000đ / gói 10 lá",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_065": {
+      "name": "Mì ăn liền",
+      "unit": "gói",
+      "price_per_unit": 4500,
+      "reference_pack": "4.500đ / gói",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_066": {
+      "name": "Sữa chua",
+      "unit": "hũ",
+      "price_per_unit": 7500,
+      "reference_pack": "30.000đ / lốc 4 hũ",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_067": {
+      "name": "Cà tím",
+      "unit": "g",
+      "price_per_unit": 28,
+      "reference_pack": "28.000đ / 1kg",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_068": {
+      "name": "Nước cốt dừa đóng hộp",
+      "unit": "lon",
+      "price_per_unit": 28000,
+      "reference_pack": "28.000đ / lon 400ml",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_069": {
+      "name": "Sữa tươi không đường",
+      "unit": "ml",
+      "price_per_unit": 36,
+      "reference_pack": "36.000đ / hộp 1 lít",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_070": {
+      "name": "Bánh mì",
+      "unit": "ổ",
+      "price_per_unit": 4000,
+      "reference_pack": "4.000đ / ổ",
+      "source": "Tiệm bánh mì TP.HCM",
+      "updated_at": "2026-11-22"
+    },
+    "ing_071": {
+      "name": "Bò viên",
+      "unit": "viên",
+      "price_per_unit": 3500,
+      "reference_pack": "175.000đ / 1kg (~20g/viên)",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_072": {
+      "name": "Bắp cải",
+      "unit": "g",
+      "price_per_unit": 22,
+      "reference_pack": "22.000đ / 1kg",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_073": {
+      "name": "Nấm kim châm",
+      "unit": "g",
+      "price_per_unit": 80,
+      "reference_pack": "12.000đ / gói 150g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_074": {
+      "name": "Thịt hộp",
+      "unit": "hộp",
+      "price_per_unit": 42000,
+      "reference_pack": "42.000đ / hộp",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_075": {
+      "name": "Cá mòi đóng hộp",
+      "unit": "hộp",
+      "price_per_unit": 22000,
+      "reference_pack": "22.000đ / hộp",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_076": {
+      "name": "Lạp xưởng",
+      "unit": "chiếc",
+      "price_per_unit": 12000,
+      "reference_pack": "120.000đ / gói 500g (~10 chiếc)",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_077": {
+      "name": "Kimchi đóng hộp",
+      "unit": "g",
+      "price_per_unit": 80,
+      "reference_pack": "40.000đ / hộp 500g",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    },
+    "ing_078": {
+      "name": "Gạo tẻ",
+      "unit": "g",
+      "price_per_unit": 25,
+      "reference_pack": "25.000đ / 1kg",
+      "source": "Bách Hóa Xanh",
+      "updated_at": "2026-11-22"
+    }
+  }
+}
