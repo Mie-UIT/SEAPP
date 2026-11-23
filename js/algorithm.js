@@ -1,16 +1,30 @@
+import { assertValidServings, scaleAmount } from '../src/services/recipeScaling.js';
+
+// Dung sai cho sai số dấu phẩy động 
+const EPSILON = 1e-9;
+
 /**
  * Thuật toán So khớp & Xếp hạng món ăn cho SmartBếp
  *
  * Quy ước: mọi số lượng (userFridge và recipe) đều ở default_unit của nguyên liệu.
- * Việc đổi đơn vị (bó, kg...) do unitService.js lo, hàm này không gọi service nào.
+ * Đổi đơn vị (bó, kg...) do unitService.js lo, hàm này không gọi service nào. ** Cần chỉnh sửa unitService.js
  *
  * @param {Object} userFridge - { ingredient_id: { amount, remaining_days } }
  * @param {Array}  recipesList - Danh sách công thức từ data.json
+ * @param {Object} [options]
+ * @param {number} [options.servings] - [F4] Số người ăn. Lượng cần của mỗi nguyên liệu được nhân
+ *   theo `servings / recipe.base_portion`. Không truyền (hoặc null/undefined) thì giữ nguyên
+ *   lượng gốc của công thức, y như phiên bản trước.
  * @returns {Array} Danh sách món, sắp xếp theo final_score giảm dần.
  *   missing_ingredients có dạng: [{ ingredient_id, missing_amount }]
- *   (missing_amount tính theo default_unit của nguyên liệu)
+ *   (missing_amount tính theo default_unit của nguyên liệu, đã nhân theo số người nếu có servings)
+ * @throws {TypeError} servings không phải số hữu hạn > 0
+ * @throws {RangeError} có servings nhưng công thức thiếu base_portion hợp lệ
  */
-export function matchAndRankRecipes(userFridge, recipesList) {
+export function matchAndRankRecipes(userFridge, recipesList, options = {}) {
+    const servings = options?.servings ?? null;
+    if (servings !== null) assertValidServings(servings); // báo lỗi sớm, trước khi duyệt công thức
+
     const scoredRecipes = [];
 
     recipesList.forEach(recipe => {
@@ -18,12 +32,13 @@ export function matchAndRankRecipes(userFridge, recipesList) {
         const totalRequired = requiredIngredients.length;
 
         let matchedCount = 0;
-        let maxUrgency = 0;              // điểm khẩn cấp cao nhất trong món (1..10)
+        let maxUrgency = 0;              // điểm khẩn cấp cao nhất trong món (1 -> 10)
         const missingIngredients = [];
 
         requiredIngredients.forEach(req => {
             const ingId = req.ingredient_id;
-            const reqAmount = req.amount;
+            // [F4] Lượng cần đã nhân theo số người (không có servings thì giữ nguyên req.amount)
+            const reqAmount = scaleAmount(req.amount, recipe, servings);
 
             if (Object.hasOwn(userFridge, ingId)) {
                 const { amount: userAmount, remaining_days: remainingDays } = userFridge[ingId];
@@ -32,7 +47,7 @@ export function matchAndRankRecipes(userFridge, recipesList) {
                 const urgencyWeight = Math.min(10, Math.max(1, 10 - remainingDays));
                 maxUrgency = Math.max(maxUrgency, urgencyWeight);
 
-                if (userAmount >= reqAmount) {
+                if (userAmount + EPSILON >= reqAmount) {
                     matchedCount += 1;
                 } else {
                     // Có nhưng không đủ: tính một phần và ghi lại phần còn thiếu
@@ -46,7 +61,7 @@ export function matchAndRankRecipes(userFridge, recipesList) {
                 // Không có trong tủ: thiếu toàn bộ
                 missingIngredients.push({
                     ingredient_id: ingId,
-                    missing_amount: reqAmount
+                    missing_amount: roundAmount(reqAmount)
                 });
             }
         });
@@ -74,7 +89,7 @@ export function matchAndRankRecipes(userFridge, recipesList) {
     return scoredRecipes;
 }
 
-// Làm tròn 2 chữ số thập phân 
+// Làm tròn 2 chữ số thập phân
 function roundAmount(value) {
     return Math.round(value * 100) / 100;
 }
