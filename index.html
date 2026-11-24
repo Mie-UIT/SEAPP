@@ -2,10 +2,11 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>SmartBếp - Quản lý tủ lạnh</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>SmartBếp - Bếp nhà - Ăn ngon, bớt lãng phí</title>
 
   <link rel="manifest" href="./public/manifest.json">
+  <link rel="apple-touch-icon" href="./public/icon/test_icon.jpg">
   <meta name="theme-color" content="#2E7D32">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -97,6 +98,21 @@
           </svg>
           <span>Gợi ý món ăn</span>
         </a>
+      </div>
+      <div id="installBanner" class="install-banner" role="region" aria-label="Cài đặt ứng dụng" hidden>
+        <div class="install-banner-left">
+          <div class="install-banner-badge">
+            <img src="./public/icon/test_icon.jpg" alt="SmartBếp" class="install-banner-icon" />
+          </div>
+          <div class="install-banner-text">
+            <strong id="installBannerTitle">SmartBếp trên màn hình chính</strong>
+            <span id="installBannerDesc">Mở nhanh hơn &amp; dùng được cả khi offline</span>
+          </div>
+        </div>
+        <div class="install-banner-actions">
+          <button type="button" id="btnInstallApp" class="install-btn-primary">Cài đặt</button>
+          <button type="button" id="btnDismissInstall" class="install-btn-close" aria-label="Đóng">✕</button>
+        </div>
       </div>
     </div>
 
@@ -335,7 +351,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./ServiceWorker.js', { scope: '/' }).catch(console.error);
+        navigator.serviceWorker.register('./public/ServiceWorker.js').catch(console.error);
       });
     }
   </script>

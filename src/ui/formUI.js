@@ -1,0 +1,549 @@
+import {
+    listFridgeItems,
+    addFridgeItem,
+    updateFridgeItem,
+    deleteFridgeItem,
+    getAllowedUnitsForIngredient,
+    INTEGER_UNITS,
+    HALF_STEP_UNITS
+} from '../services/fridgeService.js';
+import { $, esc, toInputDate, normalizeText } from './domUtils.js';
+
+const UNIT_LABELS = {
+    g: 'Gram (g)', kg: 'Kilogram (kg)', ml: 'Ml', l: 'Lít (l)',
+    quả: 'Quả', gói: 'Gói', hũ: 'Hũ', nhánh: 'Nhánh', củ: 'Củ',
+    trái: 'Trái', miếng: 'Miếng', bó: 'Bó', phần: 'Phần', tép: 'Tép',
+    cây: 'Cây', hộp: 'Hộp', lon: 'Lon', ổ: 'Ổ', chiếc: 'Chiếc',
+    cái: 'Cái', viên: 'Viên', bông: 'Bông', khúc: 'Khúc'
+};
+
+export const DEFAULT_ALL_UNITS = ['g', 'kg', 'ml', 'l', 'quả', 'gói', 'hũ', 'nhánh', 'củ', 'trái', 'miếng', 'bó', 'phần'];
+
+export function renderUnitOptions(unitSelect, units, selectedUnit) {
+    if (!unitSelect) return;
+    const safeUnits = Array.isArray(units) && units.length > 0 ? units : DEFAULT_ALL_UNITS;
+    unitSelect.innerHTML = '';
+    safeUnits.forEach(u => {
+        const opt = document.createElement('option');
+        opt.value = u;
+        opt.textContent = UNIT_LABELS[u] || (u.charAt(0).toUpperCase() + u.slice(1));
+        unitSelect.appendChild(opt);
+    });
+    unitSelect.value = selectedUnit && safeUnits.includes(selectedUnit) ? selectedUnit : safeUnits[0];
+    if (typeof unitSelect._syncDropdown === 'function') unitSelect._syncDropdown();
+}
+
+export function resetAddForm() {
+    $('add-form').reset();
+    if ($('add-name')) delete $('add-name').dataset.prevValue;
+    if ($('add-name-list')) $('add-name-list').classList.remove('open');
+    if ($('add-unit-list')) $('add-unit-list').classList.remove('open');
+    if ($('add-expiry-popup')) $('add-expiry-popup').classList.remove('open');
+    if ($('add-expiry') && typeof $('add-expiry')._syncDateDisplay === 'function') {
+        $('add-expiry')._syncDateDisplay();
+    }
+    renderUnitOptions($('add-unit'), DEFAULT_ALL_UNITS, 'g');
+}
+
+export function onAddNameInput(state) {
+    const rawLabel = $('add-name').value.trim();
+    const cleanName = rawLabel.split('(')[0].trim();
+    const isLeftover = $('add-leftover').checked;
+
+    let ing = state.labelToIngredient.get(rawLabel) || null;
+    if (!ing && cleanName) {
+        ing = Array.from(state.labelToIngredient.values()).find(
+            i => i.name.toLowerCase() === cleanName.toLowerCase()
+        ) || null;
+    }
+
+    if (ing && ing.category === 'Đồ ăn thừa') $('add-leftover').checked = true;
+
+    if (!cleanName && !isLeftover) {
+        renderUnitOptions($('add-unit'), DEFAULT_ALL_UNITS, 'g');
+        return;
+    }
+
+    const allowed = getAllowedUnitsForIngredient(
+        ing ? ing.name : cleanName,
+        ing ? ing.category : '',
+        { isLeftover: $('add-leftover').checked, catalogItem: ing }
+    );
+    renderUnitOptions($('add-unit'), allowed, allowed[0]);
+}
+
+export function onAddSubmit(e, state, onSaved) {
+    e.preventDefault();
+    try {
+        const rawLabel = $('add-name').value.trim();
+        const cleanName = rawLabel.split('(')[0].trim();
+
+        let ing = state.labelToIngredient.get(rawLabel);
+        if (!ing) {
+            ing = Array.from(state.labelToIngredient.values()).find(
+                i => i.name.toLowerCase() === cleanName.toLowerCase()
+            );
+        }
+
+        const isLeftover = $('add-leftover').checked || (ing && ing.category === 'Đồ ăn thừa');
+
+        const payload = {
+            amount: Number($('add-amount').value),
+            unit: $('add-unit').value.trim(),
+            expiry_date: $('add-expiry').value || undefined,
+            is_leftover: Boolean(isLeftover),
+            merge_if_exists: !isLeftover
+        };
+
+        if (ing) {
+            payload.ingredient_id = ing.id;
+            payload.name = ing.name;
+        } else if (isLeftover || rawLabel) {
+            payload.name = cleanName || rawLabel;
+            payload.is_leftover = true;
+        } else {
+            throw new Error('Vui lòng chọn hoặc nhập tên nguyên liệu.');
+        }
+
+        addFridgeItem(payload, state.catalog);
+        window.showScreen('dashboard-screen');
+        if (typeof onSaved === 'function') onSaved();
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+export function openEdit(itemId, state) {
+    const item = listFridgeItems().find(i => i.item_id === itemId);
+    if (!item) return;
+    state.editingId = itemId;
+    const editNameEl = $('edit-name');
+    editNameEl.value = item.name;
+    delete editNameEl.dataset.prevValue;
+    $('edit-amount').value = item.amount;
+
+    const ing = state.catalog.find(c => c.id === item.ingredient_id) || null;
+    const allowed = getAllowedUnitsForIngredient(item.name, item.category, {
+        isLeftover: item.is_leftover,
+        catalogItem: ing
+    });
+    const unitList = item.unit && !allowed.includes(item.unit) ? [item.unit, ...allowed] : allowed;
+    renderUnitOptions($('edit-unit'), unitList, item.unit);
+
+    $('edit-expiry').value = toInputDate(item.expiry_date);
+    if (typeof $('edit-expiry')._syncDateDisplay === 'function') {
+        $('edit-expiry')._syncDateDisplay();
+    }
+    window.showScreen('edit-form-screen');
+}
+
+export function onEditNameInput(state) {
+    const rawName = $('edit-name').value.trim();
+    if (!rawName) return;
+    const existing = listFridgeItems().find(i => i.item_id === state.editingId);
+    let ing = state.labelToIngredient.get(rawName) || null;
+    if (!ing) {
+        ing = Array.from(state.labelToIngredient.values()).find(
+            i => i.name.toLowerCase() === rawName.toLowerCase()
+        ) || null;
+    }
+    const allowed = getAllowedUnitsForIngredient(
+        ing ? ing.name : rawName,
+        ing ? ing.category : (existing?.category || ''),
+        { isLeftover: Boolean(existing?.is_leftover && !ing), catalogItem: ing }
+    );
+    renderUnitOptions($('edit-unit'), allowed, allowed[0]);
+}
+
+export function onEditSubmit(e, state, onSaved) {
+    e.preventDefault();
+    try {
+        const existing = listFridgeItems().find(i => i.item_id === state.editingId);
+        const rawName = $('edit-name').value.trim();
+        let ing = state.labelToIngredient.get(rawName) || null;
+        if (!ing && rawName) {
+            ing = Array.from(state.labelToIngredient.values()).find(
+                i => i.name.toLowerCase() === rawName.toLowerCase()
+            ) || null;
+        }
+        const selectedUnit = $('edit-unit').value;
+
+        const updates = {
+            amount: Number($('edit-amount').value),
+            unit: selectedUnit || undefined,
+            expiry_date: $('edit-expiry').value
+        };
+
+        if (ing) {
+            updates.ingredient_id = ing.id;
+            if (ing.category === 'Đồ ăn thừa') updates.is_leftover = true;
+            else if (existing?.is_leftover) updates.is_leftover = false;
+        } else if (rawName) {
+            updates.name = rawName;
+        }
+
+        updateFridgeItem(state.editingId, updates, state.catalog);
+        window.showScreen('dashboard-screen');
+        if (typeof onSaved === 'function') onSaved();
+    } catch (err) {
+        alert(err.message);
+    }
+}
+
+export function onDelete(state, onDeleted) {
+    if (!state.editingId) return;
+    if (!confirm('Xóa nguyên liệu này khỏi tủ lạnh?')) return;
+    deleteFridgeItem(state.editingId);
+    state.editingId = null;
+    window.showScreen('dashboard-screen');
+    if (typeof onDeleted === 'function') onDeleted();
+}
+
+export function rankIngredientsByQuery(query, catalog = []) {
+    const q = normalizeText(query);
+    const seen = new Set();
+    const uniqueCatalog = catalog.filter(ing => {
+        if (!ing || !ing.name) return false;
+        const key = ing.name.trim().toLowerCase();
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+    });
+
+    if (!q) return uniqueCatalog;
+
+    const words = q.split(/\s+/).filter(Boolean);
+    const scored = [];
+
+    uniqueCatalog.forEach(ing => {
+        const normName = normalizeText(ing.name);
+        const nameWords = normName.split(/\s+/);
+        let score = -1;
+
+        if (normName === q) score = 0;
+        else if (normName.startsWith(q)) score = 1;
+        else if (nameWords.some(w => w.startsWith(q))) score = 2;
+        else if (normName.includes(q)) score = 3;
+        else if (words.length > 1 && words.every(w => normName.includes(w))) score = 4;
+
+        if (score !== -1) {
+            scored.push({ ing, score, len: normName.length });
+        }
+    });
+
+    scored.sort((a, b) => a.score - b.score || a.len - b.len || a.ing.name.localeCompare(b.ing.name, 'vi'));
+    return scored.slice(0, 12).map(s => s.ing);
+}
+
+export function setupAutocomplete({ inputEl, listEl, arrowEl, getCatalog, onSelect }) {
+    if (!inputEl || !listEl) return;
+
+    let currentItems = [];
+    let activeIndex = -1;
+
+    function closeList() {
+        listEl.classList.remove('open');
+        listEl.innerHTML = '';
+        currentItems = [];
+        activeIndex = -1;
+    }
+
+    function selectItem(ing) {
+        if (!ing) return;
+        inputEl.value = ing.name;
+        closeList();
+        if (typeof onSelect === 'function') onSelect(ing);
+    }
+
+    function updateHighlight() {
+        const nodes = listEl.querySelectorAll('.autocomplete-item');
+        nodes.forEach((node, idx) => {
+            node.classList.toggle('active', idx === activeIndex);
+        });
+        if (activeIndex >= 0 && nodes[activeIndex]) {
+            nodes[activeIndex].scrollIntoView({ block: 'nearest' });
+        }
+    }
+
+    function openList(items) {
+        currentItems = items;
+        if (items.length === 0) {
+            closeList();
+            return;
+        }
+        activeIndex = 0;
+        listEl.innerHTML = items.map((ing, idx) => `
+            <div class="autocomplete-item${idx === 0 ? ' active' : ''}" data-idx="${idx}">
+              <span>${esc(ing.name)}</span>
+              <span class="ac-cat">${esc(ing.category || '')}</span>
+            </div>
+        `).join('');
+        listEl.classList.add('open');
+    }
+
+    inputEl.addEventListener('input', () => {
+        const val = inputEl.value.trim();
+        if (!val) {
+            closeList();
+            return;
+        }
+        openList(rankIngredientsByQuery(val, getCatalog()));
+    });
+
+    inputEl.addEventListener('keydown', e => {
+        if (!listEl.classList.contains('open') || currentItems.length === 0) return;
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            activeIndex = (activeIndex + 1) % currentItems.length;
+            updateHighlight();
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            activeIndex = (activeIndex - 1 + currentItems.length) % currentItems.length;
+            updateHighlight();
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            selectItem(currentItems[activeIndex >= 0 ? activeIndex : 0]);
+        } else if (e.key === 'Escape') {
+            closeList();
+        }
+    });
+
+    listEl.addEventListener('mousedown', e => {
+        const itemNode = e.target.closest('.autocomplete-item');
+        if (!itemNode) return;
+        e.preventDefault();
+        const idx = Number(itemNode.dataset.idx);
+        selectItem(currentItems[idx]);
+    });
+
+    if (arrowEl) {
+        arrowEl.addEventListener('mousedown', e => {
+            e.preventDefault();
+            if (listEl.classList.contains('open')) {
+                closeList();
+            } else {
+                inputEl.focus();
+                openList(rankIngredientsByQuery('', getCatalog()));
+            }
+        });
+    }
+
+    inputEl.addEventListener('blur', () => {
+        setTimeout(closeList, 120);
+    });
+}
+
+function syncAmountInputStep(unit, amountInput, name = '') {
+    if (!amountInput) return;
+    const u = String(unit || '').trim().toLowerCase();
+    const isEgg = u === 'quả' && String(name || '').toLowerCase().includes('trứng');
+
+    if (INTEGER_UNITS.includes(u) || isEgg) {
+        amountInput.step = '1';
+        amountInput.min = '1';
+        if (amountInput.value !== '') {
+            const val = Number(amountInput.value);
+            if (Number.isFinite(val)) amountInput.value = String(Math.max(1, Math.round(val)));
+        }
+    } else if (HALF_STEP_UNITS.includes(u)) {
+        amountInput.step = '0.5';
+        amountInput.min = '0.5';
+        if (amountInput.value !== '') {
+            const val = Number(amountInput.value);
+            if (Number.isFinite(val)) amountInput.value = String(Math.max(0.5, Math.round(val * 2) / 2));
+        }
+    } else {
+        amountInput.step = 'any';
+        amountInput.min = '0.01';
+    }
+}
+
+export function setupUnitDropdown({ selectEl, displayEl, listEl, arrowEl, amountInputEl, nameInputEl }) {
+    if (!selectEl || !displayEl || !listEl) return;
+
+    function closeList() {
+        listEl.classList.remove('open');
+    }
+
+    function syncDisplay() {
+        const selectedOpt = selectEl.options[selectEl.selectedIndex];
+        displayEl.textContent = selectedOpt ? selectedOpt.textContent : (selectEl.value || 'Gram (g)');
+        syncAmountInputStep(selectEl.value, amountInputEl, nameInputEl ? nameInputEl.value : '');
+        renderItems();
+    }
+
+    function renderItems() {
+        const currentVal = selectEl.value;
+        listEl.innerHTML = Array.from(selectEl.options).map(opt => `
+            <div class="autocomplete-item${opt.value === currentVal ? ' active' : ''}" data-val="${esc(opt.value)}">
+              <span>${esc(opt.textContent)}</span>
+            </div>
+        `).join('');
+    }
+
+    function toggleList(e) {
+        if (e) e.preventDefault();
+        if (listEl.classList.contains('open')) {
+            closeList();
+        } else {
+            renderItems();
+            listEl.classList.add('open');
+        }
+    }
+
+    selectEl._syncDropdown = syncDisplay;
+
+    displayEl.addEventListener('mousedown', toggleList);
+    if (arrowEl) arrowEl.addEventListener('mousedown', toggleList);
+
+    listEl.addEventListener('mousedown', e => {
+        const itemNode = e.target.closest('.autocomplete-item');
+        if (!itemNode) return;
+        e.preventDefault();
+        selectEl.value = itemNode.dataset.val;
+        syncDisplay();
+        closeList();
+    });
+
+    document.addEventListener('mousedown', e => {
+        if (!displayEl.contains(e.target) && !listEl.contains(e.target) && (!arrowEl || !arrowEl.contains(e.target))) {
+            closeList();
+        }
+    });
+
+    syncDisplay();
+}
+
+export function setupDatePicker({ inputEl, displayEl, arrowEl, popupEl, allowClear = true, placeholder = 'Chọn ngày (tự tính nếu để trống)' }) {
+    if (!inputEl || !displayEl || !popupEl) return;
+
+    let viewYear;
+    let viewMonth;
+
+    function formatDisplay(ymd) {
+        if (!ymd || !ymd.includes('-')) return placeholder;
+        const [y, m, d] = ymd.split('-');
+        return `${d}/${m}/${y}`;
+    }
+
+    function toYmd(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function syncDisplay() {
+        const val = inputEl.value;
+        displayEl.textContent = val ? formatDisplay(val) : placeholder;
+        displayEl.classList.toggle('placeholder', !val);
+    }
+
+    function closePopup() {
+        popupEl.classList.remove('open');
+        displayEl.classList.remove('open');
+    }
+
+    function renderCalendar() {
+        const todayYmd = toYmd(new Date());
+        const selectedYmd = inputEl.value;
+
+        const firstDay = new Date(viewYear, viewMonth, 1);
+        const startWeekday = (firstDay.getDay() + 6) % 7;
+        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+        let daysHtml = '';
+        for (let i = 0; i < startWeekday; i++) {
+            daysHtml += '<span></span>';
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+            const ymd = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const cls = [
+                'dp-day',
+                ymd === todayYmd ? 'today' : '',
+                ymd === selectedYmd ? 'selected' : ''
+            ].filter(Boolean).join(' ');
+            daysHtml += `<button type="button" class="${cls}" data-ymd="${ymd}">${d}</button>`;
+        }
+
+        popupEl.innerHTML = `
+            <div class="dp-header">
+              <button type="button" class="dp-nav-btn" data-nav="-1">‹</button>
+              <span class="dp-title">Tháng ${viewMonth + 1}/${viewYear}</span>
+              <button type="button" class="dp-nav-btn" data-nav="1">›</button>
+            </div>
+            <div class="dp-weekdays">
+              <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span>
+            </div>
+            <div class="dp-days">${daysHtml}</div>
+            <div class="dp-quick-row">
+              <button type="button" class="dp-quick-btn" data-add="2">+2 ngày</button>
+              <button type="button" class="dp-quick-btn" data-add="5">+5 ngày</button>
+              <button type="button" class="dp-quick-btn" data-add="7">+7 ngày</button>
+              ${allowClear ? '<button type="button" class="dp-quick-btn clear" data-clear="1">Xóa</button>' : ''}
+            </div>
+        `;
+    }
+
+    function openPopup() {
+        const base = inputEl.value ? new Date(inputEl.value + 'T00:00:00') : new Date();
+        viewYear = Number.isNaN(base.getTime()) ? new Date().getFullYear() : base.getFullYear();
+        viewMonth = Number.isNaN(base.getTime()) ? new Date().getMonth() : base.getMonth();
+        renderCalendar();
+        popupEl.classList.add('open');
+        displayEl.classList.add('open');
+    }
+
+    function togglePopup(e) {
+        if (e) e.preventDefault();
+        if (popupEl.classList.contains('open')) closePopup();
+        else openPopup();
+    }
+
+    inputEl._syncDateDisplay = syncDisplay;
+
+    displayEl.addEventListener('mousedown', togglePopup);
+    if (arrowEl) arrowEl.addEventListener('mousedown', togglePopup);
+
+    popupEl.addEventListener('mousedown', e => {
+        e.preventDefault();
+        const navBtn = e.target.closest('[data-nav]');
+        if (navBtn) {
+            const delta = Number(navBtn.dataset.nav);
+            const next = new Date(viewYear, viewMonth + delta, 1);
+            viewYear = next.getFullYear();
+            viewMonth = next.getMonth();
+            renderCalendar();
+            return;
+        }
+        const dayBtn = e.target.closest('[data-ymd]');
+        if (dayBtn) {
+            inputEl.value = dayBtn.dataset.ymd;
+            syncDisplay();
+            closePopup();
+            return;
+        }
+        const addBtn = e.target.closest('[data-add]');
+        if (addBtn) {
+            const target = new Date();
+            target.setDate(target.getDate() + Number(addBtn.dataset.add));
+            inputEl.value = toYmd(target);
+            syncDisplay();
+            closePopup();
+            return;
+        }
+        if (e.target.closest('[data-clear]')) {
+            inputEl.value = '';
+            syncDisplay();
+            closePopup();
+        }
+    });
+
+    document.addEventListener('mousedown', e => {
+        if (!displayEl.contains(e.target) && !popupEl.contains(e.target) && (!arrowEl || !arrowEl.contains(e.target))) {
+            closePopup();
+        }
+    });
+
+    syncDisplay();
+}
