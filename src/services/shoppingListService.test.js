@@ -4,6 +4,7 @@ import {
   getShoppingList,
   addShoppingItem,
   addMissingIngredientsFromRecipe,
+  replaceWeeklyItems,
   togglePurchased,
   removeShoppingItem,
   clearPurchasedItems,
@@ -11,6 +12,8 @@ import {
   getShoppingSummaryText,
   getStoreUrlForShopping
 } from './shoppingListService.js';
+import { clearFridge } from './fridgeService.js';
+import { getFridgeItems } from './storageService.js';
 
 test('1. Thêm mặt hàng vào danh sách đi chợ và tự động gộp số lượng', () => {
   clearAllShoppingItems();
@@ -173,5 +176,33 @@ test('6. Không gộp khi khác đơn vị (unit) và mã hóa HTML chống XSS 
   const xssItem = addShoppingItem({ name: `<script>alert("hack")</script>`, amount: 1, unit: 'gói' });
   assert.equal(xssItem.name.includes('<script>'), false);
   assert.equal(xssItem.name, '&lt;script&gt;alert(&quot;hack&quot;)&lt;/script&gt;');
+  clearAllShoppingItems();
+});
+
+test('7. replaceWeeklyItems tránh nhân đôi khi tính lại kế hoạch tuần và togglePurchased tự thêm vào tủ lạnh', () => {
+  clearAllShoppingItems();
+  clearFridge();
+
+  replaceWeeklyItems('Kế hoạch tuần', [
+    { ingredient_id: 'ing_001', name: 'Thịt ba chỉ', amount: 300, unit: 'g' }
+  ]);
+  // Tính lại lần 2 -> thay thế chứ không nhân đôi thành 600g
+  replaceWeeklyItems('Kế hoạch tuần', [
+    { ingredient_id: 'ing_001', name: 'Thịt ba chỉ', amount: 300, unit: 'g' },
+    { ingredient_id: 'ing_002', name: 'Trứng gà', amount: 4, unit: 'quả' }
+  ]);
+
+  const list = getShoppingList();
+  assert.equal(list.length, 2);
+  assert.equal(list.find(it => it.ingredient_id === 'ing_001').amount, 300);
+
+  // Đánh dấu đã mua -> tự động thêm vào tủ lạnh
+  const bought = togglePurchased(list[0].id);
+  assert.equal(bought, true);
+  const fridgeItems = getFridgeItems();
+  assert.equal(fridgeItems.length, 1);
+  assert.equal(fridgeItems[0].ingredient_id, 'ing_001');
+
+  clearFridge();
   clearAllShoppingItems();
 });

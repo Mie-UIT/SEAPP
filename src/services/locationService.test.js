@@ -4,9 +4,7 @@ import {
   STORE_PRESETS,
   isGeolocationSupported,
   buildGoogleMapsSearchUrl,
-  getStoreSearchUrl,
-  resolveMissingIngredients,
-  formatShoppingListText
+  getStoreSearchUrl
 } from './locationService.js';
 
 test('1. Kiểm tra cấu hình Preset cửa hàng và chợ (STORE_PRESETS)', () => {
@@ -71,31 +69,7 @@ test('3. Kiểm tra hàm getStoreSearchUrl cho các loại điểm bán', () => 
   assert.equal(getStoreSearchUrl('UNKNOWN_STORE', coords), bhxUrl);
 });
 
-test('4. Tra cứu thông tin nguyên liệu còn thiếu và định dạng danh sách mua sắm', () => {
-  const mockIngredients = [
-    { id: 'ing_001', name: 'Thịt ba chỉ', category: 'Thịt & Hải sản', default_unit: 'g' },
-    { id: 'ing_002', name: 'Trứng gà', category: 'Trứng & Đậu', default_unit: 'quả' },
-    { id: 'ing_003', name: 'Cà chua', category: 'Rau củ quả', default_unit: 'g' }
-  ];
-
-  const missingIds = ['ing_002', 'ing_003'];
-  const resolved = resolveMissingIngredients(missingIds, mockIngredients);
-
-  assert.equal(resolved.length, 2);
-  assert.equal(resolved[0].name, 'Trứng gà');
-  assert.equal(resolved[0].unit, 'quả');
-  assert.equal(resolved[1].name, 'Cà chua');
-  assert.equal(resolved[1].unit, 'g');
-
-  // Format chuỗi danh sách đi chợ
-  const shoppingText = formatShoppingListText(resolved);
-  assert.equal(shoppingText, 'Trứng gà, Cà chua');
-
-  // Trường hợp không có nguyên liệu thiếu
-  assert.equal(formatShoppingListText([]), 'Không có nguyên liệu nào cần mua thêm.');
-});
-
-test('5. Kiểm tra an toàn môi trường không có Geolocation (Node.js test runtime)', () => {
+test('4. Kiểm tra an toàn môi trường không có Geolocation (Node.js test runtime)', () => {
   // Trong môi trường Node test runner, navigator.geolocation mặc định không có
   const isSupported = isGeolocationSupported();
   assert.equal(typeof isSupported, 'boolean');

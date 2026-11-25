@@ -15,7 +15,15 @@ import {
     getFridgeItems as getStoredFridgeItems,
     saveFridgeItems
 } from './storageService.js';
-import { convertFromDefaultUnitApprox } from './unitService.js';
+import {
+    convertFromDefaultUnitApprox,
+    convertToDefaultUnitApprox
+} from './unitService.js';
+import {
+    logAddEvent,
+    logUseEvent,
+    logDiscardEvent
+} from './activityLogService.js';
 
 let itemSequence = 0;
 
@@ -219,6 +227,39 @@ export function calculateItemNutrition(baseNutrition, amount) {
 }
 
 /**
+ * Quy đổi số lượng về default_unit trước khi nhân với base_nutrition
+ * @param {Object|null} baseNutrition
+ * @param {number} amount
+ * @param {string} unit
+ * @param {string} defaultUnit
+ * @param {string|null} [ingredientId]
+ * @param {string} [name]
+ * @param {Object|null} [catalogItem]
+ * @returns {Object|null}
+ */
+function calculateItemNutritionInDefault(
+    baseNutrition,
+    amount,
+    unit,
+    defaultUnit,
+    ingredientId = null,
+    name = '',
+    catalogItem = null
+) {
+    if (!baseNutrition || typeof baseNutrition !== 'object') return null;
+    const resolvedDefault = catalogItem?.default_unit || defaultUnit || unit || inferDefaultUnit(name);
+    const ingRef = catalogItem || {
+        id: ingredientId,
+        name,
+        default_unit: resolvedDefault
+    };
+    const amountInDefault = unit && resolvedDefault && unit !== resolvedDefault
+        ? convertToDefaultUnitApprox(ingRef, amount, unit)
+        : (Number(amount) || 0);
+    return calculateItemNutrition(baseNutrition, amountInDefault);
+}
+
+/**
  * Làm mới thông tin remaining_days, status (danger/warning/safe) và color_label (Đỏ/Vàng/Xanh)
  * của một item theo ngày đối chiếu
  * @param {Object} item
@@ -236,9 +277,10 @@ export function refreshItemStatus(item, referenceDate = new Date()) {
     );
 
     const baseNutrition = item.base_nutrition || null;
+    const defaultUnit = item.default_unit || inferDefaultUnit(item.name);
     const totalNutrition = item.total_nutrition !== undefined
         ? item.total_nutrition
-        : calculateItemNutrition(baseNutrition, item.amount);
+        : calculateItemNutritionInDefault(baseNutrition, item.amount, item.unit, defaultUnit, item.ingredient_id, item.name);
 
     return {
         ...item,
@@ -376,8 +418,27 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
         });
 
     const finalAmount = normalizeAmountByUnit(numericAmount, resolvedUnit, resolvedName);
+    const resolvedDefaultUnit = catalogItem?.default_unit || payload.default_unit || inferDefaultUnit(resolvedName);
     const baseNutrition = catalogItem ? (catalogItem.base_nutrition || null) : (payload.base_nutrition || null);
-    const totalNutrition = calculateItemNutrition(baseNutrition, finalAmount) || payload.total_nutrition || null;
+    const totalNutrition = calculateItemNutritionInDefault(
+        baseNutrition,
+        finalAmount,
+        resolvedUnit,
+        resolvedDefaultUnit,
+        ingredient_id,
+        resolvedName,
+        catalogItem
+    ) || payload.total_nutrition || null;
+
+    const lotId = generateItemId();
+    // Ghi nhận sự kiện add kèm lot_id trước khi thực hiện gộp lô
+    logAddEvent({
+        lot_id: lotId,
+        ingredient_id,
+        amount: finalAmount,
+        unit: resolvedUnit,
+        expiry_date: normalizedExpiryDate
+    });
 
     const currentItems = getStoredFridgeItems();
 
@@ -389,9 +450,30 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
 
         if (existingIndex !== -1) {
             const existing = currentItems[existingIndex];
-            const mergedAmount = normalizeAmountByUnit(Number(existing.amount) + finalAmount, existing.unit || resolvedUnit, existing.name || resolvedName);
+            const existingUnit = existing.unit || resolvedUnit;
+            const addedInExistingUnit = resolvedUnit !== existingUnit
+                ? convertFromDefaultUnitApprox(
+                    { id: ingredient_id, name: existing.name || resolvedName, default_unit: resolvedDefaultUnit },
+                    convertToDefaultUnitApprox(
+                        catalogItem || { id: ingredient_id, name: resolvedName, default_unit: resolvedDefaultUnit },
+                        finalAmount,
+                        resolvedUnit
+                    ),
+                    existingUnit
+                )
+                : finalAmount;
+            const mergedAmount = normalizeAmountByUnit(Number(existing.amount) + addedInExistingUnit, existingUnit, existing.name || resolvedName);
             const mergedBaseNutrition = existing.base_nutrition || baseNutrition;
-            const mergedTotalNutrition = calculateItemNutrition(mergedBaseNutrition, mergedAmount);
+            const mergedDefaultUnit = existing.default_unit || resolvedDefaultUnit;
+            const mergedTotalNutrition = calculateItemNutritionInDefault(
+                mergedBaseNutrition,
+                mergedAmount,
+                existingUnit,
+                mergedDefaultUnit,
+                ingredient_id,
+                existing.name || resolvedName,
+                catalogItem
+            );
             // So sánh bằng timestamp để giữ đúng ngày hết hạn sớm hơn (hỗ trợ chuẩn DD-MM-YYYY qua các tháng)
             const earlierExpiry = toDayTimestamp(existing.expiry_date) <= toDayTimestamp(normalizedExpiryDate)
                 ? formatDate(existing.expiry_date)
@@ -415,12 +497,14 @@ export function addFridgeItem(payload, ingredientsCatalog = [], referenceDate = 
     }
 
     const newItem = {
-        item_id: generateItemId(),
+        item_id: lotId,
+        lot_id: lotId,
         ingredient_id: resolvedIngredientId,
         name: resolvedName,
         category: resolvedCategory,
         amount: finalAmount,
         unit: resolvedUnit,
+        default_unit: resolvedDefaultUnit,
         base_nutrition: baseNutrition,
         total_nutrition: totalNutrition,
         added_date: normalizedAddedDate,
@@ -519,7 +603,17 @@ export function updateFridgeItem(itemId, updates = {}, ingredientsCatalog = [], 
     }
 
     if (updates.amount !== undefined || updates.unit !== undefined || updates.ingredient_id !== undefined || updates.base_nutrition !== undefined || toRaw) {
-        nextItem.total_nutrition = calculateItemNutrition(nextItem.base_nutrition, nextItem.amount);
+        const matchedCatalog = findIngredientById(nextItem.ingredient_id, ingredientsCatalog);
+        const nextDefaultUnit = nextItem.default_unit || matchedCatalog?.default_unit || inferDefaultUnit(nextItem.name);
+        nextItem.total_nutrition = calculateItemNutritionInDefault(
+            nextItem.base_nutrition,
+            nextItem.amount,
+            nextItem.unit,
+            nextDefaultUnit,
+            nextItem.ingredient_id,
+            nextItem.name,
+            matchedCatalog
+        );
     }
 
     // Nếu cập nhật ngày thêm (chuẩn hóa về DD-MM-YYYY)
@@ -563,13 +657,23 @@ export function updateFridgeItem(itemId, updates = {}, ingredientsCatalog = [], 
  * @param {string} itemId - Mã item_id cần xóa
  * @returns {boolean} Trả về true nếu xóa thành công, false nếu không tìm thấy
  */
-export function deleteFridgeItem(itemId) {
+export function deleteFridgeItem(itemId, options = { reason: 'discard' }) {
     if (!itemId) return false;
     const currentItems = getStoredFridgeItems();
+    const targetItem = currentItems.find(item => item.item_id === itemId);
     const filteredItems = currentItems.filter(item => item.item_id !== itemId);
 
     if (filteredItems.length === currentItems.length) {
         return false; // Không có phần tử nào bị xóa
+    }
+
+    if (targetItem && options?.reason !== 'none' && options?.reason !== 'use') {
+        logDiscardEvent({
+            lot_id: targetItem.lot_id || targetItem.item_id,
+            ingredient_id: targetItem.ingredient_id,
+            amount: targetItem.amount,
+            unit: targetItem.unit
+        });
     }
 
     saveFridgeItems(filteredItems);
@@ -624,10 +728,19 @@ export function getFridgeGroupedByStatus(referenceDate = new Date()) {
  * @param {string|Date} [referenceDate=new Date()]
  * @returns {Object} { [ingredient_id]: { amount: number, remaining_days: number } }
  */
-export function toUserFridgeMap(fridgeItems, referenceDate = new Date()) {
+export function toUserFridgeMap(fridgeItems, catalogOrRefDate = [], referenceDate = new Date()) {
+    const isCatalogArray = Array.isArray(catalogOrRefDate);
+    const catalog = isCatalogArray ? catalogOrRefDate : [];
+    const resolvedRefDate = isCatalogArray ? referenceDate : (catalogOrRefDate || new Date());
+
+    const catalogMap = new Map();
+    catalog.forEach(ing => {
+        if (ing && ing.id) catalogMap.set(ing.id, ing);
+    });
+
     const items = Array.isArray(fridgeItems)
-        ? fridgeItems.map(item => refreshItemStatus(item, referenceDate))
-        : listFridgeItems(referenceDate);
+        ? fridgeItems.map(item => refreshItemStatus(item, resolvedRefDate))
+        : listFridgeItems(resolvedRefDate);
 
     const fridgeMap = {};
 
@@ -638,13 +751,18 @@ export function toUserFridgeMap(fridgeItems, referenceDate = new Date()) {
         }
 
         const ingId = item.ingredient_id;
+        const catalogItem = catalogMap.get(ingId);
+        const amountInDefault = catalogItem
+            ? convertToDefaultUnitApprox(catalogItem, item.amount, item.unit)
+            : Number(item.amount);
+
         if (!fridgeMap[ingId]) {
             fridgeMap[ingId] = {
-                amount: Number(item.amount),
+                amount: Math.round(amountInDefault * 100) / 100,
                 remaining_days: item.remaining_days
             };
         } else {
-            fridgeMap[ingId].amount = Math.round((fridgeMap[ingId].amount + Number(item.amount)) * 100) / 100;
+            fridgeMap[ingId].amount = Math.round((fridgeMap[ingId].amount + amountInDefault) * 100) / 100;
             fridgeMap[ingId].remaining_days = Math.min(
                 fridgeMap[ingId].remaining_days,
                 item.remaining_days
@@ -752,14 +870,27 @@ export function deductFridgeIngredients(usages = [], catalog = [], referenceDate
             const normalizedNext = rawNext > 0 ? normalizeAmountByUnit(rawNext, lot.unit, lot.name) : 0;
 
             if (rawNext <= 0.01 || normalizedNext <= 0) {
-                // Trừ hết lô này -> xóa khỏi tủ lạnh
+                // Trừ hết lô này -> xóa khỏi tủ lạnh và ghi nhận sự kiện use
                 const fullLotInDefault = catalogItem
                     ? (lot.unit === catalogItem.default_unit ? lotAmount : (deductInLotUnit > 0 ? remainingToDeduct * (lotAmount / deductInLotUnit) : lotAmount))
                     : lotAmount;
-                deleteFridgeItem(lot.item_id);
+                logUseEvent({
+                    lot_id: lot.lot_id || lot.item_id,
+                    ingredient_id: lot.ingredient_id || ingredient_id,
+                    amount: lotAmount,
+                    unit: lot.unit
+                });
+                deleteFridgeItem(lot.item_id, { reason: 'none' });
                 removedCount += 1;
                 remainingToDeduct = Math.max(0, Math.round((remainingToDeduct - fullLotInDefault) * 100) / 100);
             } else {
+                const usedInLotUnit = Math.max(0, Math.round((lotAmount - normalizedNext) * 100) / 100);
+                logUseEvent({
+                    lot_id: lot.lot_id || lot.item_id,
+                    ingredient_id: lot.ingredient_id || ingredient_id,
+                    amount: usedInLotUnit,
+                    unit: lot.unit
+                });
                 updateFridgeItem(lot.item_id, { amount: normalizedNext }, catalog, referenceDate);
                 updatedCount += 1;
                 remainingToDeduct = 0;

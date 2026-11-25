@@ -123,55 +123,6 @@ export function getStoreSearchUrl(storeType = 'bach_hoa_xanh', coords = null) {
 }
 
 /**
- * Tra cứu thông tin chi tiết các nguyên liệu còn thiếu từ danh sách ID
- * @param {Array<string>} missingIds - Mảng các ID nguyên liệu thiếu (từ algorithm.js)
- * @param {Array<Object>} allIngredients - Mảng nguyên liệu từ data.json
- * @returns {Array<{id: string, name: string, category: string, unit: string}>}
- */
-export function resolveMissingIngredients(missingIds = [], allIngredients = []) {
-  if (!Array.isArray(missingIds) || !Array.isArray(allIngredients)) {
-    return [];
-  }
-
-  const ingMap = new Map();
-  allIngredients.forEach(item => {
-    if (item && item.id) {
-      ingMap.set(item.id, item);
-    }
-  });
-
-  return missingIds.map(id => {
-    const found = ingMap.get(id);
-    if (found) {
-      return {
-        id: found.id,
-        name: found.name,
-        category: found.category || 'Khác',
-        unit: found.default_unit || 'g'
-      };
-    }
-    return {
-      id: id,
-      name: id,
-      category: 'Khác',
-      unit: 'đơn vị'
-    };
-  });
-}
-
-/**
- * Định dạng danh sách nguyên liệu thiếu thành chuỗi văn bản dễ đọc để người dùng đi chợ
- * @param {Array<{name: string, unit?: string}>} resolvedList
- * @returns {string} Ví dụ: "Trứng gà, Cà chua, Hành lá"
- */
-export function formatShoppingListText(resolvedList = []) {
-  if (!Array.isArray(resolvedList) || resolvedList.length === 0) {
-    return 'Không có nguyên liệu nào cần mua thêm.';
-  }
-  return resolvedList.map(item => item.name).join(', ');
-}
-
-/**
  * Mở URL trên tab mới hoặc kích hoạt Google Maps app trên thiết bị
  * @param {string} url - Đường dẫn URL cần mở
  * @returns {string} Trả về URL đã kích hoạt

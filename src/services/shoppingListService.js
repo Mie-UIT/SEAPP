@@ -5,7 +5,7 @@
  */
 
 import { getStoreSearchUrl } from './locationService.js';
-import { inferDefaultUnit } from './fridgeService.js';
+import { inferDefaultUnit, addFridgeItem } from './fridgeService.js';
 
 export const SHOPPING_STORAGE_KEY = 'smartbep_shopping_list';
 
@@ -125,7 +125,7 @@ function getAvailableFromFridge(ingredientId, fridgeMap) {
  * Hỗ trợ cả mảng ID chuỗi ['ing_001'] lẫn mảng object [{ ingredient_id, missing_amount }] từ algorithm.js.
  * Nếu truyền thêm fridgeMap, tự động trừ lượng đang có trong tủ để tránh mua dư gây lãng phí.
  * @param {Object} recipe - Đối tượng món ăn (có missing_ingredients và name)
- * @param {Array<Object>} allIngredientsCatalog - Danh mục 63 nguyên liệu từ data.json
+ * @param {Array<Object>} allIngredientsCatalog - Danh mục nguyên liệu từ data.json
  * @param {Map|Object|null} [fridgeMap=null] - Danh sách nguyên liệu đang có trong tủ lạnh
  * @returns {Array<Object>} Danh sách các món vừa thêm
  */
@@ -183,16 +183,59 @@ export function addMissingIngredientsFromRecipe(recipe, allIngredientsCatalog = 
 }
 
 /**
- * Đánh dấu hoặc bỏ đánh dấu đã mua cho một món
+ * Thay thế toàn bộ các nguyên liệu theo một nguồn kế hoạch (ví dụ: thực đơn tuần)
+ * nhằm tránh nhân đôi số lượng khi người dùng tính lại kế hoạch.
+ * @param {string} source - Tên nguồn (vd: 'Kế hoạch tuần')
+ * @param {Array<Object>} items - Danh sách nguyên liệu mới cần lưu
+ * @returns {Array<Object>} Danh sách các món vừa được tạo
+ */
+export function replaceWeeklyItems(source, items = []) {
+  const safeSource = String(source || '').trim();
+  const currentList = getShoppingList();
+
+  const preserved = safeSource
+    ? currentList.filter(it => it.purchased || it.recipe_source !== safeSource)
+    : currentList;
+
+  saveShoppingList(preserved);
+
+  if (!Array.isArray(items) || items.length === 0) {
+    return [];
+  }
+
+  return items.map(item => addShoppingItem({
+    ...item,
+    recipe_source: safeSource || item.recipe_source || 'Kế hoạch tuần'
+  }));
+}
+
+/**
+ * Đánh dấu hoặc bỏ đánh dấu đã mua cho một món.
+ * Khi đánh dấu đã mua, tự động thêm nguyên liệu vào tủ lạnh (trừ khi options.addToFridge === false).
  * @param {string} itemId
+ * @param {Object} [options]
+ * @param {boolean} [options.addToFridge=true]
+ * @param {Array<Object>} [options.catalog=[]]
  * @returns {boolean}
  */
-export function togglePurchased(itemId) {
+export function togglePurchased(itemId, options = {}) {
   const currentList = getShoppingList();
   const item = currentList.find(it => it.id === itemId);
   if (item) {
     item.purchased = !item.purchased;
     saveShoppingList(currentList);
+
+    if (item.purchased && options.addToFridge !== false) {
+      addFridgeItem({
+        ingredient_id: item.ingredient_id || null,
+        name: item.name,
+        amount: item.amount,
+        unit: item.unit,
+        category: item.category,
+        is_leftover: false
+      }, options.catalog || []);
+    }
+
     return item.purchased;
   }
   return false;

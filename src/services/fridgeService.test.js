@@ -26,13 +26,16 @@ import {
   inferDefaultUnit,
   getAllowedUnitsForIngredient,
   normalizeAmountByUnit,
+  deductFridgeIngredients,
 } from "./fridgeService.js";
 
 test("1. Cấu hình lưu trữ LocalStorage (storageService): đọc data.json và lưu/đọc kho thực phẩm", async () => {
   clearFridge();
   const data = await loadStaticData();
   assert.ok(Array.isArray(data.ingredients));
-  assert.equal(data.ingredients.length, 78);
+  assert.ok(data.ingredients.length > 0, "Danh sách nguyên liệu không được rỗng");
+  const ids = data.ingredients.map((item) => item.id);
+  assert.equal(new Set(ids).size, ids.length, "ID nguyên liệu không được trùng lặp");
 
   saveFridgeItems([{ item_id: "test_1", name: "Rau ngót", amount: 200 }]);
   const stored = getFridgeItems();
@@ -342,4 +345,48 @@ test('10. Chuẩn hóa số lượng: bó/trứng ép nguyên >= 1, quả dưa l
   const updated = updateFridgeItem(added.item_id, { amount: 2.7 }, ingredients, refDate);
   assert.equal(updated.amount, 3);
   clearFridge();
+});
+
+test('11. Quy đổi đơn vị khi tính dinh dưỡng, toUserFridgeMap và ghi log add/use/discard', async () => {
+  const { getActivityLogs, clearActivityLogs } = await import('./activityLogService.js');
+  clearFridge();
+  clearActivityLogs();
+
+  const mockCatalog = [
+    {
+      id: 'ing_test_bo',
+      name: 'Thịt bò',
+      category: 'Thịt',
+      default_unit: 'g',
+      default_shelf_life_days: 3,
+      conversions: { g: 1, kg: 1000 },
+      base_nutrition: { calories: 2.5, protein: 0.2, fat: 0.15, carbs: 0 }
+    }
+  ];
+
+  // Thêm 0.5 kg -> phải quy đổi thành 500 g trước khi nhân base_nutrition (500 * 2.5 = 1250 kcal)
+  const added = addFridgeItem(
+    { ingredient_id: 'ing_test_bo', amount: 0.5, unit: 'kg', added_date: '10-11-2026' },
+    mockCatalog,
+    '10-11-2026'
+  );
+  assert.equal(added.total_nutrition.calories, 1250);
+
+  // toUserFridgeMap có quy đổi về default_unit (500 g)
+  const mapWithCatalog = toUserFridgeMap(undefined, mockCatalog, '10-11-2026');
+  assert.equal(mapWithCatalog.ing_test_bo.amount, 500);
+
+  // Trừ dùng 200 g -> ghi log use và giữ lại 0.3 kg
+  deductFridgeIngredients([{ ingredient_id: 'ing_test_bo', amount: 200 }], mockCatalog, '10-11-2026');
+  // Bỏ phần còn lại -> ghi log discard
+  deleteFridgeItem(added.item_id);
+
+  const logs = getActivityLogs();
+  assert.equal(logs.filter(l => l.type === 'add').length, 1);
+  assert.equal(logs.filter(l => l.type === 'use').length, 1);
+  assert.equal(logs.filter(l => l.type === 'discard').length, 1);
+  assert.equal(logs[0].lot_id, added.lot_id);
+
+  clearFridge();
+  clearActivityLogs();
 });
