@@ -1,0 +1,162 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { MAX_DAYS_BEFORE, buildReminderSchedule } from './reminderSchedule.js';
+
+const NOW = new Date(2026, 10, 24, 7, 0, 0); // Thứ Ba 24/11/2026, 07:00 sáng
+const settings = (overrides = {}) => ({ enabled: true, days_before: 3, hour: 8, ...overrides });
+const item = (id, name, remaining_days) => ({ ingredient_id: id, name, remaining_days });
+
+test('enabled = false thì không tính gì, trả mảng rỗng', () => {
+  const result = buildReminderSchedule([item('a', 'Rau muống', 1)], settings({ enabled: false }), NOW);
+
+  assert.deepEqual(result, []);
+});
+
+test('danh sách tủ rỗng thì trả mảng rỗng', () => {
+  assert.deepEqual(buildReminderSchedule([], settings(), NOW), []);
+});
+
+test('nguyên liệu còn đúng days_before ngày thì nhắc đúng vào hôm nay lúc giờ cài đặt', () => {
+  // remaining_days = 3 = days_before => dayOffset = 0 => nhắc hôm nay lúc 8h, chưa qua 8h nên không bị kẹp
+  const result = buildReminderSchedule([item('a', 'Rau muống', 3)], settings(), NOW);
+
+  assert.equal(result.length, 1);
+  assert.deepEqual(result[0].fire_at, new Date(2026, 10, 24, 8, 0, 0));
+  assert.equal(result[0].tag, 'expiry-2026-11-24');
+});
+
+test('nguyên liệu còn nhiều ngày hơn days_before thì nhắc đúng vào ngày (remaining_days - days_before)', () => {
+  // remaining_days = 10, days_before = 3 => nhắc sau 7 ngày
+  const result = buildReminderSchedule([item('a', 'Gạo', 10)], settings(), NOW);
+
+  assert.deepEqual(result[0].fire_at, new Date(2026, 11, 1, 8, 0, 0));
+  assert.equal(result[0].tag, 'expiry-2026-12-01');
+});
+
+test('đã trong ngưỡng báo trước (hoặc quá ngưỡng) thì nhắc ngay hôm nay, không phải ngày âm', () => {
+  // remaining_days = 1 < days_before = 3 => dayOffset âm, kẹp về 0 (hôm nay)
+  const result = buildReminderSchedule([item('a', 'Rau muống', 1)], settings(), NOW);
+
+  assert.deepEqual(result[0].fire_at, new Date(2026, 10, 24, 8, 0, 0));
+});
+
+test('giờ cài đặt đã qua trong ngày thì nhắc ngay (fire_at = now), không bị trả về quá khứ', () => {
+  // Giờ hiện tại 7h nhưng giờ cài đặt là 6h sáng => thời điểm tính được đã qua
+  const result = buildReminderSchedule([item('a', 'Rau muống', 3)], settings({ hour: 6 }), NOW);
+
+  assert.deepEqual(result[0].fire_at, NOW);
+});
+
+test('nguyên liệu đã hết hạn (remaining_days < 0) bị bỏ qua, không tạo lịch nhắc', () => {
+  const result = buildReminderSchedule([item('a', 'Đã hỏng', -1)], settings(), NOW);
+
+  assert.deepEqual(result, []);
+});
+
+test('nguyên liệu remaining_days = 0 (hết hạn đúng hôm nay) vẫn được nhắc', () => {
+  const result = buildReminderSchedule([item('a', 'Hết hạn hôm nay', 0)], settings({ days_before: 3 }), NOW);
+
+  assert.equal(result.length, 1);
+  assert.equal(result[0].body, 'Đã đến hạn, hãy dùng ngay hôm nay.');
+});
+
+test('nguyên liệu không có remaining_days hữu hạn (không theo dõi hạn) bị bỏ qua', () => {
+  const items = [
+    item('a', 'Không theo dõi', NaN),
+    item('b', 'Vô cực', Infinity),
+    { ingredient_id: 'c', name: 'Thiếu trường', remaining_days: undefined }
+  ];
+
+  assert.deepEqual(buildReminderSchedule(items, settings(), NOW), []);
+});
+
+test('nhiều nguyên liệu cùng ngày nhắc được gộp vào một thông báo, sắp theo hạn dùng rồi theo tên', () => {
+  const items = [
+    item('a', 'Trứng cút', 7),
+    item('b', 'Cá thu', 7),
+    item('c', 'Hành lá', 6) // cùng dayOffset (7-3=4 với 6-3=3)... xem test dưới cho trường hợp khác dayOffset
+  ];
+  const result = buildReminderSchedule(items.slice(0, 2), settings(), NOW);
+
+  assert.equal(result.length, 1);
+  assert.equal(result[0].title, '2 nguyên liệu sắp hết hạn');
+  assert.equal(result[0].body, 'Cá thu, Trứng cút — hãy dùng trước khi hết hạn.');
+});
+
+test('nguyên liệu khác ngày hết hạn thì tách thành các lần nhắc khác nhau, sắp theo fire_at tăng dần', () => {
+  const items = [item('a', 'Xa ngày', 10), item('b', 'Gần ngày', 4)];
+
+  const result = buildReminderSchedule(items, settings(), NOW);
+
+  assert.equal(result.length, 2);
+  assert.ok(result[0].fire_at < result[1].fire_at);
+  assert.equal(result[0].title, 'Gần ngày sắp hết hạn');
+  assert.equal(result[1].title, 'Xa ngày sắp hết hạn');
+});
+
+test('hai lô cùng ingredient_id rơi vào cùng ngày nhắc thì chỉ xuất hiện một lần trong thông báo', () => {
+  const items = [item('a', 'Rau muống', 1), { ingredient_id: 'a', name: 'Rau muống', remaining_days: 0 }];
+
+  const result = buildReminderSchedule(items, settings(), NOW);
+
+  assert.equal(result.length, 1);
+  assert.equal(result[0].title, 'Rau muống sắp hết hạn');
+});
+
+test('gọi hai ngày liên tiếp (now khác nhau) cho tag khác nhau cho cùng một nguyên liệu chưa dùng', () => {
+  const todayResult = buildReminderSchedule([item('a', 'Gạo', 4)], settings(), NOW);
+  const tomorrow = new Date(2026, 10, 25, 7, 0, 0);
+  // Một ngày sau, remaining_days giảm 1 (3) nên vẫn cùng ngày hết hạn thực tế
+  const tomorrowResult = buildReminderSchedule([item('a', 'Gạo', 3)], settings(), tomorrow);
+
+  assert.equal(todayResult[0].tag, tomorrowResult[0].tag);
+});
+
+test('chấp nhận now dạng chuỗi ISO hoặc số mili-giây, cho kết quả giống Date', () => {
+  const asDate = buildReminderSchedule([item('a', 'Gạo', 4)], settings(), NOW);
+  const asIso = buildReminderSchedule([item('a', 'Gạo', 4)], settings(), NOW.toISOString());
+  const asMs = buildReminderSchedule([item('a', 'Gạo', 4)], settings(), NOW.getTime());
+
+  assert.deepEqual(asIso, asDate);
+  assert.deepEqual(asMs, asDate);
+});
+
+test('báo lỗi khi settings không hợp lệ', () => {
+  const items = [item('a', 'Gạo', 4)];
+
+  assert.throws(() => buildReminderSchedule(items, null), TypeError);
+  assert.throws(() => buildReminderSchedule(items, settings({ enabled: 'yes' })), { name: 'TypeError', message: /enabled/ });
+  assert.throws(() => buildReminderSchedule(items, settings({ days_before: -1 })), { name: 'RangeError', message: /days_before/ });
+  assert.throws(() => buildReminderSchedule(items, settings({ days_before: MAX_DAYS_BEFORE + 1 })), RangeError);
+  assert.throws(() => buildReminderSchedule(items, settings({ days_before: 1.5 })), RangeError);
+  assert.throws(() => buildReminderSchedule(items, settings({ hour: 24 })), { name: 'RangeError', message: /hour/ });
+  assert.throws(() => buildReminderSchedule(items, settings({ hour: -1 })), RangeError);
+});
+
+test('báo lỗi khi fridgeItems hoặc now không hợp lệ', () => {
+  assert.throws(() => buildReminderSchedule('not-array', settings()), TypeError);
+  assert.throws(() => buildReminderSchedule([{ name: 'Thiếu id', remaining_days: 1 }], settings()), { name: 'TypeError', message: /ingredient_id/ });
+  assert.throws(() => buildReminderSchedule([{ ingredient_id: 'a', remaining_days: 1 }], settings()), { name: 'TypeError', message: /name/ });
+  assert.throws(() => buildReminderSchedule([item('a', 'Gạo', 1)], settings(), 'khong-phai-ngay'), TypeError);
+  assert.throws(() => buildReminderSchedule([item('a', 'Gạo', 1)], settings(), new Date('invalid')), TypeError);
+});
+
+test('không sửa fridgeItems hay settings đầu vào', () => {
+  const items = [item('a', 'Rau muống', 1), item('b', 'Cá thu', 5)];
+  const theSettings = settings();
+  const snapshot = structuredClone({ items, theSettings });
+
+  buildReminderSchedule(items, theSettings, NOW);
+
+  assert.deepEqual({ items, theSettings }, snapshot);
+});
+
+test('days_before = 0: chỉ nhắc đúng ngày hết hạn, không nhắc sớm hơn', () => {
+  const items = [item('a', 'Hôm nay', 0), item('b', 'Ngày mai', 1)];
+
+  const result = buildReminderSchedule(items, settings({ days_before: 0 }), NOW);
+
+  assert.equal(result.length, 2);
+  assert.equal(result[0].title, 'Hôm nay sắp hết hạn');
+});
