@@ -3,14 +3,22 @@
  * Hỗ trợ chạy trên cả Trình duyệt (window.localStorage) và môi trường Node.js (Memory Fallback để chạy Unit Test)
  */
 
+export const SCHEMA_VERSION = 2;
+
 export const STORAGE_KEYS = {
-    FRIDGE_ITEMS: 'smartbep_fridge_items'
+    SCHEMA_VERSION: 'smartbep_schema_version',
+    FRIDGE_ITEMS: 'smartbep_fridge_items',
+    ACTIVITY_LOG: 'smartbep_activity_log',
+    USER_SETTINGS: 'smartbep_user_settings',
+    WEEKLY_REPORTS: 'smartbep_weekly_reports',
+    SHOPPING_LIST: 'smartbep_shopping_list',
+    WEATHER_CACHE: 'smartbep_weather_cache'
 };
 
 // Bộ nhớ đệm dự phòng khi chạy trong môi trường Node.js (không có window.localStorage)
 const memoryStorage = new Map();
 
-function getStorageAdapter() {
+export function getStorageAdapter() {
     try {
         if (typeof globalThis !== 'undefined' && globalThis.localStorage) {
             return globalThis.localStorage;
@@ -32,6 +40,50 @@ function getStorageAdapter() {
             memoryStorage.clear();
         }
     };
+}
+
+/**
+ * Kiểm tra phiên bản cấu trúc LocalStorage và di chuyển dữ liệu cũ sang SCHEMA_VERSION hiện tại
+ * @param {Object} [storage=getStorageAdapter()]
+ * @returns {{ fromVersion: number, toVersion: number, migrated: boolean }}
+ */
+export function migrateStorageIfNeeded(storage = getStorageAdapter()) {
+    const rawVer = storage.getItem(STORAGE_KEYS.SCHEMA_VERSION);
+    const currentVer = rawVer ? Number(rawVer) || 0 : 0;
+    if (currentVer >= SCHEMA_VERSION) {
+        return { fromVersion: currentVer, toVersion: SCHEMA_VERSION, migrated: false };
+    }
+
+    // Migration v0/v1 -> v2: chuẩn hóa item_id, cờ is_leftover/warning_only trong danh sách tủ lạnh
+    const rawFridge = storage.getItem(STORAGE_KEYS.FRIDGE_ITEMS);
+    if (rawFridge) {
+        try {
+            const parsed = JSON.parse(rawFridge);
+            if (Array.isArray(parsed)) {
+                const upgraded = parsed.map((item, idx) => {
+                    if (!item || typeof item !== 'object') return item;
+                    const isLeftover = Boolean(item.is_leftover);
+                    return {
+                        ...item,
+                        item_id: item.item_id || `item_migrated_${Date.now()}_${idx + 1}`,
+                        is_leftover: isLeftover,
+                        warning_only: isLeftover
+                    };
+                });
+                storage.setItem(STORAGE_KEYS.FRIDGE_ITEMS, JSON.stringify(upgraded));
+            }
+        } catch {
+            // Bỏ qua nếu dữ liệu cũ bị hỏng JSON
+        }
+    }
+
+    try {
+        storage.setItem(STORAGE_KEYS.SCHEMA_VERSION, String(SCHEMA_VERSION));
+    } catch (err) {
+        console.warn('Không thể lưu phiên bản schema LocalStorage:', err);
+    }
+
+    return { fromVersion: currentVer, toVersion: SCHEMA_VERSION, migrated: true };
 }
 
 let cachedStaticData = null;
@@ -75,6 +127,7 @@ export async function loadStaticData(forceReload = false) {
  */
 export function getFridgeItems() {
     const storage = getStorageAdapter();
+    migrateStorageIfNeeded(storage);
     const raw = storage.getItem(STORAGE_KEYS.FRIDGE_ITEMS);
     if (!raw) return [];
     try {

@@ -7,9 +7,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const fs = require('fs');
-const path = require('path');
-
 // ===== Cấu hình ngưỡng (chỉnh tại đây nếu cần) =====
 const MIN_AMOUNT_WEIGHT = 10;   // g/ml mà nhỏ hơn mức này -> nghi ngờ
 const MAX_AMOUNT_COUNT = 20;    // đơn vị đếm được (quả, củ...) mà từ mức này trở lên -> nghi ngờ
@@ -17,7 +14,7 @@ const WEIGHT_UNITS = ['g', 'ml'];
 const NON_VEGETARIAN_CATEGORIES = ['Thịt', 'Hải sản'];
 
 // ===== Đọc file =====
-const filePath = path.resolve(process.argv[2] || './data.json');
+const filePath = path.resolve(process.argv[2] || './src/data/data.json');
 let data;
 try {
     data = JSON.parse(fs.readFileSync(filePath, 'utf8'));

@@ -1,0 +1,25 @@
+name: CI SmartBếp
+
+on:
+  push:
+    branches: [main, frontend-ui]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-check-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run unit tests
+        run: node --test src/services/*.test.js
+
+      - name: Validate data.json
+        run: node src/data/checkData.js
