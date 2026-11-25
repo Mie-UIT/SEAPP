@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import {
   ACTIVITY_FACTORS,
   MIN_AGE,
+  MIN_ADULT_AGE,
+  TEEN_PA_COEFFICIENTS,
   calculateBmr,
   calculateDailyTarget
 } from './nutritionService.js';
@@ -133,4 +135,93 @@ test('calculateDailyTarget báo lỗi khi giá trị ngoài khoảng cho phép',
   assert.throws(() => calculateDailyTarget({ ...man(), height_cm: 50 }), { name: 'RangeError', message: /height_cm/ });
   assert.throws(() => calculateDailyTarget({ ...man(), weight_kg: 10 }), { name: 'RangeError', message: /weight_kg/ });
   assert.throws(() => calculateDailyTarget({ ...man(), weight_kg: 500 }), RangeError);
+});
+
+// ---------------------------------------------------------------------------
+// Vị thành niên (MIN_AGE..MIN_ADULT_AGE-1): công thức EER của IOM/DRI
+// ---------------------------------------------------------------------------
+
+const teenBoy = () => ({ sex: 'male', age: 17, height_cm: 170, weight_kg: 60, activity: 'moderate', goal: 'maintain' });
+const teenGirl = () => ({ sex: 'female', age: 17, height_cm: 160, weight_kg: 55, activity: 'sedentary', goal: 'maintain' });
+
+test('calculateDailyTarget: 17 tuổi dùng công thức EER (IOM/DRI), không phải Mifflin–St Jeor', () => {
+  // Tính tay: EER nam = 88.5 - 61.9*17 + 1.26*(26.7*60 + 903*1.70) + 25 = 3013.95 -> 3014
+  const boy = calculateDailyTarget(teenBoy());
+  assert.equal(boy.tdee, 3014);
+  assert.equal(boy.calories, 3014); // vị thành niên: calories = tdee, không nhân GOAL_MULTIPLIERS
+
+  // Tính tay: EER nữ = 135.3 - 30.8*17 + 1.00*(10*55 + 934*1.60) + 25 = 1681.1 -> 1681
+  const girl = calculateDailyTarget(teenGirl());
+  assert.equal(girl.tdee, 1681);
+  assert.equal(girl.calories, 1681);
+});
+
+test('calculateDailyTarget: dùng đúng hệ số PA theo GIỚI TÍNH (nữ khác nam ở cùng mức vận động)', () => {
+  // Cố tình chọn activity 'active' (PA nữ 1.31 ≠ PA nam 1.26) để không thể lẫn bảng hệ số
+  // Tính tay: EER = 135.3 - 30.8*17 + 1.31*(10*55 + 934*1.60) + 25 = 2314.864 -> 2315
+  const girl = calculateDailyTarget({ ...teenGirl(), activity: 'active' });
+  assert.equal(girl.tdee, 2315);
+});
+
+test('calculateDailyTarget: ranh giới tuổi — 17 dùng EER, 18 dùng Mifflin–St Jeor (khác công thức)', () => {
+  const at17 = calculateDailyTarget({ ...teenBoy(), age: 17 });
+  const at18 = calculateDailyTarget({ ...teenBoy(), age: 18 });
+
+  // Không yêu cầu giá trị cụ thể, chỉ xác nhận đây thực sự là hai công thức khác nhau
+  // (Mifflin ở tuổi 18 không thể tình cờ cho đúng số của công thức EER tuổi 17)
+  assert.notEqual(at17.tdee, at18.tdee);
+});
+
+test("calculateDailyTarget: vị thành niên chỉ hỗ trợ goal 'maintain', từ chối 'lose' và 'gain'", () => {
+  for (const goal of ['lose', 'gain']) {
+    assert.throws(
+      () => calculateDailyTarget({ ...teenBoy(), goal }),
+      err => err instanceof RangeError && err.code === 'MINOR_GOAL_NOT_SUPPORTED',
+      `goal "${goal}" phải bị từ chối cho vị thành niên`
+    );
+  }
+  assert.doesNotThrow(() => calculateDailyTarget({ ...teenBoy(), goal: 'maintain' }));
+});
+
+test('calculateDailyTarget: TDEE của vị thành niên tăng dần theo mức vận động (nam và nữ)', () => {
+  for (const sex of ['male', 'female']) {
+    const base = sex === 'male' ? teenBoy() : teenGirl();
+    const tdees = Object.keys(ACTIVITY_FACTORS).map(activity => calculateDailyTarget({ ...base, activity }).tdee);
+
+    for (let i = 0; i < tdees.length - 1; i++) {
+      assert.ok(tdees[i] <= tdees[i + 1], `TDEE (${sex}) không được giảm: ${tdees.join(', ')}`);
+    }
+    assert.ok(tdees[0] < tdees[tdees.length - 1]);
+  }
+});
+
+test('calculateDailyTarget: vị thành niên vẫn có macro hợp lý, cộng lại khớp calories', () => {
+  for (const base of [teenBoy(), teenGirl()]) {
+    const target = calculateDailyTarget(base);
+    const kcalFromMacros = target.protein_g * 4 + target.carbs_g * 4 + target.fat_g * 9;
+
+    assert.ok(target.protein_g > 0 && target.fat_g > 0 && target.carbs_g >= 0);
+    assert.ok(Math.abs(kcalFromMacros - target.calories) <= 15);
+  }
+});
+
+test('calculateBmr: từ chối profile dưới MIN_ADULT_AGE, dù trong khoảng MIN_AGE..MAX_AGE hợp lệ', () => {
+  assert.throws(
+    () => calculateBmr(teenBoy()),
+    { name: 'RangeError', message: /calculateBmr/ }
+  );
+});
+
+test('TEEN_PA_COEFFICIENTS: có đủ hệ số cho mọi giá trị activity, cả hai giới tính, đều dương', () => {
+  for (const sex of ['male', 'female']) {
+    for (const activity of Object.keys(ACTIVITY_FACTORS)) {
+      const pa = TEEN_PA_COEFFICIENTS[sex][activity];
+      assert.equal(typeof pa, 'number', `thiếu hệ số PA cho ${sex}/${activity}`);
+      assert.ok(pa > 0);
+    }
+  }
+});
+
+test('MIN_ADULT_AGE lớn hơn MIN_AGE (luôn có khoảng tuổi vị thành niên hợp lệ)', () => {
+  assert.ok(MIN_ADULT_AGE > MIN_AGE);
 });
