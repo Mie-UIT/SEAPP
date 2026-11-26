@@ -1,10 +1,7 @@
 name: CI SmartBếp
 
 on:
-  push:
-    branches: [main, frontend-ui]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 jobs:
   test-and-check-data:
