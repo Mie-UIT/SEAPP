@@ -20,7 +20,7 @@ import {
 } from './services/fridgeService.js';
 
 // Import thuật toán gợi ý từ thư mục js/ ngang hàng với src/
-import { matchAndRankRecipes } from '../../js/algorithm.js';
+import { matchAndRankRecipes } from '../js/algorithm.js';
 import { convertToDefaultUnitApprox } from './services/unitService.js';
 import {
     STORE_PRESETS,
