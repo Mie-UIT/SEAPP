@@ -674,6 +674,60 @@ body {
   background: rgba(27, 107, 58, 0.08);
   color: var(--primary);
 }
+.amount-stepper-wrapper {
+  position: relative;
+}
+.amount-stepper-wrapper .input-control {
+  padding-right: 36px;
+  -moz-appearance: textfield;
+}
+.amount-stepper-wrapper .input-control::-webkit-outer-spin-button,
+.amount-stepper-wrapper .input-control::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.amount-stepper-controls {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.amount-step-btn {
+  width: 24px;
+  height: 16px;
+  border: none;
+  background: rgba(27, 107, 58, 0.07);
+  color: var(--chu-phu, #4f5f53);
+  font-size: 9px;
+  line-height: 1;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.amount-step-btn:hover {
+  background: rgba(27, 107, 58, 0.16);
+  color: var(--primary, #1b6b3a);
+}
+.notif-pill-btn {
+  border: 1px solid rgba(27, 107, 58, 0.22);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--primary, #1b6b3a);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.notif-pill-btn:hover {
+  background: rgba(27, 107, 58, 0.1);
+}
 .autocomplete-list {
   position: absolute;
   left: 0;

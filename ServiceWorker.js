@@ -2,10 +2,10 @@ const CACHE_NAME = 'smartbep-v1';
 
 // Danh sách các tài nguyên tĩnh cần cache sẵn
 const ASSETS_TO_CACHE = [
-  '/',
-  '/index.html',
-  '/public/manifest.json',
-  '/src/data/data.json'
+  './',
+  './index.html',
+  './public/manifest.json',
+  './src/data/data.json'
 ];
 
 // 1. Cài đặt Service Worker và lưu cache

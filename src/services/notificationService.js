@@ -122,10 +122,10 @@ export async function showLocalPopupNotification({ title, body, tag = '', dedupe
   };
 
   let displayed = false;
-  if (typeof navigator !== 'undefined' && navigator.serviceWorker?.ready) {
+  if (typeof navigator !== 'undefined' && navigator.serviceWorker?.getRegistration) {
     try {
-      const reg = await navigator.serviceWorker.ready;
-      if (reg && typeof reg.showNotification === 'function') {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg && reg.active && typeof reg.showNotification === 'function') {
         await reg.showNotification(title || 'SmartBếp', options);
         displayed = true;
       }
@@ -219,3 +219,4 @@ export async function syncExpiryReminders({
     schedule
   };
 }
+

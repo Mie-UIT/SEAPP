@@ -22,7 +22,10 @@
     <div id="dashboard-screen" class="screen active">
       <div class="content-scroll">
         <div class="app-header">
-          <span class="subtitle">Bếp nhà · Ăn ngon, bớt lãng phí</span>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <span class="subtitle">Bếp nhà · Ăn ngon, bớt lãng phí</span>
+            <button type="button" id="btn-test-notif" class="notif-pill-btn" title="Bật & thử thông báo nhắc hạn dùng">🔔 Thông báo</button>
+          </div>
           <h1>Tủ lạnh của tôi</h1>
           <p id="fridge-summary">0 nguyên liệu · 0 sắp hết hạn</p>
         </div>
@@ -127,7 +130,13 @@
           <div style="display: flex; gap: 10px;">
             <div class="form-group" style="flex: 1;">
               <label class="form-label">Số lượng</label>
-              <input id="add-amount" type="number" step="any" min="0.01" class="input-control" placeholder="0" required>
+              <div class="amount-stepper-wrapper">
+                <input id="add-amount" type="number" step="any" min="0.01" class="input-control" placeholder="0" required>
+                <div class="amount-stepper-controls">
+                  <button type="button" id="add-amount-up" class="amount-step-btn" aria-label="Tăng số lượng">▲</button>
+                  <button type="button" id="add-amount-down" class="amount-step-btn" aria-label="Giảm số lượng">▼</button>
+                </div>
+              </div>
             </div>
             <div class="form-group" style="flex: 1;">
               <label class="form-label">Đơn vị</label>
@@ -335,7 +344,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./ServiceWorker.js', { scope: '/' }).catch(console.error);
+        navigator.serviceWorker.register('./ServiceWorker.js').catch(console.error);
       });
     }
   </script>
