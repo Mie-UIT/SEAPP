@@ -31,8 +31,7 @@ import {
 import { getUserSettings } from './services/userSettingsService.js';
 import {
     syncExpiryReminders,
-    requestExpiryNotificationPermission,
-    showLocalPopupNotification
+    requestExpiryNotificationPermission
 } from './services/notificationService.js';
 import {
     createCookingTimer,
@@ -1171,6 +1170,10 @@ function setupAutocomplete({ inputEl, listEl, arrowEl, onSelect }) {
         listEl.classList.add('open');
     }
 
+    inputEl.addEventListener('focus', () => {
+        openList(rankIngredientsByQuery(inputEl.value.trim(), state.catalog));
+    });
+
     inputEl.addEventListener('input', () => {
         const val = inputEl.value.trim();
         if (!val) {
@@ -1578,35 +1581,6 @@ async function init() {
         fridgeItems: listFridgeItems(),
         settings: settings.reminders
     }).catch(() => {});
-
-    const btnTestNotif = $('btn-test-notif');
-    if (btnTestNotif) {
-        btnTestNotif.addEventListener('click', async () => {
-            const perm = await requestExpiryNotificationPermission();
-            if (perm === 'unsupported') {
-                alert('Trình duyệt hiện tại không hỗ trợ Notification API (hãy mở bằng HTTPS hoặc localhost).');
-                return;
-            }
-            if (perm !== 'granted') {
-                alert('Bạn chưa cấp quyền thông báo. Hãy bật lại quyền Thông báo trong cài đặt trình duyệt.');
-                return;
-            }
-            const items = listFridgeItems();
-            const urgent = items.filter(it => !it.is_leftover && Number(it.remaining_days) <= 2);
-            const title = urgent.length > 0
-                ? `SmartBếp: ${urgent.length} nguyên liệu sắp hết hạn`
-                : 'SmartBếp: Thông báo đã sẵn sàng!';
-            const body = urgent.length > 0
-                ? urgent.slice(0, 3).map(it => `${it.name} (còn ${it.remaining_days} ngày)`).join(', ')
-                : 'Bạn sẽ nhận được nhắc nhở khi thực phẩm trong tủ sắp hết hạn.';
-            await showLocalPopupNotification({
-                title,
-                body,
-                tag: `manual-test-${Date.now()}`,
-                dedupe: false
-            });
-        });
-    }
 
     const amountInput = $('add-amount');
     const stepAmount = (direction) => {

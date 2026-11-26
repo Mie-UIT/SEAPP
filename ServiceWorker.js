@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smartbep-v1';
+const CACHE_NAME = 'smartbep-v2';
 
 // Danh sách các tài nguyên tĩnh cần cache sẵn
 const ASSETS_TO_CACHE = [
@@ -36,15 +36,19 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// 3. Phản hồi request: Ưu tiên lấy từ Cache, nếu không có mới gọi Network
+// 3. Phản hồi request: Ưu tiên Network để luôn nhận bản mới, fallback Cache khi offline
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-      return fetch(event.request);
-    })
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.ok && event.request.url.startsWith(self.location.origin)) {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+        }
+        return networkResponse;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
 
