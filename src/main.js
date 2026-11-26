@@ -28,6 +28,11 @@ import {
     getStoreSearchUrl,
     openMapsUrl
 } from './services/locationService.js';
+import { getUserSettings } from './services/userSettingsService.js';
+import {
+    syncExpiryReminders,
+    requestExpiryNotificationPermission
+} from './services/notificationService.js';
 import {
     createCookingTimer,
     formatTime,
@@ -1565,6 +1570,13 @@ async function init() {
     hookNavigation();
     bindEvents();
     renderDashboard();
+
+    window.enableExpiryNotifications = requestExpiryNotificationPermission;
+    const settings = getUserSettings();
+    syncExpiryReminders({
+        fridgeItems: listFridgeItems(),
+        settings: settings.reminders
+    }).catch(() => {});
 }
 
 init();

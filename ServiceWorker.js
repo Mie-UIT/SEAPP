@@ -47,3 +47,55 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+
+// 4. Nhận sự kiện Web Push từ server và hiện popup thông báo trên điện thoại / trình duyệt
+self.addEventListener('push', (event) => {
+  let payload = {
+    title: 'SmartBếp: Nhắc hạn dùng',
+    body: 'Bạn có nguyên liệu sắp hết hạn, kiểm tra tủ lạnh ngay nhé!',
+    tag: 'smartbep-reminder',
+    url: './'
+  };
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      payload = {
+        ...payload,
+        ...parsed
+      };
+    } catch {
+      payload.body = event.data.text() || payload.body;
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      tag: payload.tag || 'smartbep-reminder',
+      icon: './public/icons/icon-192x192.png',
+      badge: './public/icons/icon-192x192.png',
+      vibrate: [200, 100, 200],
+      data: { url: payload.url || './' }
+    })
+  );
+});
+
+// 5. Khi người dùng bấm vào popup thông báo -> mở lại hoặc focus cửa sổ app
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = event.notification?.data?.url || './';
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client) {
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+    })
+  );
+});
