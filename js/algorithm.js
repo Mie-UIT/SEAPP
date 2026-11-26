@@ -1,13 +1,13 @@
 import { assertValidServings, scaleAmount } from '../src/services/recipeScaling.js';
 
-// Dung sai cho sai số dấu phẩy động 
+// Dung sai cho sai số dấu phẩy động (ví dụ 0.1 * 3 = 0.30000000000000004)
 const EPSILON = 1e-9;
 
 /**
  * Thuật toán So khớp & Xếp hạng món ăn cho SmartBếp
  *
  * Quy ước: mọi số lượng (userFridge và recipe) đều ở default_unit của nguyên liệu.
- * Đổi đơn vị (bó, kg...) do unitService.js lo, hàm này không gọi service nào. ** Cần chỉnh sửa unitService.js
+ * Việc đổi đơn vị (bó, kg...) do unitService.js lo, hàm này không gọi service nào.
  *
  * @param {Object} userFridge - { ingredient_id: { amount, remaining_days } }
  * @param {Array}  recipesList - Danh sách công thức từ data.json
@@ -32,7 +32,7 @@ export function matchAndRankRecipes(userFridge, recipesList, options = {}) {
         const totalRequired = requiredIngredients.length;
 
         let matchedCount = 0;
-        let maxUrgency = 0;              // điểm khẩn cấp cao nhất trong món (1 -> 10)
+        let maxUrgency = 0;              // điểm khẩn cấp cao nhất trong món (1..10)
         const missingIngredients = [];
 
         requiredIngredients.forEach(req => {
@@ -40,8 +40,12 @@ export function matchAndRankRecipes(userFridge, recipesList, options = {}) {
             // [F4] Lượng cần đã nhân theo số người (không có servings thì giữ nguyên req.amount)
             const reqAmount = scaleAmount(req.amount, recipe, servings);
 
-            if (Object.hasOwn(userFridge, ingId)) {
-                const { amount: userAmount, remaining_days: remainingDays } = userFridge[ingId];
+            const lot = userFridge[ingId];
+            // Đã hết hạn (remaining_days < 0) thì KHÔNG coi là có sẵn và KHÔNG tính vào điểm khẩn
+            // cấp: hàng đã hỏng thì không nấu được, nên gợi ý món không được "thưởng" vì dùng nó.
+            // remaining_days === 0 (hết hạn đúng hôm nay) vẫn coi là còn dùng được, không đổi.
+            if (Object.hasOwn(userFridge, ingId) && lot.remaining_days >= 0) {
+                const { amount: userAmount, remaining_days: remainingDays } = lot;
 
                 // Điểm khẩn cấp: càng ít ngày càng cao, chặn trong [1, 10]
                 const urgencyWeight = Math.min(10, Math.max(1, 10 - remainingDays));
@@ -58,7 +62,7 @@ export function matchAndRankRecipes(userFridge, recipesList, options = {}) {
                     });
                 }
             } else {
-                // Không có trong tủ: thiếu toàn bộ
+                // Không có trong tủ, hoặc có nhưng đã hết hạn: coi như thiếu toàn bộ
                 missingIngredients.push({
                     ingredient_id: ingId,
                     missing_amount: roundAmount(reqAmount)
