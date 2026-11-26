@@ -40,3 +40,4 @@ test('2. syncExpiryReminders tính lịch nhắc và đồng bộ lên Push Serv
   assert.equal(capturedBody.schedules.length, 2);
   assert.equal(capturedBody.profile, undefined);
 });
+
