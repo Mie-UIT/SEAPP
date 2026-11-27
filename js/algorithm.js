@@ -32,7 +32,7 @@ export function matchAndRankRecipes(userFridge, recipesList, options = {}) {
         const totalRequired = requiredIngredients.length;
 
         let matchedCount = 0;
-        let maxUrgency = 0;              // điểm khẩn cấp cao nhất trong món (1..10)
+        let maxUrgency = 0;             // điểm khẩn cấp cao nhất trong món (1..10)
         const missingIngredients = [];
 
         requiredIngredients.forEach(req => {
