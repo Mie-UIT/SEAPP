@@ -315,3 +315,151 @@ test('servings: dữ liệu thật, tủ rỗng và servings = 1 thì missing_am
     assert.deepEqual(byId[recipe.id].missing_ingredients, expected, `${recipe.id} sai missing_amount`);
   }
 });
+
+// =====================================================================
+// Nguyên liệu đã hết hạn (remaining_days < 0) không được coi là có sẵn,
+// và không được cộng điểm khẩn cấp
+// =====================================================================
+
+test('nguyên liệu đã hết hạn bị coi như thiếu toàn bộ, không được tính là "có sẵn"', () => {
+  const fridge = { beef: { amount: 2100, remaining_days: -12 } };
+  const recipe = makeRecipe({ base_portion: 2, ingredients_required: [{ ingredient_id: 'beef', amount: 100 }] });
+
+  const [result] = matchAndRankRecipes(fridge, [recipe]);
+
+  assert.equal(result.match_ratio, 0);
+  assert.equal(result.missing_count, 1);
+  assert.deepEqual(result.missing_ingredients, [{ ingredient_id: 'beef', missing_amount: 100 }]);
+});
+
+test('nguyên liệu đã hết hạn không được cộng vào điểm khẩn cấp (không "thưởng" vì dùng hàng hỏng)', () => {
+  const fridge = { beef: { amount: 2100, remaining_days: -12 } };
+  const recipe = makeRecipe({ base_portion: 2, ingredients_required: [{ ingredient_id: 'beef', amount: 100 }] });
+
+  const [result] = matchAndRankRecipes(fridge, [recipe]);
+
+  assert.equal(result.urgency_score, 0);
+  assert.equal(result.final_score, 0);
+});
+
+test('tái hiện đúng lỗi thực tế: 2 nguyên liệu đã hết hạn không còn được gợi ý lên hàng đầu', () => {
+  const fridge = {
+    thit_nac: { amount: 2100, remaining_days: -12 },
+    rau_ngot: { amount: 200, remaining_days: -6 },
+    mi_tom: { amount: 2, remaining_days: 22 }
+  };
+  const recipes = [
+    makeRecipe({
+      id: 'canh-rau-ngot', base_portion: 2,
+      ingredients_required: [{ ingredient_id: 'rau_ngot', amount: 100 }, { ingredient_id: 'thit_nac', amount: 100 }]
+    }),
+    makeRecipe({ id: 'mi-tom-trung', base_portion: 1, ingredients_required: [{ ingredient_id: 'mi_tom', amount: 1 }] })
+  ];
+
+  const result = matchAndRankRecipes(fridge, recipes);
+
+  assert.equal(result[0].recipe_id, 'mi-tom-trung'); // món dùng hàng còn hạn phải lên trước
+  const expired = result.find(r => r.recipe_id === 'canh-rau-ngot');
+  assert.equal(expired.final_score, 0);
+});
+
+test('remaining_days = 0 (hết hạn đúng hôm nay) VẪN được coi là còn dùng được, không bị loại', () => {
+  const fridge = { beef: { amount: 100, remaining_days: 0 } };
+  const recipe = makeRecipe({ base_portion: 2, ingredients_required: [{ ingredient_id: 'beef', amount: 100 }] });
+
+  const [result] = matchAndRankRecipes(fridge, [recipe]);
+
+  assert.equal(result.match_ratio, 100);
+  assert.equal(result.urgency_score, 100); // 10 - 0 = 10, mức khẩn cấp cao nhất, hợp lý
+  assert.equal(result.missing_count, 0);
+});
+
+test('nguyên liệu đã hết hạn và có nguyên liệu khác còn hạn trong cùng món: chỉ phần hết hạn bị loại', () => {
+  const fridge = {
+    beef: { amount: 2100, remaining_days: -12 },   // hết hạn
+    onion: { amount: 5, remaining_days: 4 }         // còn hạn, đủ dùng
+  };
+  const recipe = makeRecipe({
+    base_portion: 2,
+    ingredients_required: [{ ingredient_id: 'beef', amount: 100 }, { ingredient_id: 'onion', amount: 2 }]
+  });
+
+  const [result] = matchAndRankRecipes(fridge, [recipe]);
+
+  // Chỉ onion được tính là có (1/2 nguyên liệu) => match_ratio 50%
+  assert.equal(result.match_ratio, 50);
+  assert.deepEqual(result.missing_ingredients, [{ ingredient_id: 'beef', missing_amount: 100 }]);
+  // urgency chỉ tính từ onion (còn hạn), không bị kéo lên bởi beef đã hỏng
+  assert.equal(result.urgency_score, Math.round((Math.min(10, Math.max(1, 10 - 4)) / 10) * 100));
+});
+
+// =====================================================================
+// Hàng đã quá hạn (remaining_days < 0) không được coi là có sẵn / được ưu tiên
+// =====================================================================
+
+test('hàng quá hạn không được tính vào match_ratio, không được cộng điểm khẩn cấp', () => {
+  // Đúng tình huống lỗi thực tế: Thịt nạc quá hạn 12 ngày, Rau ngót quá hạn 6 ngày
+  const fridge = {
+    thit_nac: { amount: 2100, remaining_days: -12 },
+    rau_ngot: { amount: 200, remaining_days: -6 }
+  };
+  const recipe = {
+    id: 'canh_rau_ngot', name: 'Canh rau ngót nấu thịt nạc', recipe_type: 'Món canh', base_portion: 2,
+    ingredients_required: [
+      { ingredient_id: 'rau_ngot', amount: 100 },
+      { ingredient_id: 'thit_nac', amount: 100 }
+    ]
+  };
+
+  const [result] = matchAndRankRecipes(fridge, [recipe]);
+
+  assert.equal(result.match_ratio, 0);
+  assert.equal(result.urgency_score, 0);
+  assert.equal(result.final_score, 0);
+  assert.equal(result.missing_count, 2);
+  assert.deepEqual(result.missing_ingredients, [
+    { ingredient_id: 'rau_ngot', missing_amount: 100 },
+    { ingredient_id: 'thit_nac', missing_amount: 100 }
+  ]);
+});
+
+test('hàng hết hạn đúng hôm nay (remaining_days = 0) vẫn được coi là có sẵn, không bị loại', () => {
+  const fridge = { rau_ngot: { amount: 100, remaining_days: 0 } };
+  const recipe = { id: 'r1', name: 'R1', recipe_type: 'main', base_portion: 1, ingredients_required: [{ ingredient_id: 'rau_ngot', amount: 100 }] };
+
+  const [result] = matchAndRankRecipes(fridge, [recipe]);
+
+  assert.equal(result.match_ratio, 100);
+  assert.equal(result.urgency_score, 100); // 10 - 0 = 10, mức khẩn cấp tối đa, đúng như trước giờ
+  assert.equal(result.missing_count, 0);
+});
+
+test('một món có nguyên liệu quá hạn và nguyên liệu còn hạn: chỉ phần quá hạn bị loại', () => {
+  const fridge = {
+    tuoi: { amount: 100, remaining_days: 2 },   // còn hạn, đủ dùng
+    het_han: { amount: 100, remaining_days: -1 } // quá hạn 1 ngày
+  };
+  const recipe = {
+    id: 'r1', name: 'R1', recipe_type: 'main', base_portion: 1,
+    ingredients_required: [{ ingredient_id: 'tuoi', amount: 100 }, { ingredient_id: 'het_han', amount: 100 }]
+  };
+
+  const [result] = matchAndRankRecipes(fridge, [recipe]);
+
+  assert.equal(result.match_ratio, 50); // 1/2 nguyên liệu dùng được
+  assert.deepEqual(result.missing_ingredients, [{ ingredient_id: 'het_han', missing_amount: 100 }]);
+});
+
+test('món chỉ toàn nguyên liệu quá hạn vẫn được xếp hạng thấp nhất, không biến mất khỏi danh sách', () => {
+  // Core chỉ XẾP HẠNG, không tự lọc bỏ món — việc ẩn/hiện bao nhiêu món là của Frontend
+  const fridge = { a: { amount: 100, remaining_days: -5 } };
+  const expired = { id: 'r_het_han', name: 'Hết hạn', recipe_type: 'main', base_portion: 1, ingredients_required: [{ ingredient_id: 'a', amount: 100 }] };
+  const fresh = { id: 'r_con_han', name: 'Còn hạn', recipe_type: 'main', base_portion: 1, ingredients_required: [{ ingredient_id: 'b', amount: 100 }] };
+  const fridgeWithFresh = { ...fridge, b: { amount: 100, remaining_days: 2 } };
+
+  const result = matchAndRankRecipes(fridgeWithFresh, [expired, fresh]);
+
+  assert.equal(result.length, 2);
+  assert.equal(result[0].recipe_id, 'r_con_han'); // món dùng hàng còn hạn được xếp trên
+  assert.equal(result[1].final_score, 0);
+});
