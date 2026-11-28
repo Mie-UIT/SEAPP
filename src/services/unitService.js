@@ -1,189 +1,240 @@
 // services/unitService.js
+//
+// Quy đổi đơn vị giữa UI (bó, quả, kg...) và default_unit của từng nguyên liệu, đọc THẲNG từ
+// trường "conversions" trong data.json. Không còn bảng quy đổi gần đúng dựng sẵn (GENERIC_WEIGHT_MAP
+// cũ): nguyên liệu nào chưa có conversions cho một đơn vị thì các hàm dưới đây NÉM LỖI rõ ràng
+// thay vì âm thầm trả về một con số đoán mò hoặc nguyên số chưa quy đổi.
+//
+// Quy ước trong data.json cho "conversions" của một nguyên liệu:
+//   1 <đơn vị> = conversions[<đơn vị>] × default_unit  (vd: default_unit="g", conversions.bó=300
+//   nghĩa là 1 bó = 300 g). Một vài nguyên liệu để cả key trùng default_unit trong conversions
+//   (vd: default_unit="tép", conversions={ tép:4, củ:24, g:1, kg:1000 }) — khi đó mọi giá trị đang
+//   tính theo cùng một gốc (ở đây là gram), nên tỷ lệ thật của một đơn vị bất kỳ so với default_unit
+//   là conversions[đơn_vị] / conversions[default_unit].
 
-// Quy đổi chung cho mọi nguyên liệu (không phụ thuộc loại nguyên liệu)
+// GLOBAL_CONVERSIONS không phải "bảng cứng thay cho data.json" — đây chỉ là quy đổi toán học cố
+// định giữa các đơn vị CÙNG HỆ (1 kg luôn là 1000 g, 1 lít luôn là 1000 ml), dùng khi nguyên liệu
+// không liệt kê sẵn "kg"/"l" trong conversions. Không phụ thuộc vào nguyên liệu cụ thể nào.
 const GLOBAL_CONVERSIONS = {
-  g: { kg: 1000 },
-  ml: { l: 1000 },
+    g: { kg: 1000 },
+    ml: { l: 1000 }
 };
 
-// Quy đổi dự phòng khi nguyên liệu không khai báo đơn vị tương ứng trong data.json
-const GENERIC_WEIGHT_MAP = {
-  g: 1,
-  kg: 1000,
-  bó: 300,
-  quả: 120,
-  trái: 120,
-  củ: 100,
-};
-
-function normalizeUnit(unit) {
-  return String(unit || "")
-    .trim()
-    .toLowerCase();
-}
-
-/**
- * Tìm tỷ lệ quy đổi dạng phân số { num, den } sao cho:
- * 1 `unit` = (num / den) * `default_unit`
- *
- * Quy ước trong data.json:
- * - Nếu conversions có chứa key trùng default_unit (VD: default_unit="bó", conversions={ "bó": 300, "g": 1, "kg": 1000 }),
- *   mọi giá trị đều tính theo gram -> tỷ lệ = conversions[unit] / conversions[default_unit].
- * - Nếu không có key trùng default_unit (VD: default_unit="g", conversions={ "bó": 300, "kg": 1000 }),
- *   conversions[unit] là hệ số trực tiếp quy về default_unit (den = 1).
- */
-function getRatio(ing, unit) {
-  const u = normalizeUnit(unit);
-  const def = normalizeUnit(ing?.default_unit);
-  if (!u || !def) return null;
-  if (u === def) return { num: 1, den: 1 };
-
-  const conv = ing.conversions;
-  if (conv && conv[u] !== undefined) {
-    const base = conv[def] !== undefined ? conv[def] : 1;
-    return { num: conv[u], den: base };
-  }
-
-  const globalFactor = GLOBAL_CONVERSIONS[def]?.[u];
-  if (globalFactor !== undefined) {
-    return { num: globalFactor, den: 1 };
-  }
-
-  return null;
-}
-
-// Danh sách đơn vị UI được phép cho người dùng chọn
-export function getSupportedUnits(ing) {
-  const units = new Set([ing.default_unit]);
-  Object.keys(ing.conversions || {}).forEach((u) => units.add(u));
-  Object.keys(GLOBAL_CONVERSIONS[ing.default_unit] || {}).forEach((u) =>
-    units.add(u),
-  );
-  return [...units];
-}
-
-// User nhập -> default_unit (đưa vào userFridge)
-export function toDefaultUnit(ing, amount, unit) {
-  const ratio = getRatio(ing, unit);
-  if (!ratio) {
-    throw new Error(`Chưa hỗ trợ đơn vị "${unit}" cho ${ing.name}`);
-  }
-  return (amount * ratio.num) / ratio.den;
-}
-
-// default_unit -> đơn vị hiển thị (đọc kết quả thuật toán)
-export function fromDefaultUnit(ing, amount, unit) {
-  const ratio = getRatio(ing, unit);
-  if (!ratio) {
-    throw new Error(`Chưa hỗ trợ đơn vị "${unit}" cho ${ing.name}`);
-  }
-  return (amount * ratio.den) / ratio.num;
-}
-
-// Dùng cho danh sách đi chợ: đơn vị đếm được thì làm tròn lên
+// Đơn vị đếm được: khi hiển thị (formatAmount) ưu tiên phân số thay vì số thập phân,
+// và khi gộp danh sách đi chợ (formatForShopping) thì làm tròn lên thay vì làm tròn gần nhất.
 const COUNTABLE_UNITS = [
-  "bó",
-  "quả",
-  "trái",
-  "củ",
-  "tép",
-  "nhánh",
-  "cây",
-  "miếng",
-  "con",
-  "ổ",
-  "gói",
-  "hộp",
-  "hũ",
-  "lon",
-  "cái",
-  "bắp",
-  "bông",
-  "chiếc",
-  "khúc",
-  "viên",
+    'bó', 'quả', 'trái', 'củ', 'tép', 'nhánh', 'cây', 'miếng', 'con', 'ổ',
+    'gói', 'hộp', 'hũ', 'lon', 'cái', 'bắp', 'bông', 'chiếc', 'khúc', 'viên'
 ];
 
-export function formatForShopping(
-  ing,
-  amountInDefault,
-  unit = ing.default_unit,
-) {
-  const value = fromDefaultUnit(ing, amountInDefault, unit);
-  return COUNTABLE_UNITS.includes(normalizeUnit(unit))
-    ? Math.ceil(value)
-    : Math.round(value);
+function normalizeUnit(unit) {
+    return String(unit ?? '').trim().toLowerCase();
+}
+
+function assertIngredient(ing) {
+    if (!ing || typeof ing !== 'object' || !ing.default_unit) {
+        throw new TypeError(
+            `Thiếu thông tin nguyên liệu hợp lệ (cần object có "default_unit"), nhận được: ${JSON.stringify(ing)}`
+        );
+    }
+}
+
+function assertAmount(amount) {
+    // Không ép kiểu chuỗi số ("5") thành số — phải là number thật, tránh lặp lại kiểu lỗi
+    // "âm thầm đoán ý người gọi" mà cả file này đang cố loại bỏ.
+    if (typeof amount !== 'number' || !Number.isFinite(amount)) {
+        throw new TypeError(`amount phải là số hữu hạn (nhận được: ${String(amount)})`);
+    }
+    return amount;
+}
+
+function assertUnit(unit, name = 'unit') {
+    if (typeof unit !== 'string' || unit.trim() === '') {
+        throw new TypeError(`${name} phải là chuỗi không rỗng (nhận được: ${String(unit)})`);
+    }
 }
 
 /**
- * Quy đổi số lượng từ đơn vị bất kỳ về default_unit của nguyên liệu (hỗ trợ cả quy đổi xấp xỉ)
- * @param {Object} ing - Nguyên liệu trong data.json
- * @param {number} amount - Số lượng hiện có
- * @param {string} fromUnit - Đơn vị hiện có
- * @returns {number} Số lượng xấp xỉ theo default_unit
+ * Tỷ lệ quy đổi dạng phân số { num, den } sao cho: 1 `unit` = (num / den) × default_unit.
+ * Trả về null nếu nguyên liệu KHÔNG hỗ trợ đơn vị này (toDefaultUnit/fromDefaultUnit sẽ ném lỗi
+ * dựa trên giá trị null này) — hàm nội bộ, không export, để tránh hai nơi tự ý xử lý null khác nhau.
+ */
+function getRatio(ing, unit) {
+    const u = normalizeUnit(unit);
+    const def = normalizeUnit(ing.default_unit);
+    if (u === def) return { num: 1, den: 1 };
+
+    const conversions = ing.conversions;
+    if (conversions && conversions[u] !== undefined) {
+        // Nếu conversions cũng khai báo chính default_unit, mọi giá trị đang tính theo cùng một
+        // gốc chung (vd: gram) nên phải chia lại cho conversions[default_unit]. Không khai báo thì
+        // coi conversions[u] là hệ số quy đổi trực tiếp về default_unit (mẫu số = 1).
+        const base = conversions[def] !== undefined ? conversions[def] : 1;
+        return { num: conversions[u], den: base };
+    }
+
+    const globalFactor = GLOBAL_CONVERSIONS[def]?.[u];
+    if (globalFactor !== undefined) {
+        return { num: globalFactor, den: 1 };
+    }
+
+    return null;
+}
+
+/**
+ * Danh sách đơn vị hợp lệ để UI cho người dùng chọn với nguyên liệu này: default_unit, mọi key
+ * trong conversions, và các đơn vị cùng hệ (kg/l) nếu áp dụng được.
+ */
+export function getSupportedUnits(ing) {
+    assertIngredient(ing);
+    const units = new Set([ing.default_unit]);
+    Object.keys(ing.conversions || {}).forEach(u => units.add(u));
+    Object.keys(GLOBAL_CONVERSIONS[normalizeUnit(ing.default_unit)] || {}).forEach(u => units.add(u));
+    return [...units];
+}
+
+/**
+ * Người dùng nhập (amount, unit) -> lượng tương ứng theo default_unit của nguyên liệu.
+ * @throws {TypeError} ing/amount/unit không hợp lệ, hoặc nguyên liệu không hỗ trợ quy đổi đơn vị này
+ */
+export function toDefaultUnit(ing, amount, unit) {
+    assertIngredient(ing);
+    const value = assertAmount(amount);
+    assertUnit(unit);
+
+    const ratio = getRatio(ing, unit);
+    if (!ratio) {
+        throw new TypeError(`"${ing.name ?? ing.id}" chưa hỗ trợ quy đổi đơn vị "${unit}"`);
+    }
+    return (value * ratio.num) / ratio.den;
+}
+
+/**
+ * default_unit -> đơn vị hiển thị (vd: đọc kết quả thuật toán ra cho người dùng xem).
+ * @throws {TypeError} ing/amount/unit không hợp lệ, hoặc nguyên liệu không hỗ trợ quy đổi đơn vị này
+ */
+export function fromDefaultUnit(ing, amount, unit) {
+    assertIngredient(ing);
+    const value = assertAmount(amount);
+    assertUnit(unit);
+
+    const ratio = getRatio(ing, unit);
+    if (!ratio) {
+        throw new TypeError(`"${ing.name ?? ing.id}" chưa hỗ trợ quy đổi đơn vị "${unit}"`);
+    }
+    return (value * ratio.den) / ratio.num;
+}
+
+/**
+ * Quy đổi (amount, fromUnit) của một nguyên liệu về default_unit, làm tròn 2 chữ số thập phân
+ * cho gọn khi hiển thị/lưu lại. Về bản chất là toDefaultUnit + làm tròn — giữ tên "Approx" để
+ * không phải sửa các chỗ đã import tên này (fridgeService.js, main.js), dù giờ không còn "đoán
+ * xấp xỉ" qua bảng cứng nữa mà tính CHÍNH XÁC từ conversions của data.json.
+ * @throws {TypeError} ing/amount/fromUnit không hợp lệ, hoặc không quy đổi được (KHÔNG còn âm
+ *   thầm trả nguyên amount như bản cũ — nơi gọi cần tự bắt lỗi này nếu muốn hiển thị thông báo)
  */
 export function convertToDefaultUnitApprox(ing, amount, fromUnit) {
-  const numAmount = Number(amount) || 0;
-  if (
-    !ing ||
-    !fromUnit ||
-    normalizeUnit(fromUnit) === normalizeUnit(ing.default_unit)
-  ) {
-    return numAmount;
-  }
-
-  try {
-    const converted = toDefaultUnit(ing, numAmount, fromUnit);
-    return Math.round(converted * 100) / 100;
-  } catch {
-    // Thử quy đổi xấp xỉ qua bảng dự phòng
-  }
-
-  const fromKey = normalizeUnit(fromUnit);
-  const toKey = normalizeUnit(ing.default_unit);
-
-  if (GENERIC_WEIGHT_MAP[fromKey] && GENERIC_WEIGHT_MAP[toKey]) {
-    const converted =
-      (numAmount * GENERIC_WEIGHT_MAP[fromKey]) / GENERIC_WEIGHT_MAP[toKey];
-    return Math.round(converted * 100) / 100;
-  }
-
-  return numAmount;
+    return Math.round(toDefaultUnit(ing, amount, fromUnit) * 100) / 100;
 }
 
 /**
- * Quy đổi ngược số lượng từ default_unit sang đơn vị đích (hỗ trợ quy đổi xấp xỉ)
- * Dùng khi trừ kho tủ lạnh lúc người dùng nấu xong món ăn.
- * @param {Object} ing
- * @param {number} amountInDefault
- * @param {string} toUnit
- * @returns {number}
+ * Chiều ngược lại của convertToDefaultUnitApprox: default_unit -> đơn vị đích, làm tròn 2 chữ số.
+ * Dùng khi trừ kho tủ lạnh theo đúng đơn vị của lô hàng lúc nấu xong món ăn.
+ * @throws {TypeError} ing/amountInDefault/toUnit không hợp lệ, hoặc không quy đổi được
  */
 export function convertFromDefaultUnitApprox(ing, amountInDefault, toUnit) {
-  const numAmount = Number(amountInDefault) || 0;
-  if (
-    !ing ||
-    !toUnit ||
-    normalizeUnit(toUnit) === normalizeUnit(ing.default_unit)
-  ) {
-    return numAmount;
-  }
+    return Math.round(fromDefaultUnit(ing, amountInDefault, toUnit) * 100) / 100;
+}
 
-  try {
-    const converted = fromDefaultUnit(ing, numAmount, toUnit);
-    return Math.round(converted * 100) / 100;
-  } catch {
-    // Thử quy đổi xấp xỉ qua bảng dự phòng
-  }
+/**
+ * Dùng cho danh sách đi chợ: đơn vị đếm được thì làm tròn lên (mua dư còn hơn thiếu),
+ * đơn vị khác (g, ml, kg, l...) thì làm tròn đến số nguyên gần nhất.
+ * @throws {TypeError} như fromDefaultUnit
+ */
+export function formatForShopping(ing, amountInDefault, unit = ing.default_unit) {
+    const value = fromDefaultUnit(ing, amountInDefault, unit);
+    return COUNTABLE_UNITS.includes(normalizeUnit(unit)) ? Math.ceil(value) : Math.round(value);
+}
 
-  const fromKey = normalizeUnit(ing.default_unit);
-  const toKey = normalizeUnit(toUnit);
+// ===========================================================================
+// formatAmount: hiển thị số lượng dễ đọc, dùng phân số cho đơn vị đếm được
+// ===========================================================================
 
-  if (GENERIC_WEIGHT_MAP[fromKey] && GENERIC_WEIGHT_MAP[toKey]) {
-    const converted =
-      (numAmount * GENERIC_WEIGHT_MAP[fromKey]) / GENERIC_WEIGHT_MAP[toKey];
-    return Math.round(converted * 100) / 100;
-  }
+// Các mẫu số được thử khi tìm phân số "đẹp" để hiển thị (1/2, 1/3, 2/3, 1/4, 3/4...).
+// Thêm số vào đây (vd: 8) nếu nhóm muốn hiển thị phân số nhỏ hơn như 1/8.
+export const FRACTION_DENOMINATORS = [2, 3, 4];
+if (FRACTION_DENOMINATORS.some((d, i) => i > 0 && d <= FRACTION_DENOMINATORS[i - 1])) {
+    throw new Error('FRACTION_DENOMINATORS phải là danh sách tăng dần (xem ghi chú trong toNiceFraction)');
+}
 
-  return numAmount;
+// Sai số cho phép khi coi một số thập phân là "khớp" với một phân số đẹp
+const FRACTION_TOLERANCE = 0.04;
+
+/**
+ * Tìm phân số đẹp gần nhất cho phần thập phân của amount, trong FRACTION_DENOMINATORS.
+ * FRACTION_DENOMINATORS được dò theo thứ tự TĂNG DẦN, nên phân số tìm được luôn đã ở dạng
+ * tối giản tự nhiên (vd: với frac=0.5, hàm luôn khớp 1/2 ở mẫu số 2 trước khi kịp thử tới
+ * mẫu số 4 — nơi lẽ ra sẽ ra 2/4 — nên không cần rút gọn phân số thêm một bước nào nữa).
+ *
+ * @returns {{whole: number, num: number, den: number} | null} null nếu không khớp phân số đẹp nào
+ *   (khi đó formatAmount sẽ hiển thị số thập phân thay vì phân số)
+ */
+function toNiceFraction(amount) {
+    const whole = Math.floor(amount + 1e-9);
+    const frac = amount - whole;
+
+    if (frac <= FRACTION_TOLERANCE) return { whole, num: 0, den: 1 };
+    if (frac >= 1 - FRACTION_TOLERANCE) return { whole: whole + 1, num: 0, den: 1 };
+
+    for (const den of FRACTION_DENOMINATORS) {
+        for (let num = 1; num < den; num++) {
+            if (Math.abs(frac - num / den) <= FRACTION_TOLERANCE) {
+                return { whole, num, den };
+            }
+        }
+    }
+    return null;
+}
+
+// "150.50" -> "150.5", "150.00" -> "150" — bỏ số 0 thừa thay vì cộng/trừ chuỗi thủ công
+function formatDecimal(value) {
+    return String(Math.round(value * 100) / 100);
+}
+
+/**
+ * Hiển thị (amount, unit) thành chuỗi dễ đọc cho người dùng.
+ *  - Đơn vị đếm được (bó, quả, củ...): dùng phân số khi phần lẻ khớp 1/2, 1/3, 2/3, 1/4, 3/4
+ *    (vd: 0.5 -> "1/2 quả", 1.5 -> "1 1/2 bó"). Không khớp phân số đẹp nào thì hiện số thập phân.
+ *  - Đơn vị khác (g, ml, kg, l...): luôn hiện số thập phân, không dùng phân số (không ai nói
+ *    "1/2 g").
+ *
+ * @param {number} amount - Số lượng, đã ở đúng đơn vị `unit` (hàm này KHÔNG tự quy đổi đơn vị)
+ * @param {string} unit - Đơn vị hiển thị kèm theo, vd "quả", "g"
+ * @returns {string} vd: "1/2 quả", "2 bó", "150 g", "0 quả"
+ * @throws {TypeError} amount không phải số hữu hạn, hoặc không phải số âm
+ * @throws {RangeError} amount âm
+ * @throws {TypeError} unit không phải chuỗi không rỗng
+ */
+export function formatAmount(amount, unit) {
+    const value = assertAmount(amount);
+    assertUnit(unit);
+    if (value < 0) {
+        throw new RangeError(`amount không được âm (nhận được: ${value})`);
+    }
+
+    if (!COUNTABLE_UNITS.includes(normalizeUnit(unit))) {
+        return `${formatDecimal(value)} ${unit}`;
+    }
+
+    const nice = toNiceFraction(value);
+    if (!nice) {
+        return `${formatDecimal(value)} ${unit}`;
+    }
+
+    const parts = [];
+    if (nice.whole > 0) parts.push(String(nice.whole));
+    if (nice.num > 0) parts.push(`${nice.num}/${nice.den}`);
+    if (parts.length === 0) parts.push('0');
+
+    return `${parts.join(' ')} ${unit}`;
 }
