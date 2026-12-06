@@ -1297,3 +1297,116 @@ body {
   margin: -8px 0 16px;
   line-height: 1.45;
 }
+
+
+
+/* Thanh banner cài đặt đồng bộ style SmartBếp */
+.install-banner {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 82px; /* Cách .bottom-nav một khoảng thoáng, không đè lên */
+  z-index: 90;
+  background-color: var(--trang);
+  border: 1px solid var(--vien);
+  border-radius: 16px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 8px 24px rgba(27, 42, 31, 0.12);
+  font-family: 'Inter', sans-serif;
+}
+
+.install-banner[hidden] {
+  display: none;
+}
+
+.install-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.install-banner-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background-color: var(--xanh-nen);
+  border: 1px solid var(--vien);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.install-banner-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.install-banner-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.install-banner-text strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--chu);
+  line-height: 1.3;
+}
+
+.install-banner-text span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--chu-phu);
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+.install-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.install-btn-primary {
+  background-color: var(--primary);
+  color: var(--trang);
+  border: none;
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.install-btn-primary:active {
+  opacity: 0.9;
+}
+
+.install-btn-close {
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--chu-phu);
+  font-size: 13px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.install-btn-close:hover {
+  background-color: var(--nen);
+  color: var(--chu);
+}

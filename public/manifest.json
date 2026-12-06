@@ -9,14 +9,16 @@
   "theme_color": "#10B981",
   "icons": [
     {
-      "src": "https://via.placeholder.com/192x192.png?text=App+Icon",
-      "type": "image/png",
-      "sizes": "192x192"
+      "src": "/public/icon/test_icon.jpg",
+      "type": "image/jpeg",
+      "sizes": "192x192",
+      "purpose": "any maskable"
     },
     {
-      "src": "https://via.placeholder.com/512x512.png?text=App+Icon",
-      "type": "image/png",
-      "sizes": "512x512"
+      "src": "/public/icon/test_icon.jpg",
+      "type": "image/jpeg",
+      "sizes": "512x512",
+      "purpose": "any maskable"
     }
   ]
 }
