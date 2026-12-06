@@ -135,14 +135,17 @@ export function logDiscardEvent({ lot_id, ingredient_id, amount, unit = 'g', tim
 export function logCookEvent({
     recipe_id,
     weatherCategory = null,
+    weather_category = null,
     from_suggestion = false,
     urgent_ingredient_ids = [],
     timestamp
 } = {}) {
+    const resolvedWeather = weather_category ?? weatherCategory ?? null;
     return appendActivityEvent({
         type: 'cook',
         recipe_id,
-        weatherCategory,
+        weatherCategory: resolvedWeather,
+        weather_category: resolvedWeather,
         from_suggestion: Boolean(from_suggestion),
         urgent_ingredient_ids: Array.isArray(urgent_ingredient_ids) ? [...urgent_ingredient_ids] : [],
         timestamp

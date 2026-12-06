@@ -8,6 +8,8 @@
  */
 
 import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   loadSubscriptions,
   registerSubscription,
@@ -15,6 +17,41 @@ import {
   unregisterSubscription
 } from './push/subscriptions.js';
 import { processDueReminders } from './push/sendReminders.js';
+
+function loadServerEnv() {
+  const envPaths = [
+    path.resolve(process.cwd(), 'server/.env'),
+    path.resolve(process.cwd(), '.env')
+  ];
+  for (const envPath of envPaths) {
+    try {
+      if (!fs.existsSync(envPath)) continue;
+      const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#')) continue;
+        const eqIdx = trimmed.indexOf('=');
+        if (eqIdx === -1) continue;
+        const key = trimmed.slice(0, eqIdx).trim();
+        const val = trimmed.slice(eqIdx + 1).trim().replace(/^["']|["']$/g, '');
+        if (key && process.env[key] === undefined) {
+          process.env[key] = val;
+        }
+      }
+      break;
+    } catch {
+      // Bỏ qua nếu không đọc được file .env
+    }
+  }
+}
+
+function getPublicVapidKey() {
+  const key = String(process.env.VAPID_PUBLIC_KEY || '').trim();
+  if (!key || key === 'your_vapid_public_key_here' || key.startsWith('THAY_')) {
+    return null;
+  }
+  return key;
+}
 
 function sendJson(res, statusCode, data) {
   res.writeHead(statusCode, {
@@ -48,6 +85,7 @@ function readJsonBody(req) {
 }
 
 export function createPushServer() {
+  loadServerEnv();
   loadSubscriptions();
 
   return http.createServer(async (req, res) => {
@@ -64,6 +102,15 @@ export function createPushServer() {
 
     if (req.method === 'GET' && url.pathname === '/health') {
       return sendJson(res, 200, { ok: true, service: 'smartbep-push' });
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/push/config') {
+      const vapidPublicKey = getPublicVapidKey();
+      return sendJson(res, 200, {
+        ok: true,
+        push_enabled: Boolean(vapidPublicKey),
+        vapid_public_key: vapidPublicKey
+      });
     }
 
     if (req.method === 'POST' && url.pathname === '/api/push/register') {

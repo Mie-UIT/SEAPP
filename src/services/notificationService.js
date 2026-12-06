@@ -117,8 +117,8 @@ export async function showLocalPopupNotification({ title, body, tag = '', dedupe
   const options = {
     body: body || '',
     tag: tag || undefined,
-    icon: './public/icons/icon-192x192.png',
-    badge: './public/icons/icon-192x192.png'
+    icon: './public/icon/test_icon.jpg',
+    badge: './public/icon/test_icon.jpg'
   };
 
   let displayed = false;

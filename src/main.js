@@ -1,18 +1,15 @@
+import { openProfileScreen, bindProfileEvents } from './ui/profileUI.js';
 import { loadStaticData } from './services/storageService.js';
+import { loadPrices } from './services/priceService.js';
 import { $ } from './ui/domUtils.js';
 import { renderDashboard } from './ui/dashboardUI.js';
 import {
     listFridgeItems,
-    getFridgeGroupedByStatus,
-    HALF_STEP_UNITS,
-    deductFridgeIngredients
+    HALF_STEP_UNITS
 } from './services/fridgeService.js';
-
-// Import thuật toán gợi ý từ thư mục js/ ngang hàng với src/
-import { matchAndRankRecipes } from '../js/algorithm.js';
-import { convertToDefaultUnitApprox } from './services/unitService.js';
 import { getUserSettings } from './services/userSettingsService.js';
 import {
+    getOrCreateDeviceId,
     syncExpiryReminders,
     requestExpiryNotificationPermission
 } from './services/notificationService.js';
@@ -38,6 +35,131 @@ import {
     handleStoreClick
 } from './ui/recipeUI.js';
 import { setupInstallBanner } from './ui/installBannerUI.js';
+import {
+    renderMealPlan,
+    bindMealPlanEvents,
+    ensureMealPlanState
+} from './ui/mealPlanUI.js';
+import {
+    renderShoppingList,
+    bindShoppingEvents
+} from './ui/shoppingUI.js';
+import { renderSummary, setSummaryDemoStatus } from './ui/summaryUI.js';
+import { bindSettingsEvents } from './ui/settingsUI.js';
+import { refreshWeatherContext } from './ui/contextHelper.js';
+
+// Cấu hình kết nối Push Server (server/index.js)
+const PUSH_SERVER_URL = 'http://localhost:3001';
+const FALLBACK_VAPID_PUBLIC_KEY = 'THAY_VAPID_PUBLIC_KEY_TRONG_SERVER_ENV_EXAMPLE';
+
+function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = atob(base64);
+    return Uint8Array.from([...rawData].map(c => c.charCodeAt(0)));
+}
+
+async function resolvePushConfig() {
+    let vapidKey = FALLBACK_VAPID_PUBLIC_KEY;
+    let serverReachable = false;
+
+    try {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = controller ? setTimeout(() => controller.abort(), 1500) : null;
+        const res = await fetch(`${PUSH_SERVER_URL}/health`, {
+            signal: controller ? controller.signal : undefined
+        });
+        if (timer) clearTimeout(timer);
+        if (res && res.ok) {
+            serverReachable = true;
+            const cfg = await res.json();
+            if (cfg && cfg.push_enabled && cfg.vapid_public_key) {
+                vapidKey = cfg.vapid_public_key;
+            }
+        }
+    } catch {
+        // Push server chưa chạy hoặc đang offline -> vẫn chạy nhắc nhở cục bộ
+    }
+
+    const hasValidVapid = Boolean(vapidKey) && !vapidKey.startsWith('THAY_') && vapidKey !== 'your_vapid_public_key_here';
+    return { serverReachable, vapidKey: hasValidVapid ? vapidKey : null };
+}
+
+export async function setupAndSyncNotifications(interactive = false) {
+    const statusEl = $('set-push-status');
+    try {
+        let permission = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
+        if (interactive || permission === 'default') {
+            permission = await requestExpiryNotificationPermission();
+        }
+        if (permission !== 'granted') {
+            if (statusEl) {
+                statusEl.textContent = permission === 'denied'
+                    ? 'Trình duyệt đang chặn quyền thông báo.'
+                    : 'Chưa bật quyền thông báo trình duyệt.';
+            }
+            return { syncedToServer: false, permission };
+        }
+
+        const items = listFridgeItems();
+        const userSettings = typeof getUserSettings === 'function' ? getUserSettings() : {};
+        const reminderSettings = userSettings.reminders || userSettings.notifications || {
+            enabled: true,
+            days_before: 2,
+            hour: 8
+        };
+
+        const { serverReachable, vapidKey } = await resolvePushConfig();
+
+        // Đăng ký PushSubscription với server/index.js nếu server có VAPID_PUBLIC_KEY hợp lệ
+        if (
+            serverReachable &&
+            vapidKey &&
+            'serviceWorker' in navigator &&
+            'PushManager' in window
+        ) {
+            try {
+                const reg = await navigator.serviceWorker.ready;
+                let sub = await reg.pushManager.getSubscription();
+                if (!sub) {
+                    sub = await reg.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: urlBase64ToUint8Array(vapidKey)
+                    });
+                }
+                await fetch(`${PUSH_SERVER_URL}/api/push/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        device_id: getOrCreateDeviceId(),
+                        subscription: sub
+                    })
+                });
+            } catch (err) {
+                console.warn('Chưa kết nối được Push Server:', err);
+            }
+        }
+
+        // Hiện popup nếu đến hạn ngay lúc mở app & đồng bộ lịch lên Push Server
+        const syncResult = await syncExpiryReminders({
+            fridgeItems: items,
+            settings: reminderSettings,
+            serverUrl: serverReachable ? PUSH_SERVER_URL : ''
+        });
+
+        if (statusEl) {
+            statusEl.textContent = syncResult.syncedToServer
+                ? `Đã đồng bộ ${syncResult.scheduledCount} lịch nhắc lên Push Server.`
+                : (serverReachable
+                    ? `Đã lập ${syncResult.scheduledCount} lịch nhắc cục bộ (chưa cấu hình VAPID Push).`
+                    : `Đã lập ${syncResult.scheduledCount} lịch nhắc cục bộ (Push Server ngoại tuyến).`);
+        }
+        return syncResult;
+    } catch (err) {
+        console.warn('Lỗi đồng bộ nhắc nhở:', err);
+        return { syncedToServer: false };
+    }
+}
 
 const state = {
     catalog: [],
@@ -53,7 +175,10 @@ const state = {
     customUsage: {},
     ingredientSwaps: {},
     activeTimer: null,
-    timerLabel: ''
+    timerLabel: '',
+    mealPlan: null,
+    weather: null,
+    lastSuggestions: []
 };
 
 async function loadInstructions() {
@@ -86,85 +211,6 @@ function buildIngredientDatalist() {
     });
 }
 
-/* ---------------------------------------------------------------
- * Dashboard tủ lạnh & Gợi ý thông minh (Có fallback tự động)
- * ------------------------------------------------------------- */
-function buildNormalizedFridgeMap() {
-    const items = listFridgeItems();
-    const fridgeMap = {};
-
-    items.forEach(item => {
-        if (item.is_leftover || !item.ingredient_id) return;
-        const catalogItem = state.catalog.find(c => c.id === item.ingredient_id);
-        const convertedAmount = catalogItem
-            ? convertToDefaultUnitApprox(catalogItem, item.amount, item.unit)
-            : (Number(item.amount) || 0);
-
-        if (!fridgeMap[item.ingredient_id]) {
-            fridgeMap[item.ingredient_id] = {
-                amount: convertedAmount,
-                remaining_days: item.remaining_days
-            };
-        } else {
-            fridgeMap[item.ingredient_id].amount = Math.round((fridgeMap[item.ingredient_id].amount + convertedAmount) * 100) / 100;
-            fridgeMap[item.ingredient_id].remaining_days = Math.min(fridgeMap[item.ingredient_id].remaining_days, item.remaining_days);
-        }
-    });
-
-    return fridgeMap;
-}
-
-function computeSuggestions() {
-    try {
-        const fridgeMap = buildNormalizedFridgeMap();
-        if (!fridgeMap || Object.keys(fridgeMap).length === 0) return [];
-
-        let results = [];
-        if (typeof matchAndRankRecipes === 'function') {
-            try {
-                results = matchAndRankRecipes(fridgeMap, state.recipes, state.catalog) || [];
-            } catch (err) {
-                console.warn('Thuật toán algorithm.js gặp lỗi, dùng fallback nội bộ:', err);
-            }
-        }
-
-        if (!results || results.length === 0) {
-            results = state.recipes.map(recipe => {
-                const reqs = recipe.ingredients_required || [];
-                let matchedCount = 0;
-                const matchedList = [];
-
-                reqs.forEach(req => {
-                    const ingInfo = state.catalog.find(i => i.id === req.ingredient_id);
-                    const ingName = ingInfo ? ingInfo.name : req.ingredient_id;
-                    if (fridgeMap[req.ingredient_id] || Object.values(fridgeMap).some(item => item.name?.toLowerCase() === ingName?.toLowerCase())) {
-                        matchedCount++;
-                        matchedList.push(req);
-                    }
-                });
-
-                const matchRatio = reqs.length > 0 ? Math.round((matchedCount / reqs.length) * 100) : 0;
-                return {
-                    recipe_id: recipe.id,
-                    recipe: recipe,
-                    match_ratio: matchRatio,
-                    matched: matchedList,
-                    missing: [],
-                    expiringIngredients: []
-                };
-            }).filter(s => s.match_ratio > 0).sort((a, b) => b.match_ratio - a.match_ratio);
-        }
-
-        return results;
-    } catch (err) {
-        console.warn('Lỗi tính toán gợi ý:', err);
-        return [];
-    }
-}
-
-/* ---------------------------------------------------------------
- * Khởi động & điều hướng
- * ------------------------------------------------------------- */
 function hookNavigation() {
     const baseShowScreen = window.showScreen;
     window.showScreen = function (screenId) {
@@ -177,17 +223,27 @@ function hookNavigation() {
             const scrollBox = screenEl.querySelector('.content-scroll');
             if (scrollBox) scrollBox.scrollTop = 0;
 
+            // Highlight đúng tab đang mở cho thanh điều hướng 5 tab
             const navItems = screenEl.querySelectorAll('.bottom-nav .nav-item');
-            if (navItems.length >= 2) {
-                navItems[0].classList.toggle('active', screenId === 'dashboard-screen');
-                navItems[1].classList.toggle('active', screenId === 'recipes-screen');
-            }
+            navItems.forEach(item => {
+                if (item.dataset.screen) {
+                    item.classList.toggle('active', item.dataset.screen === screenId);
+                }
+            });
         }
 
         if (screenId === 'dashboard-screen') renderDashboard(state);
         if (screenId === 'recipes-screen') renderRecipes(state);
+        if (screenId === 'meal-plan-screen') renderMealPlan(state);
+        if (screenId === 'shopping-screen') renderShoppingList(state);
+        if (screenId === 'summary-screen') renderSummary(state);
         if (screenId === 'add-form-screen') resetAddForm();
     };
+}
+
+function refreshFridgeAndNotifications() {
+    renderDashboard(state);
+    setupAndSyncNotifications(false);
 }
 
 function bindEvents() {
@@ -265,14 +321,15 @@ function bindEvents() {
 
     renderUnitOptions($('add-unit'), DEFAULT_ALL_UNITS, 'g');
 
+    // Khi Thêm / Sửa / Xóa xong -> cập nhật lại Dashboard & đồng bộ lịch nhắc lên Push Server
     const addForm = $('add-form');
-    if (addForm) addForm.addEventListener('submit', e => onAddSubmit(e, state, () => renderDashboard(state)));
+    if (addForm) addForm.addEventListener('submit', e => onAddSubmit(e, state, refreshFridgeAndNotifications));
 
     const editForm = $('edit-form');
-    if (editForm) editForm.addEventListener('submit', e => onEditSubmit(e, state, () => renderDashboard(state)));
+    if (editForm) editForm.addEventListener('submit', e => onEditSubmit(e, state, refreshFridgeAndNotifications));
 
     const btnDelete = $('btn-delete');
-    if (btnDelete) btnDelete.addEventListener('click', () => onDelete(state, () => renderDashboard(state)));
+    if (btnDelete) btnDelete.addEventListener('click', () => onDelete(state, refreshFridgeAndNotifications));
 
     const detailContent = $('recipe-detail-content');
     if (detailContent) detailContent.addEventListener('click', e => onDetailClick(e, state));
@@ -310,11 +367,35 @@ function bindEvents() {
             if (e.target === cookModal) finishAndReturnHome();
         });
     }
+
+   // Đăng ký sự kiện cho Thực đơn 7 ngày, Đi chợ & Hồ sơ (thay cho modal Cài đặt cũ)
+    bindMealPlanEvents(state);
+    bindShoppingEvents(state, refreshFridgeAndNotifications);
+
+    $('btn-open-settings')?.addEventListener('click', () => {
+        const activeScreen = document.querySelector('.screen.active')?.id || 'dashboard-screen';
+        openProfileScreen(activeScreen);
+    });
+
+    bindProfileEvents(async () => {
+        ensureMealPlanState(state, true);
+        renderDashboard(state);
+        renderRecipes(state);
+        renderMealPlan(state);
+        renderSummary(state);
+        await setupAndSyncNotifications(true);
+    });
 }
 
 async function init() {
     try {
-        const data = await loadStaticData();
+        const [data] = await Promise.all([
+            loadStaticData(),
+            loadPrices().catch(err => {
+                console.warn('Không tải được prices.json:', err);
+                return null;
+            })
+        ]);
         state.catalog = data.ingredients || [];
         state.recipes = data.recipes || [];
     } catch (err) {
@@ -328,13 +409,19 @@ async function init() {
     hookNavigation();
     bindEvents();
     renderDashboard(state);
+    renderSummary(state);
 
-    window.enableExpiryNotifications = requestExpiryNotificationPermission;
-    const settings = getUserSettings();
-    syncExpiryReminders({
-        fridgeItems: listFridgeItems(),
-        settings: settings.reminders
-    }).catch(() => {});
+    // Tải ngầm dữ liệu thời tiết Open-Meteo để phục vụ gợi ý theo ngữ cảnh
+    refreshWeatherContext(state).then(() => {
+        renderDashboard(state);
+        if (document.getElementById('recipes-screen')?.classList.contains('active')) {
+            renderRecipes(state);
+        }
+    });
+
+    window.enableExpiryNotifications = () => setupAndSyncNotifications(true);
+    window.setSummaryStatus = (status) => setSummaryDemoStatus(status, state);
+    setupAndSyncNotifications(false);
 
     const amountInput = $('add-amount');
     const stepAmount = (direction) => {

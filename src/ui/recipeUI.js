@@ -7,14 +7,67 @@ import {
     deductFridgeIngredients
 } from '../services/fridgeService.js';
 import { convertToDefaultUnitApprox } from '../services/unitService.js';
-import { STORE_PRESETS, getStoreSearchUrl, openMapsUrl } from '../services/locationService.js';
+import { scaleAmount } from '../services/recipeScaling.js';
+import { getUserSettings } from '../services/userSettingsService.js';
+import { logCookEvent } from '../services/activityLogService.js';
+import { addMissingIngredientsFromRecipe } from '../services/shoppingListService.js';
+import {
+    STORE_PRESETS,
+    getStoreSearchUrl,
+    openMapsUrl,
+    requestUserLocation,
+    isGeolocationSupported
+} from '../services/locationService.js';
 import { createCookingTimer } from '../services/timerService.js';
+import { getCurrentSlotContext, refreshWeatherContext } from './contextHelper.js';
 import { $, esc, expiryText } from './domUtils.js';
 import { computeSuggestions, renderDashboard } from './dashboardUI.js';
 
+let cachedCoords = null;
+
+function round2(val) {
+    return Math.round(Number(val || 0) * 100) / 100;
+}
+
+function updateContextHeader(state) {
+    const slotCtx = getCurrentSlotContext();
+    const mealChipSpan = document.querySelector('#context-meal-chip span');
+    if (mealChipSpan) {
+        mealChipSpan.textContent = `${slotCtx.label} · ${slotCtx.timeStr}`;
+    }
+
+    const weatherChipSpan = document.querySelector('#context-weather-chip span');
+    if (weatherChipSpan) {
+        if (state.weather && Number.isFinite(state.weather.temp_c)) {
+            weatherChipSpan.textContent = `${state.weather.label} · ${Math.round(state.weather.temp_c)}°C`;
+        } else if (state.weather) {
+            weatherChipSpan.textContent = state.weather.label;
+        } else {
+            weatherChipSpan.textContent = 'Đang tải thời tiết...';
+        }
+    }
+
+    const heading = $('recipes-section-heading');
+    if (heading) {
+        heading.textContent = slotCtx.heading;
+    }
+}
+
 export function renderRecipes(state) {
+    updateContextHeader(state);
+
+    if (!state.weather && !state._weatherLoading) {
+        state._weatherLoading = true;
+        refreshWeatherContext(state, cachedCoords).then(() => {
+            state._weatherLoading = false;
+            updateContextHeader(state);
+        });
+    }
+
     const suggestions = computeSuggestions(state);
     const urgentCount = getFridgeGroupedByStatus().danger.length;
+    const defaultServings = Number(getUserSettings().default_servings) || 2;
+    const slotCtx = getCurrentSlotContext();
 
     const infoText = $('recipes-info-text');
     if (infoText) {
@@ -31,24 +84,48 @@ export function renderRecipes(state) {
         return;
     }
 
+    const fridgeMap = toUserFridgeMap(undefined, state.catalog);
+
     recipeList.innerHTML = suggestions.map((s, i) => {
         const recipeId = s.recipe_id || s.id || (s.recipe && s.recipe.id);
         const recipe = state.recipes.find(r => r.id === recipeId) || s.recipe || s;
         const matchRatio = s.match_ratio !== undefined ? s.match_ratio : 100;
 
-        const fridgeMap = toUserFridgeMap();
         const matchedNames = [];
+        const urgentNames = [];
         (recipe.ingredients_required || []).forEach(req => {
-            const ingInfo = state.catalog.find(i => i.id === req.ingredient_id);
+            const ingInfo = state.catalog.find(c => c.id === req.ingredient_id);
             const ingName = ingInfo ? ingInfo.name : req.ingredient_id;
-            if (fridgeMap[req.ingredient_id] || Object.values(fridgeMap).some(item => item.name?.toLowerCase() === ingName?.toLowerCase())) {
+            const lot = fridgeMap[req.ingredient_id];
+            if (lot) {
                 if (!matchedNames.includes(ingName)) matchedNames.push(ingName);
+                if (lot.remaining_days >= 0 && lot.remaining_days <= 2 && !urgentNames.includes(ingName)) {
+                    urgentNames.push(ingName);
+                }
             }
         });
 
+        const tags = [];
+        if (urgentNames.length > 0) {
+            tags.push(`<span class="pill-urgent">Dùng ${esc(urgentNames[0])} sắp hết hạn</span>`);
+        }
+        if (s.matches_slot) {
+            tags.push(`<span class="pill-context">Hợp ${esc(slotCtx.label.toLowerCase())}</span>`);
+        }
+        if (s.matches_weather && state.weather?.label) {
+            tags.push(`<span class="pill-context">${esc(state.weather.label)}</span>`);
+        }
+        if (s.habit_breakdown?.cooked_count_in_slot > 0) {
+            tags.push(`<span class="pill-context">Hay nấu giờ này</span>`);
+        }
+
         const descText = matchedNames.length > 0
-            ? `Có sẵn: ${matchedNames.join(', ')}`
+            ? `Có sẵn (${matchRatio}%): ${matchedNames.join(', ')}`
             : `${recipe.recipe_type || 'Món chính'} · Khớp ${matchRatio}%`;
+
+        const kcalText = recipe.nutrition_per_portion?.calories
+            ? ` · ${Math.round(recipe.nutrition_per_portion.calories)} kcal/người`
+            : '';
 
         return `
         <div class="recipe-list-card ${i === 0 ? 'featured' : ''}" data-id="${esc(recipe.id || '')}" style="cursor: pointer;">
@@ -57,9 +134,10 @@ export function renderRecipes(state) {
               ${i === 0 ? '⭐ GỢI Ý TỐT NHẤT' : 'GỢI Ý ' + String(i + 1).padStart(2, '0')}
             </span>
             <h3>${esc(recipe.name || 'Món ăn')}</h3>
+            ${tags.length > 0 ? `<div class="recipe-tags-row">${tags.join('')}</div>` : ''}
             <p class="desc">${esc(descText)}</p>
             <div class="meta" style="display: flex; align-items: center; gap: 6px; margin-top: 6px;">
-              <span>${recipe.cook_time_minutes || 0} phút · ${recipe.base_portion || 2} người ăn</span>
+              <span>${recipe.cook_time_minutes || 0} phút · ${defaultServings} người ăn${kcalText}</span>
             </div>
           </div>
           <span class="arrow">❯</span>
@@ -105,7 +183,6 @@ function startStepTimer(minutes, label, state) {
             updateTimerControlsUI(state);
         },
         onFinish: () => {
-            // Chặn kích hoạt thông báo trên điện thoại theo quy tắc test
             const labelEl = $('cook-timer-label');
             if (labelEl) labelEl.textContent = `Đã hết giờ (${state.timerLabel})!`;
             updateTimerControlsUI(state);
@@ -120,17 +197,20 @@ export function openRecipe(recipeId, state) {
     const recipe = state.recipes.find(r => r.id === recipeId);
     if (!recipe) return;
     stopActiveCookingTimer(state);
+    const defaultServings = Number(getUserSettings().default_servings) || recipe.base_portion || 2;
     state.currentRecipeId = recipeId;
-    state.servings = recipe.base_portion || 2;
+    state.servings = defaultServings;
     state.cookMode = false;
     state.usageMode = 'recipe';
     state.customUsage = {};
     state.ingredientSwaps = {};
+    state.addedMissingFeedback = false;
     renderRecipeDetail(state);
     window.showScreen('recipe-detail-screen');
 }
 
 function getEffectiveRecipeRows(recipe, fridgeItemsList, state) {
+    const servings = Number(state.servings) || recipe.base_portion || 2;
     return (recipe.ingredients_required || []).map(req => {
         const origInfo = state.catalog.find(i => i.id === req.ingredient_id);
         const origName = origInfo ? origInfo.name : req.ingredient_id;
@@ -140,8 +220,15 @@ function getEffectiveRecipeRows(recipe, fridgeItemsList, state) {
         const ingName = info ? info.name : effectiveId;
         const unit = info ? info.default_unit : (req.unit || '');
 
+        let scaledRequired = req.amount;
+        try {
+            scaledRequired = round2(scaleAmount(req.amount, recipe, servings));
+        } catch {
+            scaledRequired = round2(req.amount);
+        }
+
         const matchedItems = fridgeItemsList.filter(item =>
-            !item.is_leftover && (
+            !item.is_leftover && item.remaining_days >= 0 && (
                 item.ingredient_id === effectiveId ||
                 item.name.toLowerCase() === ingName.toLowerCase()
             )
@@ -159,20 +246,20 @@ function getEffectiveRecipeRows(recipe, fridgeItemsList, state) {
             }
         });
 
-        const roundedAvail = Math.round(availableAmount * 100) / 100;
-        const isEnough = matchedItems.length > 0 && roundedAvail >= req.amount;
-        const isPartial = matchedItems.length > 0 && roundedAvail > 0 && roundedAvail < req.amount;
+        const roundedAvail = round2(availableAmount);
+        const isEnough = matchedItems.length > 0 && roundedAvail >= scaledRequired;
+        const isPartial = matchedItems.length > 0 && roundedAvail > 0 && roundedAvail < scaledRequired;
         const substitutes = !isEnough && !swappedId
             ? getIngredientSubstitutes(req.ingredient_id, state.catalog, fridgeItemsList)
             : [];
 
         const rawPlanned = state.customUsage[effectiveId] !== undefined
             ? state.customUsage[effectiveId]
-            : (state.usageMode === 'fridge' ? Math.min(req.amount, roundedAvail) : req.amount);
+            : (state.usageMode === 'fridge' ? Math.min(scaledRequired, roundedAvail) : scaledRequired);
 
         const planned = state.usageMode === 'fridge'
-            ? Math.min(roundedAvail, Math.max(0, Math.round(rawPlanned * 100) / 100))
-            : Math.max(0, Math.round(rawPlanned * 100) / 100);
+            ? Math.min(roundedAvail, Math.max(0, round2(rawPlanned)))
+            : Math.max(0, round2(rawPlanned));
 
         return {
             id: effectiveId,
@@ -181,7 +268,7 @@ function getEffectiveRecipeRows(recipe, fridgeItemsList, state) {
             isSwapped: Boolean(swappedId),
             name: ingName,
             unit,
-            required: req.amount,
+            required: scaledRequired,
             available: roundedAvail,
             planned,
             inFridge: matchedItems.length > 0,
@@ -227,7 +314,7 @@ export function renderRecipeDetail(state) {
         if (r.isEnough) {
             rightText = `<span class="ing-badge ok">${expiryText(r.remaining_days) || 'Đủ'}</span>`;
         } else if (r.isPartial) {
-            const missingAmt = Math.round((r.required - r.available) * 100) / 100;
+            const missingAmt = round2(r.required - r.available);
             rightText = `<span class="ing-badge partial">Thiếu ${missingAmt} ${esc(r.unit)}</span>`;
         } else {
             rightText = '<span class="ing-badge missing">Chưa có</span>';
@@ -310,13 +397,24 @@ export function renderRecipeDetail(state) {
         </div>`;
     }).join('') : '<p>Chưa có hướng dẫn chi tiết cho món này.</p>';
 
+    const kcalMeta = recipe.nutrition_per_portion?.calories
+        ? ` · ${Math.round(recipe.nutrition_per_portion.calories)} kcal/người`
+        : '';
+
     box.innerHTML = `
         ${guide && guide.image_url ? `<img src="${esc(guide.image_url)}" alt="${esc(recipe.name)}" loading="lazy" style="width:100%;height:180px;object-fit:cover;border-radius:16px;margin-bottom:16px;">` : ''}
 
         <div class="recipe-hero-box" style="background: #E8F5E9; padding: 20px; border-radius: 16px; margin-bottom: 16px;">
           <span class="hero-tag" style="font-size: 12px; color: #2E7D32; font-weight: bold;">TỪ TỦ LẠNH ĐẾN BÀN ĂN</span>
           <h1 style="margin: 6px 0; font-size: 22px; color: #1B5E20;">${esc(recipe.name)}</h1>
-          <div class="hero-meta" style="color: #4F5F53; font-size: 13px;">${recipe.cook_time_minutes} phút · ${state.servings} người ăn${guide && guide.difficulty ? ' · ' + esc(guide.difficulty) : ''}</div>
+          <div class="hero-meta" style="color: #4F5F53; font-size: 13px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <span>${recipe.cook_time_minutes} phút${kcalMeta}${guide && guide.difficulty ? ' · ' + esc(guide.difficulty) : ''}</span>
+            <div class="qty-stepper" style="background:#fff; padding:2px 8px; border-radius:999px; border:1px solid #c8e6c9;">
+              <button type="button" class="qty-btn" data-act="servings-minus" ${state.servings <= 1 ? 'disabled' : ''} style="width:22px;height:22px;">−</button>
+              <span class="qty-val" style="min-width:auto;font-size:12px;">${state.servings} người</span>
+              <button type="button" class="qty-btn" data-act="servings-plus" style="width:22px;height:22px;">+</button>
+            </div>
+          </div>
         </div>
 
         <div class="detail-section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
@@ -338,10 +436,15 @@ export function renderRecipeDetail(state) {
         ${missingRows.length > 0 ? `
         <div class="missing-box">
           <div class="missing-box-title">Nguyên liệu còn thiếu (${missingRows.length})</div>
-          <div class="missing-box-items">${missingRows.map(m => esc(m.name)).join(', ')}</div>
-          <button type="button" class="btn-find-ing" data-act="find-store" data-missing="${esc(missingRows.map(m => m.name).join(', '))}">
-            Tìm nguyên liệu gần nhất
-          </button>
+          <div class="missing-box-items">${missingRows.map(m => `${esc(m.name)} (${round2(m.required - m.available)} ${esc(m.unit)})`).join(', ')}</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button type="button" class="btn-find-ing" data-act="add-to-shopping">
+              ${state.addedMissingFeedback ? '✓ Đã thêm vào Danh sách đi chợ' : '+ Thêm vào danh sách đi chợ'}
+            </button>
+            <button type="button" class="btn-find-ing" style="background:#fff;color:#1b6b3a;border:1px solid #1b6b3a;" data-act="find-store" data-missing="${esc(missingRows.map(m => m.name).join(', '))}">
+              Tìm nơi mua gần nhất
+            </button>
+          </div>
         </div>` : ''}
 
         <div class="cook-prep-box">
@@ -399,16 +502,33 @@ export function openLocationModal(missingText) {
 
     grid.innerHTML = presets.map(p => `
         <button type="button" class="store-btn" data-store="${esc(p.id)}">
-          <span>${esc(p.name)}</span>
+          <span>${esc(p.icon || '')} ${esc(p.name)}</span>
         </button>
     `).join('');
 
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
 
-    // Chặn gọi GPS/vị trí trên điện thoại theo yêu cầu test
     if (gpsStatus) {
-        gpsStatus.textContent = 'Đang tạm tắt định vị GPS khi kiểm thử trên điện thoại.';
+        if (!isGeolocationSupported()) {
+            gpsStatus.textContent = 'Thiết bị không hỗ trợ GPS, vẫn có thể mở tìm kiếm Google Maps theo khu vực.';
+        } else if (cachedCoords) {
+            gpsStatus.textContent = `Đã xác định vị trí GPS (${cachedCoords.latitude.toFixed(4)}, ${cachedCoords.longitude.toFixed(4)}).`;
+        } else {
+            gpsStatus.textContent = 'Đang xác định vị trí GPS của bạn...';
+            requestUserLocation({ enableHighAccuracy: false, timeout: 5000, maximumAge: 300000 })
+                .then(coords => {
+                    cachedCoords = coords;
+                    if (gpsStatus) {
+                        gpsStatus.textContent = `Đã xác định vị trí GPS (${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)}).`;
+                    }
+                })
+                .catch(err => {
+                    if (gpsStatus) {
+                        gpsStatus.textContent = err?.message || 'Không lấy được GPS, bấm chọn cửa hàng để tìm trên Google Maps.';
+                    }
+                });
+        }
     }
 }
 
@@ -420,7 +540,7 @@ export function closeLocationModal() {
 }
 
 export function handleStoreClick(storeId) {
-    const url = getStoreSearchUrl(storeId, null);
+    const url = getStoreSearchUrl(storeId, cachedCoords);
     openMapsUrl(url);
 }
 
@@ -431,7 +551,8 @@ function getCurrentPlannedUsages(state) {
         ingredient_id: r.id,
         name: r.name,
         amount: r.planned,
-        available: r.available
+        available: r.available,
+        remaining_days: r.remaining_days
     }));
 }
 
@@ -454,16 +575,45 @@ export function onDetailClick(e, state) {
     }
     if (act === 'find-store') return openLocationModal(btn.dataset.missing || '');
 
+    if (act === 'add-to-shopping') {
+        const recipe = state.recipes.find(r => r.id === state.currentRecipeId);
+        if (!recipe) return;
+        const rows = getEffectiveRecipeRows(recipe, listFridgeItems(), state);
+        const missingPayload = rows
+            .filter(r => !r.isEnough)
+            .map(r => ({
+                ingredient_id: r.id,
+                missing_amount: Math.max(0, round2(r.required - r.available))
+            }))
+            .filter(m => m.missing_amount > 0);
+        addMissingIngredientsFromRecipe(
+            { ...recipe, missing_ingredients: missingPayload },
+            state.catalog
+        );
+        state.addedMissingFeedback = true;
+        return renderRecipeDetail(state);
+    }
+
+    if (act === 'servings-plus' || act === 'servings-minus') {
+        const delta = act === 'servings-plus' ? 1 : -1;
+        state.servings = Math.max(1, Math.min(20, (Number(state.servings) || 2) + delta));
+        state.customUsage = {};
+        state.addedMissingFeedback = false;
+        return renderRecipeDetail(state);
+    }
+
     if (act === 'swap-ing') {
         state.ingredientSwaps[btn.dataset.orig] = btn.dataset.sub;
         delete state.customUsage[btn.dataset.orig];
         delete state.customUsage[btn.dataset.sub];
+        state.addedMissingFeedback = false;
         return renderRecipeDetail(state);
     }
     if (act === 'undo-swap') {
         const prevSub = state.ingredientSwaps[btn.dataset.orig];
         if (prevSub) delete state.customUsage[prevSub];
         delete state.ingredientSwaps[btn.dataset.orig];
+        state.addedMissingFeedback = false;
         return renderRecipeDetail(state);
     }
 
@@ -482,7 +632,7 @@ export function onDetailClick(e, state) {
         const delta = getStepDelta(btn.dataset.unit) * (act === 'qty-plus' ? 1 : -1);
         const row = getCurrentPlannedUsages(state).find(u => u.ingredient_id === ingId);
         const current = row ? row.amount : 0;
-        let nextVal = Math.max(0, Math.round((current + delta) * 100) / 100);
+        let nextVal = Math.max(0, round2(current + delta));
         if (state.usageMode === 'fridge' && row) {
             nextVal = Math.min(row.available, nextVal);
         }
@@ -523,13 +673,32 @@ export function onDetailClick(e, state) {
     if (act === 'complete-cook') {
         let updatedCount = 0;
         let removedCount = 0;
+        const recipe = state.recipes.find(r => r.id === state.currentRecipeId);
+        const usages = getCurrentPlannedUsages(state).filter(u => u.amount > 0);
         try {
-            const usages = getCurrentPlannedUsages(state).filter(u => u.amount > 0);
             const res = deductFridgeIngredients(usages, state.catalog);
             updatedCount = res.updatedCount;
             removedCount = res.removedCount;
         } catch (err) {
             console.error('Lỗi khi trừ nguyên liệu tủ lạnh:', err);
+        }
+
+        // Ghi nhận sự kiện nấu ăn vào activityLogService (phục vụ habitScoring & weeklyReportService)
+        if (recipe) {
+            try {
+                const matchedSugg = (state.lastSuggestions || []).find(s => s.recipe_id === recipe.id);
+                const urgentIds = usages
+                    .filter(u => u.remaining_days !== null && u.remaining_days <= 2)
+                    .map(u => u.ingredient_id);
+                logCookEvent({
+                    recipe_id: recipe.id,
+                    weatherCategory: state.weather?.tag || null,
+                    from_suggestion: Boolean(matchedSugg),
+                    urgent_ingredient_ids: urgentIds
+                });
+            } catch (err) {
+                console.warn('Không thể ghi log nấu ăn:', err);
+            }
         }
 
         stopActiveCookingTimer(state);
