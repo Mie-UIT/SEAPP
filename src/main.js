@@ -47,6 +47,8 @@ import {
 import { renderSummary, setSummaryDemoStatus } from './ui/summaryUI.js';
 import { bindSettingsEvents } from './ui/settingsUI.js';
 import { refreshWeatherContext } from './ui/contextHelper.js';
+import { bindAuthEvents, openAccountScreen } from './ui/authUI.js';
+import { scheduleCloudSync } from './services/cloudSyncService.js';
 
 // Cấu hình kết nối Push Server (server/index.js)
 const PUSH_SERVER_URL = 'http://localhost:3001';
@@ -244,6 +246,7 @@ function hookNavigation() {
 function refreshFridgeAndNotifications() {
     renderDashboard(state);
     setupAndSyncNotifications(false);
+    scheduleCloudSync();
 }
 
 function bindEvents() {
@@ -372,6 +375,11 @@ function bindEvents() {
     bindMealPlanEvents(state);
     bindShoppingEvents(state, refreshFridgeAndNotifications);
 
+    $('btn-open-account')?.addEventListener('click', () => {
+        const activeScreen = document.querySelector('.screen.active')?.id || 'dashboard-screen';
+        openAccountScreen(activeScreen);
+    });
+
     $('btn-open-settings')?.addEventListener('click', () => {
         const activeScreen = document.querySelector('.screen.active')?.id || 'dashboard-screen';
         openProfileScreen(activeScreen);
@@ -384,6 +392,16 @@ function bindEvents() {
         renderMealPlan(state);
         renderSummary(state);
         await setupAndSyncNotifications(true);
+        scheduleCloudSync();
+    });
+
+    bindAuthEvents(() => {
+        ensureMealPlanState(state, true);
+        renderDashboard(state);
+        renderRecipes(state);
+        renderMealPlan(state);
+        renderShoppingList(state);
+        renderSummary(state);
     });
 }
 

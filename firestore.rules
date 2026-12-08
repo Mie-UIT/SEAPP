@@ -1,0 +1,121 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structures:
+    //
+    // Collection: users
+    // Document ID: {userId} (must match Firebase Auth request.auth.uid)
+    // Fields (SmartBếp synced state):
+    //   - updated_at: timestamp | ISO 8601 string (required, max 64 chars if string) - last sync time
+    //   - fridge_items: list (optional, max 500 items) - user's fridge inventory items
+    //   - user_settings: map (optional, max 50 keys) - user's profile, default_servings, reminders
+    //   - activity_log: list (optional, max 2000 items) - user's add/use/discard/cook event log
+    //   - weekly_reports: list (optional, max 200 items) - weekly habit & streak reports
+    //   - shopping_list: list (optional, max 500 items) - user's shopping list items
+    //   - meal_plan: map | null (optional, max 20 keys if map) - multi-day meal plan state
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the document by path userId
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify UID hasn't been tampered with on create (when uid field is used)
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure uid field is not modified on update (when uid field is used)
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate that the document contains only the allowed top-level fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that a value is a list within size limits
+    function isValidList(val, maxSize) {
+      return val is list && val.size() <= maxSize;
+    }
+
+    // Validate that a value is a map within key-count limits
+    function isValidMap(val, maxKeys) {
+      return val is map && val.keys().size() <= maxKeys;
+    }
+
+    // Validate ISO 8601 date string format (YYYY-MM-DDTHH:MM:SS...)
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() > 0 &&
+        dateStr.size() <= 64 &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    // Validate updated_at as either a Firestore timestamp or bounded ISO 8601 string
+    function isValidUpdatedAt(val) {
+      return val is timestamp || isValidDateString(val);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in both create and update)
+    // ===============================================================
+
+    function isValidUserSyncDoc(data) {
+      let allowedFields = [
+        'fridge_items',
+        'user_settings',
+        'activity_log',
+        'weekly_reports',
+        'shopping_list',
+        'meal_plan',
+        'updated_at'
+      ];
+      return hasOnlyAllowedFields(allowedFields) &&
+        'updated_at' in data &&
+        isValidUpdatedAt(data.updated_at) &&
+        (!('fridge_items' in data) || isValidList(data.fridge_items, 500)) &&
+        (!('user_settings' in data) || isValidMap(data.user_settings, 50)) &&
+        (!('activity_log' in data) || isValidList(data.activity_log, 2000)) &&
+        (!('weekly_reports' in data) || isValidList(data.weekly_reports, 200)) &&
+        (!('shopping_list' in data) || isValidList(data.shopping_list, 500)) &&
+        (!('meal_plan' in data) || data.meal_plan == null || isValidMap(data.meal_plan, 20));
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Private per-user SmartBếp synced state
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserSyncDoc(request.resource.data);
+      allow update: if isOwner(userId) && isValidUserSyncDoc(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
