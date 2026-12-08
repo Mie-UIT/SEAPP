@@ -94,7 +94,9 @@ function computeShoppingRows(state) {
       needed_amount: entry.needed_amount,
       from_fridge_amount: entry.from_fridge_amount,
       missing_amount: entry.missing_amount,
-      shopItemIds: []
+      shopItemIds: [],
+      days: entry.days,
+      fridge_expired_before_use: entry.fridge_expired_before_use
     });
   });
 
@@ -119,7 +121,9 @@ function computeShoppingRows(state) {
         needed_amount: Math.round((fridgeAmt + missingAmt) * 100) / 100,
         from_fridge_amount: fridgeAmt,
         missing_amount: missingAmt,
-        shopItemIds: [it.id]
+        shopItemIds: [it.id],
+        days: [],
+        fridge_expired_before_use: false
       });
     }
   });
@@ -215,7 +219,10 @@ export function renderShoppingList(state) {
 
         const leadingHtml = isCovered
           ? `<span class="shop-covered-icon" aria-label="Đã đủ">${CHECK_GREEN_SVG}</span>`
-          : `<button type="button" class="shop-checkbox ${isChecked ? 'checked' : ''}" data-act="toggle-check" data-key="${esc(r.key)}" aria-label="Chọn ${esc(r.name)}">${isChecked ? CHECK_WHITE_SVG : ''}</button>`;
+          : `<button type="button" class="shop-checkbox ${isChecked ? 'checked' : ''}" data-act="toggle-check" data-key="${esc(r.key)}" aria-label="${isChecked ? 'Bỏ chọn' : 'Chọn'} ${esc(r.name)}" aria-pressed="${isChecked ? 'true' : 'false'}">${isChecked ? CHECK_WHITE_SVG : ''}</button>`;
+        const expiryNote = !isCovered && r.fridge_expired_before_use
+          ? '<small class="shop-expiry-note">Lượng đang có sẽ hết hạn trước ngày nấu; mua gần ngày dùng.</small>'
+          : '';
 
         const buyHtml = isCovered
           ? `<span class="shop-buy-dash">-</span>`
@@ -225,7 +232,10 @@ export function renderShoppingList(state) {
           <div class="shop-table-row">
             <div class="shop-col-ing">
               ${leadingHtml}
-              <span class="shop-ing-name ${isChecked ? 'checked' : ''}">${r.ingredient_id ? esc(r.name) : r.name}</span>
+              <div class="shop-ing-copy">
+                <span class="shop-ing-name ${isChecked ? 'checked' : ''}">${r.ingredient_id ? esc(r.name) : r.name}</span>
+                ${expiryNote}
+              </div>
             </div>
             <span class="shop-col-num">${esc(formatQty(r.needed_amount, r.unit))}</span>
             <span class="shop-col-num">${esc(formatQty(r.from_fridge_amount, r.unit))}</span>
@@ -322,6 +332,7 @@ export function bindShoppingEvents(state, onFridgeUpdated) {
     }
 
     if (act === 'commit-purchased') {
+      if (actBtn.disabled) return;
       const { rows } = computeShoppingRows(state);
       const selectedRows = rows.filter(r => r.missing_amount > 0 && shopState.checkedKeys.has(r.key));
 
@@ -331,36 +342,46 @@ export function bindShoppingEvents(state, onFridgeUpdated) {
         return;
       }
 
+      actBtn.disabled = true;
+      actBtn.setAttribute('aria-busy', 'true');
+      const labelEl = actBtn.querySelector('span');
+      if (labelEl) labelEl.textContent = 'Đang thêm vào tủ...';
+
       let addedCount = 0;
+      let failedCount = 0;
       selectedRows.forEach(row => {
-        if (row.ingredient_id) {
-          addFridgeItem({
-            ingredient_id: row.ingredient_id,
-            name: row.name,
-            amount: row.missing_amount,
-            unit: row.unit,
-            merge_if_exists: true
-          }, state.catalog || []);
+        try {
+          if (row.ingredient_id) {
+            addFridgeItem({
+              ingredient_id: row.ingredient_id,
+              name: row.name,
+              amount: row.missing_amount,
+              unit: row.unit
+            }, state.catalog || []);
+          } else {
+            addFridgeItem({
+              name: row.name,
+              amount: row.missing_amount,
+              unit: row.unit,
+              is_leftover: false
+            }, state.catalog || []);
+          }
           addedCount += 1;
-        } else {
-          addFridgeItem({
-            name: row.name,
-            amount: row.missing_amount,
-            unit: row.unit,
-            is_leftover: false
-          }, state.catalog || []);
-          addedCount += 1;
+
+          // Đánh dấu đã mua trong shoppingListService nếu có bản ghi tương ứng (không thêm trùng vào tủ)
+          (row.shopItemIds || []).forEach(id => {
+            togglePurchased(id, { addToFridge: false });
+          });
+          shopState.checkedKeys.delete(row.key);
+        } catch (err) {
+          failedCount += 1;
+          console.error(`Không thể thêm "${row.name}" vào tủ lạnh:`, err);
         }
-
-        // Đánh dấu đã mua trong shoppingListService nếu có bản ghi tương ứng (không thêm trùng vào tủ)
-        (row.shopItemIds || []).forEach(id => {
-          togglePurchased(id, { addToFridge: false });
-        });
-
-        shopState.checkedKeys.delete(row.key);
       });
 
-      shopState.statusMessage = `Đã thêm ${addedCount} nguyên liệu vừa mua vào tủ lạnh!`;
+      shopState.statusMessage = failedCount > 0
+        ? `Đã thêm ${addedCount} món; ${failedCount} món chưa thể lưu do dữ liệu đơn vị không hợp lệ.`
+        : `Đã thêm ${addedCount} nguyên liệu vừa mua vào tủ lạnh!`;
       renderDashboard(state);
       if (typeof onFridgeUpdated === 'function') onFridgeUpdated();
       renderShoppingList(state);

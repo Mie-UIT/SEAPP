@@ -82,13 +82,25 @@ export function buildWeeklyShoppingList({
     // Tủ mô phỏng (bản sao, không sửa fridge gốc)
     const stock = new Map();
     for (const [ingredientId, item] of Object.entries(fridge ?? {})) {
-        const amount = item?.amount;
-        if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) continue;
-        const remainingDays = item.remaining_days;
-        stock.set(ingredientId, {
-            remaining: amount,
-            remaining_days: typeof remainingDays === 'number' && !Number.isNaN(remainingDays) ? remainingDays : Infinity
-        });
+          const lots = Array.isArray(item?.lots)
+              ? item.lots
+                  .filter(lot => typeof lot?.amount === 'number' && Number.isFinite(lot.amount) && lot.amount > 0)
+                  .map(lot => ({
+                      remaining: lot.amount,
+                      remaining_days: typeof lot.remaining_days === 'number' && !Number.isNaN(lot.remaining_days)
+                          ? lot.remaining_days
+                          : Infinity
+                  }))
+              : [{
+                  remaining: item?.amount,
+                  remaining_days: typeof item?.remaining_days === 'number' && !Number.isNaN(item.remaining_days)
+                      ? item.remaining_days
+                      : Infinity
+              }];
+          const validLots = lots
+              .filter(lot => typeof lot.remaining === 'number' && Number.isFinite(lot.remaining) && lot.remaining > 0)
+              .sort((a, b) => a.remaining_days - b.remaining_days);
+          if (validLots.length > 0) stock.set(ingredientId, { lots: validLots });
     }
 
     const items = new Map(); // ingredient_id -> tổng hợp
@@ -126,9 +138,18 @@ export function buildWeeklyShoppingList({
 
         for (const [ingredientId, need] of dayNeeds) {
             const lot = stock.get(ingredientId);
-            const usable = lot && lot.remaining_days >= day ? lot.remaining : 0;
+            const usableLots = lot
+                ? lot.lots.filter(stockLot => stockLot.remaining_days >= day && stockLot.remaining > EPSILON)
+                : [];
+            const usable = usableLots.reduce((sum, stockLot) => sum + stockLot.remaining, 0);
             const fromFridge = Math.min(usable, need);
-            if (lot && fromFridge > 0) lot.remaining -= fromFridge;
+            let remainingToUse = fromFridge;
+            for (const stockLot of usableLots) {
+                if (remainingToUse <= EPSILON) break;
+                const used = Math.min(stockLot.remaining, remainingToUse);
+                stockLot.remaining = round2(stockLot.remaining - used);
+                remainingToUse = round2(remainingToUse - used);
+            }
             const missing = need - fromFridge;
 
             let item = items.get(ingredientId);
@@ -142,7 +163,9 @@ export function buildWeeklyShoppingList({
             if (missing > EPSILON) {
                 item.missing += missing;
                 item.days.add(day);
-                if (lot && lot.remaining_days < day && lot.remaining > EPSILON) item.expired = true;
+                if (lot && lot.lots.some(stockLot =>
+                    stockLot.remaining_days < day && stockLot.remaining > EPSILON
+                )) item.expired = true;
             }
         }
     }
