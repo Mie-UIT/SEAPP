@@ -276,6 +276,15 @@ export function closeWeekIfNeeded(now = new Date(), options = {}) {
   }
 
   const report = buildWeeklyReport(prevMonday, options);
+
+  // Nếu tuần trước người dùng chưa hề dùng app (không có lô hết hạn & không có lượt nấu nào) -> không chốt tuần rỗng
+  const hasAnyActivity =
+    (report.total_lots || 0) > 0 ||
+    (report.saved_by_suggestion?.cook_count || 0) > 0;
+  if (!hasAnyActivity) {
+    return null;
+  }
+
   history.push(report);
   writeReports(history);
   return report;

@@ -78,7 +78,7 @@ body {
 /* Thẻ thống kê (Cards) */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
   margin-top: 16px;
 }
@@ -2675,4 +2675,105 @@ body {
 
 .settings-icon-btn svg {
   display: block;
+}
+
+.app-header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+
+/* Chỉ xếp ngang ở màn hình có nút icon bên phải (ví dụ Tủ lạnh của tôi) */
+.app-header:has(.header-text-group),
+.app-header.header-with-action {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.header-text-group {
+  flex: 1;
+  min-width: 0;
+}
+.stat-card.expired {
+  background-color: #EAECEB !important;
+  color: #424A45 !important;
+}
+
+.stat-card.expired .sub {
+  color: #6B756E !important;
+}
+
+.stats-grid {
+  gap: 8px;
+}
+
+.stats-grid .stat-card {
+  padding: 12px 8px;
+  min-width: 0;
+}
+
+.stats-grid .stat-card .label {
+  white-space: nowrap;
+  font-size: 11px;
+}
+/* Thẻ tóm tắt Tổng kết tuần trên Dashboard */
+.dash-summary-widget {
+  margin-top: 12px;
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #FFFFFF;
+  cursor: pointer;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+
+.dash-summary-widget:active {
+  transform: scale(0.98);
+}
+
+.dash-summary-widget.theme-green { background: #2E7D32; }
+.dash-summary-widget.theme-slate { background: #536156; }
+.dash-summary-widget.theme-red   { background: #B32318; }
+.dash-summary-widget.theme-amber { background: #7A6305; }
+
+.dash-summary-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dash-summary-mascot {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+}
+
+.dash-summary-tag {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.88;
+}
+
+.dash-summary-info h4 {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 1px 0 2px;
+  color: #FFFFFF;
+}
+
+.dash-summary-info p {
+  font-size: 12px;
+  opacity: 0.9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

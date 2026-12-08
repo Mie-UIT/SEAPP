@@ -6,7 +6,7 @@
   <title>SmartBếp - Bếp nhà - Ăn ngon, bớt lãng phí</title>
 
   <link rel="manifest" href="./public/manifest.json">
-  <link rel="apple-touch-icon" href="./public/icon/test_icon.jpg">
+  <link rel="apple-touch-icon" href="./public/icon/cat_icon.png">
   <meta name="theme-color" content="#2E7D32">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -23,26 +23,31 @@
     <div id="dashboard-screen" class="screen active">
       <div class="content-scroll">
         <div class="app-header">
-          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
-            <div>
-              <span class="subtitle">Bếp nhà · Ăn ngon, bớt lãng phí</span>
-              <h1>Tủ lạnh của tôi</h1>
-            </div>
-            <button type="button" id="btn-open-settings" class="settings-icon-btn" aria-label="Hồ sơ của bạn" title="Hồ sơ của bạn">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 2C6.477 2 2 6.477 2 12C2 17.523 6.477 22 12 22C17.523 22 22 17.523 22 12C22 6.477 17.523 2 12 2Z" stroke="#2E7D32" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M4.271 18.346C4.271 18.346 6.5 15.5 12 15.5C17.5 15.5 19.73 18.346 19.73 18.346M12 12C12.7956 12 13.5587 11.6839 14.1213 11.1213C14.6839 10.5587 15 9.79565 15 9C15 8.20435 14.6839 7.44129 14.1213 6.87868C13.5587 6.31607 12.7956 6 12 6C11.2043 6 10.4413 6.31607 9.87868 6.87868C9.31607 7.44129 9 8.20435 9 9C9 9.79565 9.31607 10.5587 9.87868 11.1213C10.4413 11.6839 11.2043 12 12 12Z" stroke="#2E7D32" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </button>
+          <div class="header-text-group">
+            <span class="subtitle">BẾP NHÀ · ĂN NGON, BỚT LÃNG PHÍ</span>
+            <h1>Tủ lạnh của tôi</h1>
+            <p id="fridge-summary">9 nguyên liệu · 3 sắp hết hạn</p>
           </div>
-          <p id="fridge-summary">0 nguyên liệu · 0 sắp hết hạn</p>
+
+          <button type="button" id="btn-open-settings" class="settings-icon-btn" aria-label="Hồ sơ của bạn" title="Hồ sơ của bạn">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2C6.477 2 2 6.477 2 12C2 17.523 6.477 22 12 22C17.523 22 22 17.523 22 12C22 6.477 17.523 2 12 2Z" stroke="#2E7D32" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4.271 18.346C4.271 18.346 6.5 15.5 12 15.5C17.5 15.5 19.73 18.346 19.73 18.346M12 12C12.7956 12 13.5587 11.6839 14.1213 11.1213C14.6839 10.5587 15 9.79565 15 9C15 8.20435 14.6839 7.44129 14.1213 6.87868C13.5587 6.31607 12.7956 6 12 6C11.2043 6 10.4413 6.31607 9.87868 6.87868C9.31607 7.44129 9 8.20435 9 9C9 9.79565 9.31607 10.5587 9.87868 11.1213C10.4413 11.6839 11.2043 12 12 12Z" stroke="#2E7D32" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
         </div>
 
-        <div class="stats-grid">
+        <!-- 4 ô thống kê xếp đều 1 hàng ngang -->
+        <div class="stats-grid stats-grid-4">
+          <div class="stat-card expired">
+            <span class="number" id="stat-expired">0</span>
+            <span class="label">Hết hạn</span>
+            <span class="sub">Cần bỏ</span>
+          </div>
           <div class="stat-card red">
             <span class="number" id="stat-red">0</span>
             <span class="label">Sắp hết hạn</span>
-            <span class="sub">&le; 2 ngày</span>
+            <span class="sub">≤ 2 ngày</span>
           </div>
           <div class="stat-card yellow">
             <span class="number" id="stat-yellow">0</span>
@@ -65,6 +70,20 @@
               <p id="banner-desc"></p>
             </div>
             <span>➔</span>
+          </div>
+
+          <div id="dashboard-summary-card" class="dash-summary-widget" style="display: none;" onclick="window.showScreen('summary-screen')">
+            <div class="dash-summary-left">
+              <div id="dash-summary-mascot" class="dash-summary-mascot"></div>
+              <div class="dash-summary-info">
+                <span id="dash-summary-tag" class="dash-summary-tag">TUẦN ĐẦU</span>
+                <h4 id="dash-summary-title">Chào mừng!</h4>
+                <p id="dash-summary-sub">0/0 lô · Tiết kiệm 0đ</p>
+              </div>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
           </div>
 
           <div class="section-title">
@@ -126,7 +145,7 @@
       <div id="installBanner" class="install-banner" role="region" aria-label="Cài đặt ứng dụng" hidden>
         <div class="install-banner-left">
           <div class="install-banner-badge">
-            <img src="./public/icon/test_icon.jpg" alt="SmartBếp" class="install-banner-icon" />
+            <img src="./public/icon/cat_icon.png" alt="SmartBếp" class="install-banner-icon" />
           </div>
           <div class="install-banner-text">
             <strong id="installBannerTitle">SmartBếp trên màn hình chính</strong>

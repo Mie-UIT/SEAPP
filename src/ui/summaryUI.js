@@ -90,17 +90,17 @@ function buildSummaryModel(state = {}) {
   const targetKcal = getSafeTargetKcal();
   const avgKcal = computeAvgCookKcal(currentReport.week_start, currentReport.week_end, recipes);
 
-  let status;
+let status;
   if (demoStatusOverride) {
     status = demoStatusOverride;
-  } else if (history.length === 0 && totalBatches === 0 && currentReport.saved_by_suggestion.cook_count === 0) {
+  } else if (currentReport.passed_threshold) {
+    status = 'green';
+  } else if (history.length === 0) {
     status = 'first';
-  } else if (history.length > 0) {
-    status = streak.status;
+  } else if (currentReport.is_rest_week) {
+    status = streak.status === 'paused' ? 'paused' : 'rest';
   } else {
-    status = currentReport.is_rest_week
-      ? 'rest'
-      : (currentReport.passed_threshold ? 'green' : 'red');
+    status = 'red';
   }
 
   const prevClosed = history.length > 0 ? history[history.length - 1] : null;
@@ -127,7 +127,7 @@ function buildSummaryModel(state = {}) {
 
   return {
     status,
-    streakWeeks: streak.current_streak || 0,
+    streakWeeks: (streak.current_streak || 0) + (currentReport.passed_threshold ? 1 : 0),
     bestStreak: streak.best_streak || 0,
     weekRange: formatRangeShort(currentReport.week_start, currentReport.week_end, true),
     savedBatches,
