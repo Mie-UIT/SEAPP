@@ -90,6 +90,33 @@ test('buildWeeklyShoppingList: hạn dùng đúng bằng ngày cần thì vẫn 
   assert.equal(list.find(item => item.ingredient_id === 'morning_glory'), undefined);
 });
 
+test('buildWeeklyShoppingList: lô mới mua được tính riêng với lô cũ sắp hết hạn', () => {
+  const customPlan = {
+    days: [{ day: 3, meals: [meal(2, 'bo-nuong')] }]
+  };
+  const fridge = {
+    beef: {
+      amount: 300,
+      remaining_days: 1,
+      lots: [
+        { amount: 100, remaining_days: 1 },
+        { amount: 200, remaining_days: 7 }
+      ]
+    }
+  };
+
+  const list = buildWeeklyShoppingList({
+    plan: customPlan,
+    fridge,
+    recipes: recipes(),
+    includeCovered: true
+  });
+
+  assert.equal(list[0].ingredient_id, 'beef');
+  assert.equal(list[0].from_fridge_amount, 100);
+  assert.equal(list[0].missing_amount, 0);
+});
+
 test('buildWeeklyShoppingList: chỉ tính các ngày được chọn', () => {
   const only3 = byId(buildWeeklyShoppingList({ plan: plan(), selectedDays: [3], recipes: recipes() }));
 
