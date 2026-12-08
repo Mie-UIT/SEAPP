@@ -2777,3 +2777,178 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* ================= SPLASH SCREEN MIAUCOOK (FULL) ================= */
+.splash-overlay {
+  position: absolute;
+  inset: 0;
+  background-color: #F7F9F4;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  transition: opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1),
+              transform 0.6s cubic-bezier(0.25, 1, 0.5, 1),
+              visibility 0.6s;
+  pointer-events: all;
+}
+
+.splash-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.splash-icon-box {
+  width: 120px;
+  height: 120px;
+  border-radius: 30px;
+  box-shadow: 0 10px 26px rgba(46, 125, 50, 0.16);
+  animation: squirclePop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.miau-svg {
+  display: block;
+  width: 120px;
+  height: 120px;
+}
+
+.splash-brand {
+  margin-top: 16px;
+  font-size: 24px;
+  font-weight: 800;
+  color: #2E7D32;
+  font-family: 'Inter', sans-serif;
+  animation: brandFadeIn 0.5s 0.45s cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+/* Chuyển động từng bộ phận SVG (dùng animation-fill-mode: both để không bị kẹt ở opacity: 0) */
+.anim-bg-circle {
+  transform-origin: 500px 525px;
+  animation: circleGrow 0.45s 0.1s ease-out both;
+}
+
+.anim-body,
+.anim-head {
+  animation: catPopUp 0.5s 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.anim-ear-left {
+  transform-origin: 350px 440px;
+  animation: earLeftWiggle 0.65s 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.anim-ear-right {
+  transform-origin: 650px 440px;
+  animation: earRightWiggle 0.65s 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.anim-hat {
+  transform-origin: 495px 360px;
+  animation: hatDropBounce 0.65s 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.anim-left-arm {
+  transform-origin: 350px 850px;
+  animation: forkWave 0.7s 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.anim-right-arm {
+  transform-origin: 650px 850px;
+  animation: spoonWave 0.7s 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.anim-spark-left {
+  transform-origin: 250px 542px;
+  animation: sparkTwinkle 0.85s 0.6s ease-in-out both;
+}
+
+.anim-spark-right {
+  transform-origin: 750px 542px;
+  animation: sparkTwinkle 0.85s 0.65s ease-in-out both;
+}
+
+/* ================= KEYFRAMES ================= */
+@keyframes squirclePop {
+  0% { transform: scale(0.35); opacity: 0; }
+  70% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes brandFadeIn {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes circleGrow {
+  0% { transform: scale(0.5); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes catPopUp {
+  0% { opacity: 0; transform: translateY(120px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes earLeftWiggle {
+  0% { opacity: 0; transform: translateY(80px) rotate(12deg); }
+  60% { opacity: 1; transform: translateY(0) rotate(-8deg); }
+  80% { transform: rotate(4deg); }
+  100% { opacity: 1; transform: rotate(0deg); }
+}
+
+@keyframes earRightWiggle {
+  0% { opacity: 0; transform: translateY(80px) rotate(-12deg); }
+  60% { opacity: 1; transform: translateY(0) rotate(8deg); }
+  80% { transform: rotate(-4deg); }
+  100% { opacity: 1; transform: rotate(0deg); }
+}
+
+@keyframes hatDropBounce {
+  0% { opacity: 0; transform: translateY(-160px) scale(0.75) rotate(-8deg); }
+  65% { opacity: 1; transform: translateY(16px) scale(1.05) rotate(3deg); }
+  85% { transform: translateY(-8px) scale(0.98) rotate(-1deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+}
+
+@keyframes forkWave {
+  0% { opacity: 0; transform: translateY(140px) rotate(-18deg); }
+  60% { opacity: 1; transform: translateY(0) rotate(10deg); }
+  80% { transform: rotate(-5deg); }
+  100% { opacity: 1; transform: rotate(0deg); }
+}
+
+@keyframes spoonWave {
+  0% { opacity: 0; transform: translateY(140px) rotate(18deg); }
+  60% { opacity: 1; transform: translateY(0) rotate(-10deg); }
+  80% { transform: rotate(5deg); }
+  100% { opacity: 1; transform: rotate(0deg); }
+}
+
+@keyframes sparkTwinkle {
+  0% { opacity: 0; transform: scale(0) rotate(-20deg); }
+  45% { opacity: 1; transform: scale(1.25) rotate(10deg); }
+  75% { opacity: 0.9; transform: scale(1) rotate(0deg); }
+  100% { opacity: 0; transform: scale(0.5); }
+}
+
+/* ================= TRANSITION VÀO DASHBOARD ================= */
+.splash-overlay.fade-out {
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.dashboard-loading .content-scroll {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.65s cubic-bezier(0.25, 1, 0.5, 1),
+              transform 0.65s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.screen.active:not(.dashboard-loading) .content-scroll {
+  opacity: 1;
+  transform: translateY(0);
+}

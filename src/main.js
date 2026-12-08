@@ -446,3 +446,27 @@ async function init() {
 }
 
 init();
+// ================= HIỆU ỨNG SPLASH SCREEN KHI MỞ APP =================
+function runAppSplashTransition() {
+  const splash = document.getElementById('app-splash');
+  const dashboard = document.getElementById('dashboard-screen');
+  if (!splash) return;
+
+  setTimeout(() => {
+    splash.classList.add('fade-out');
+
+    setTimeout(() => {
+      if (dashboard) dashboard.classList.remove('dashboard-loading');
+    }, 150);
+
+    setTimeout(() => {
+      splash.style.display = 'none';
+    }, 600);
+  }, 1800);
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', runAppSplashTransition);
+} else {
+  runAppSplashTransition();
+}
