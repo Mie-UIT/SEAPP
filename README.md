@@ -1,68 +1,101 @@
 ![UIT](https://img.shields.io/badge/from-UIT%20VNUHCM-blue?style=for-the-badge&link=https%3A%2F%2Fwww.uit.edu.vn%2F)
 
-# 🍳 SmartBếp
+# SmartBếp
 
-**"Smart Fridge Management – Eat Well, Waste Less"**
+**Home Kitchen · Eat Well, Waste Less**
 
-## 1. Problem Statement & Product Vision
+SmartBếp is a web application for managing fridge inventory, recommending recipes, and planning weekly meals and grocery shopping. Built with vanilla HTML, CSS, and JavaScript, it can be installed on your home screen as a Progressive Web App (PWA).
 
-Every day, millions of families and students face the recurring dilemma of "What to eat today?" while completely forgetting the ingredients buried deep in their refrigerators. Consequently, a massive amount of expired food is thrown away, causing financial loss and negative environmental impacts.
+## Features
 
-**SmartBếp** is a comprehensive kitchen assistant built as a Progressive Web App (PWA). More than just a simple digital notepad, it is an intelligent system that analyzes your current ingredient inventory to make optimal consumption decisions: recommending recipes based on available ingredients and prioritizing the "rescue" of foods that are about to expire.
+- **Fridge Management:** Add, edit, and delete ingredients with custom units, quantities, and expiration dates, and mark leftovers. Items are grouped by expiration urgency so you can prioritize what to use first.
+- **Recipe Recommendations:** Suggests dishes based on available ingredients, ingredient match ratio, time of day, and items nearing expiration. Weather-based suggestions can also be included when connected to the weather service.
+- **Recipe Details & Cooking Mode:** View ingredients, scale servings, follow cooking instructions, add missing ingredients to your shopping list, and use built-in cooking timers.
+- **7-Day Meal Plan:** Generate and customize a weekly meal schedule.
+- **Weekly Shopping List:** Automatically compiles items to buy based on your meal plan and current fridge stock, tracks purchased items, and shows estimated costs when pricing data is available.
+- **Weekly Summary:** View reports on your ingredient usage and cooking habits.
+- **Nutrition Profile:** Enter basic details, activity level, and goals to view your estimated daily calorie target.
+- **Expiration Reminders & PWA:** Supports browser notifications (when permitted), home-screen installation, and caching of core assets for offline use.
 
----
+## Prerequisites
 
-## 2. Core Feature Architecture
+- A modern web browser such as Chrome, Edge, Firefox, or Safari.
+- A local web server to serve the application files. Do not open `index.html` directly via `file://`, as the app needs HTTP/HTTPS to load JSON data and register the service worker.
+- **Optional:** Node.js LTS (Node.js 18 or higher recommended) to run a static server with `npx`, run unit tests, or start the Push Server.
 
-This foundational logic ensures the application completely and accurately solves the real-world problem before integrating advanced predictive technologies.
+## Installation & Running the App
 
-- **Flexible Inventory Management System:**
-  - Allows users to digitize their entire fridge. Each ingredient is managed via a detailed data structure: _Name, Category (Meat, Vegetables, Spices...), Quantity, Unit, and Expiration Date_.
-  - Features visual alerts (red/yellow warnings) for foods with only 1-3 days of shelf life remaining.
-- **Smart Ingredient Matching:**
-  - Instead of storing lengthy cooking articles, the system analyzes the **ingredient lists** of various recipes.
-  - The algorithm scans the user's available inventory and calculates a Match Percentage to suggest dishes that can be cooked immediately without a grocery run.
-- **Anti-Waste Ranking Mechanism:**
-  - The "heart" of SmartBếp. The suggested recipe list is governed by a weight function: recipes utilizing _soon-to-expire_ ingredients receive bonus priority points, pushing them to the top of the recommendation list.
-- **Dynamic Portion Calculator:**
-  - Automatically recalculates the required ingredient quantities based on the number of servings (people eating), helping users accurately control the amount of food taken out of the fridge.
+1. Download the source code or clone the repository:
 
----
+   ```bash
+   git clone https://github.com/Mie-UIT/SEAPP.git
+   cd SEAPP
+   ```
 
-## 3. Advanced Scientific & Technological Expansion
+2. Serve the project directory using a local web server. Choose one of the following options:
+   - **VS Code:** Install the **Live Server** extension, open the project folder, right-click `index.html`, and select **Open with Live Server**.
+   - **Node.js:** From the project root directory, run:
 
-To elevate the product from a standard management app to a true AI Agent, SmartBếp is architected to integrate intelligent models in upcoming development phases:
+     ```bash
+     npx serve . -l 8000
+     ```
 
-### 3.1. Natural Language Processing (NLP)
+3. Open the address displayed by the server (e.g., `http://localhost:8000`) in your browser.
 
-- **Named Entity Recognition (NER):** Vietnamese users often input data informally. The NLP model will analyze free-text sentences like _"tủ còn 2 củ cà rốt, mớ rau muống và nửa ký ba chỉ"_ (the fridge has 2 carrots, a bunch of water spinach, and half a kilo of pork belly) to extract structured `Key-Value` pairs.
-- **Local Dialect Standardization:** Automatically converts colloquial and regional measurement units (lạng, mớ, củ, quả) into a single standard metric (grams, ml, pieces) for accurate algorithmic calculation.
+No separate build step is required. Static data files are loaded directly from `src/data/`.
 
-### 3.2. Computer Vision
+### Installing as a PWA
 
-- **Object Detection:** Integrates lightweight object detection models (e.g., YOLOv8) directly into the browser. Users simply pan their phone camera over the kitchen counter or inside the fridge, and the system will automatically bound, classify, and update 15-20 common types of vegetables and meats into the inventory without typing.
+When accessing the app over `localhost` or an HTTPS site, select **Install** if the install banner appears, or use your browser's built-in app installation option. The browser may prompt for notification permissions; you can decline and still use all core features.
 
-### 3.3. Machine Learning & Optimization
+## Expiration Reminders & Push Server (Optional)
 
-- **Vector Space Model for Recipe Suggestion:** Transforms the entire recipe ingredient list and fridge status into vector spaces. Uses Cosine Similarity to find recipes with similar "flavor profiles" or ingredient structures, allowing for automated substitute suggestions (e.g., if beef is out of stock, suggest pork for specific dishes).
-- **Simulation Model:** Builds quantitative models to prove the app's effectiveness. The system simulates a family's 30-day food consumption lifecycle to measure and demonstrate that SmartBếp's algorithm reduces food waste by up to 35%.
+In-app reminders can use local browser notifications while the app is open and permission has been granted. To try out the reminder server, open a separate terminal in the project root directory and run:
 
----
+```bash
+npm run start:push
+```
 
-## 4. Front-end & PWA Implementation
+By default, the server runs at `http://localhost:3001`. Keep this terminal running while testing integration with the app.
 
-SmartBếp strictly adheres to **Progressive Web App** standards, delivering a native app experience without demanding complex installation resources:
+> **Note:** The Push Server is currently experimental. Actual Web Push delivery is not yet integrated (the current implementation uses a no-op sender), so running the server or configuring VAPID keys will not deliver notifications when the browser is closed. See [server/README.md](./server/README.md) for available endpoints and configuration details.
 
-- **Development Environment:** Built with pure HTML, CSS, and Vanilla JavaScript, combined with a local data structure (`data.json`).
-- **Service Worker:** Acts as a proxy to cache the entire UI and ingredient database, allowing the app to launch and users to check their fridge inventory even when offline.
-- **Web App Manifest:** Fully configured with icons, theme colors, and standalone display mode. This allows judges and users to directly "Install" the app to their iOS/Android home screens via a single URL.
+## Data & Privacy
 
----
+- Fridge inventory, profile, meal plans, shopping lists, and activity history are stored in your current browser's `localStorage`; data does not automatically sync across devices.
+- Ingredient, recipe, instruction, and sample pricing data are located in `src/data/`.
+- The app may call Open-Meteo to fetch weather information. The store finder feature may open maps and request browser location access.
+- The experimental Push Server stores browser subscription details and reminder schedules locally on the machine running the server.
 
-## 5. Development Team
+## Testing
 
-- Nguyễn Thị Phương Trang - [Github](https://github.com/trangnguyen0458)
-- Lê Trần Thảo My - [Github](https://github.com/Mie-UIT)
-- Trần Diễm Quỳnh - [Github](http://github.com/dquynh123)
-- Cao Thị Thanh Trúc - [Github](https://github.com/ttruc1521)
-- Đỗ Thụy Bảo Trâm - [Github](https://github.com/rraa00)
+This project uses the built-in Node.js test runner. Run the full test suite from the project root directory:
+
+```bash
+npm test
+```
+
+## Project Structure
+
+```text
+index.html                 Application entry page
+public/                    Web App Manifest, service worker, and icons
+src/main.js                App initialization and view wiring
+src/data/                  Ingredients, recipes, cooking instructions, and pricing data
+src/services/              Business logic (fridge, recommendations, meal plan, shopping list, etc.)
+src/ui/                    Screens and UI interactions
+src/style/                 Stylesheets and layout
+server/                    Experimental Push Server and related tests
+```
+
+## Team
+
+- Nguyễn Thị Phương Trang - [GitHub](https://github.com/trangnguyen0458)
+- Lê Trần Thảo My - [GitHub](https://github.com/Mie-UIT)
+- Trần Diễm Quỳnh - [GitHub](https://github.com/dquynh123)
+- Cao Thị Thanh Trúc - [GitHub](https://github.com/ttruc1521)
+- Đỗ Thụy Bảo Trâm - [GitHub](https://github.com/rraa00)
+
+## License
+
+This project is licensed under the MIT License — see the [LICENSE](./LICENSE) file for details.
