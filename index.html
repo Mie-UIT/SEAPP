@@ -2,14 +2,15 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>SmartBếp - Quản lý tủ lạnh</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Miaucook - Bếp nhà - Ăn ngon, bớt lãng phí</title>
 
   <link rel="manifest" href="./public/manifest.json">
+  <link rel="apple-touch-icon" href="./public/icon/cat_icon.png">
   <meta name="theme-color" content="#2E7D32">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="SmartBếp">
+  <meta name="apple-mobile-web-app-title" content="Miaucook">
 
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./src/style/main.css">
@@ -17,21 +18,138 @@
 <body>
 
   <div class="mobile-container">
+    <div id="app-splash" class="splash-overlay">
+      <div class="splash-content">
+        <div class="splash-icon-box">
+          <svg class="miau-svg" viewBox="0 0 1000 1000" width="120" height="120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <clipPath id="squircleClip">
+                <rect x="0" y="0" width="1000" height="1000" rx="235" />
+              </clipPath>
+            </defs>
 
+            <g clip-path="url(#squircleClip)">
+              <!-- 1. Nền xanh squircle & vòng tròn sáng -->
+              <rect width="1000" height="1000" fill="#92CF97" />
+              <circle cx="500" cy="525" r="365" fill="#B1DFB5" class="anim-bg-circle" />
+
+              <!-- 2. Thân mèo -->
+              <g class="anim-body">
+                <ellipse cx="500" cy="955" rx="235" ry="185" fill="#FFF1DC" />
+              </g>
+
+              <!-- 3. Tai trái (SVG gốc từ Figma) -->
+              <g class="anim-ear-left">
+                <g transform="translate(222, 278) scale(0.95)">
+                  <path d="M45.1963 195.324C6.57263 101.173 1.42225 44.1074 29.7452 24.1288C80.6059 22.6236 124.122 41.2906 160.295 80.1299L45.1963 195.324Z" fill="#FFF1DC"/>
+                  <path d="M55.2933 144.324C35.9814 97.2479 34.2826 67.3659 50.1968 54.6776C78.7992 57.9036 102.617 71.4522 121.649 95.3234L55.2933 144.324Z" fill="#F8B9B9"/>
+                </g>
+              </g>
+
+              <!-- 4. Tai phải (SVG gốc từ Figma) -->
+              <g class="anim-ear-right">
+                <g transform="translate(608, 278) scale(0.95)">
+                  <path d="M133.55 195.324C172.173 101.173 177.324 44.1074 149.001 24.1288C98.1402 22.6236 54.6237 41.2906 18.4515 80.1299L133.55 195.324Z" fill="#FFF1DC"/>
+                  <path d="M123.453 144.324C142.765 97.2478 144.463 67.3658 128.549 54.6776C99.9468 57.9035 76.1295 71.4521 57.0971 95.3234L123.453 144.324Z" fill="#F8B9B9"/>
+                </g>
+              </g>
+
+              <!-- 5. Khuôn mặt mèo -->
+              <g class="anim-head">
+                <ellipse cx="500" cy="560" rx="268" ry="222" fill="#FFF1DC" />
+                <!-- Má hồng -->
+                <ellipse cx="332" cy="612" rx="34" ry="22" fill="#F8B9B9" />
+                <ellipse cx="668" cy="612" rx="34" ry="22" fill="#F8B9B9" />
+                <!-- Mắt -->
+                <circle cx="406" cy="552" r="24" fill="#333333" />
+                <circle cx="414" cy="544" r="8" fill="#FFFFFF" />
+                <circle cx="594" cy="552" r="24" fill="#333333" />
+                <circle cx="602" cy="544" r="8" fill="#FFFFFF" />
+                <!-- Mũi & miệng -->
+                <path d="M480 590 L520 590 L500 610 Z" fill="#E98693" />
+                <path d="M500 610 Q485 634 468 630 M500 610 Q515 634 532 630" stroke="#333333" stroke-width="10" stroke-linecap="round" fill="none" />
+              </g>
+
+              <!-- 6. Mũ đầu bếp (SVG gốc từ Figma) -->
+              <g class="anim-hat">
+                <g transform="translate(302, 118) scale(0.96)">
+                  <path d="M97.1598 244.546C138.406 240.211 168.327 203.26 163.992 162.015C159.657 120.769 122.707 90.847 81.461 95.1821C40.2153 99.5172 10.2933 136.468 14.6284 177.713C18.9635 218.959 55.9141 248.881 97.1598 244.546Z" fill="white"/>
+                  <path d="M314.416 221.711C355.662 217.376 385.584 180.426 381.249 139.18C376.914 97.9344 339.963 68.0124 298.718 72.3475C257.472 76.6826 227.55 113.633 231.885 154.879C236.22 196.125 273.171 226.047 314.416 221.711Z" fill="white"/>
+                  <path d="M202.577 202.577C253.197 197.257 289.919 151.908 284.599 101.289C279.278 50.6688 233.93 13.9464 183.31 19.2667C132.69 24.5871 95.968 69.9355 101.288 120.555C106.609 171.175 151.957 207.897 202.577 202.577Z" fill="white"/>
+                  <path d="M321.573 159.181L77.159 184.87C62.1606 186.446 51.2799 199.883 52.8563 214.881L57.8513 262.406C59.4277 277.404 72.8643 288.285 87.8627 286.709L332.276 261.02C347.275 259.443 358.156 246.007 356.579 231.008L351.584 183.484C350.008 168.485 336.571 157.604 321.573 159.181Z" fill="white"/>
+                  <path d="M334.784 219.571L76.7919 246.687C65.5431 247.869 57.3825 257.946 58.5648 269.195C59.7471 280.444 69.8245 288.605 81.0734 287.422L339.066 260.306C350.314 259.124 358.475 249.047 357.293 237.798C356.11 226.549 346.033 218.388 334.784 219.571Z" fill="#E3F1E6"/>
+                </g>
+              </g>
+
+              <!-- 7. Tay trái + Cái Nĩa (SVG gốc từ Figma) -->
+              <g class="anim-left-arm">
+                <path d="M188 830 L345 910 L380 845 L220 765 Z" fill="#FFF1DC" />
+                <g transform="translate(115, 585) scale(0.95)">
+                  <path d="M81.1579 68.4447L28.6602 83.4982C23.2239 85.057 20.0806 90.7277 21.6394 96.164L23.5211 102.726C25.0799 108.163 30.7506 111.306 36.187 109.747L88.6847 94.6935C94.121 93.1347 97.2643 87.464 95.7055 82.0277L93.8238 75.4655C92.2649 70.0292 86.5942 66.8858 81.1579 68.4447Z" fill="#F7FBF7"/>
+                  <path d="M15.0061 23.4974C13.9669 19.8732 10.1864 17.7776 6.56221 18.8169C2.938 19.8561 0.842459 23.6366 1.88168 27.2608L20.6985 92.8829C21.7378 96.5071 25.5182 98.6026 29.1424 97.5634C32.7666 96.5242 34.8622 92.7437 33.823 89.1195L15.0061 23.4974Z" fill="#F7FBF7"/>
+                  <path d="M44.5361 15.0298C43.4969 11.4056 39.7165 9.31008 36.0922 10.3493C32.468 11.3885 30.3725 15.169 31.4117 18.7932L50.2286 84.4153C51.2678 88.0395 55.0482 90.1351 58.6725 89.0959C62.2967 88.0566 64.3922 84.2762 63.353 80.652L44.5361 15.0298Z" fill="#F7FBF7"/>
+                  <path d="M74.0659 6.56224C73.0267 2.93803 69.2462 0.842488 65.622 1.88171C61.9978 2.92094 59.9023 6.7014 60.9415 10.3256L79.7583 75.9477C80.7976 79.5719 84.578 81.6675 88.2022 80.6283C91.8265 79.589 93.922 75.8086 92.8828 72.1844L74.0659 6.56224Z" fill="#F7FBF7"/>
+                  <path d="M73.2199 102.679C71.661 97.2426 65.9903 94.0993 60.554 95.6581C55.1177 97.2169 51.9744 102.888 53.5332 108.324L113.747 318.315C115.306 323.751 120.977 326.894 126.413 325.336C131.849 323.777 134.993 318.106 133.434 312.67L73.2199 102.679Z" fill="#F7FBF7"/>
+                </g>
+                <!-- Bàn tay trái -->
+                <circle cx="195" cy="805" r="64" fill="#FFF1DC" />
+                <line x1="175" y1="788" x2="175" y2="822" stroke="#E5C39C" stroke-width="8" stroke-linecap="round" />
+                <line x1="195" y1="784" x2="195" y2="822" stroke="#E5C39C" stroke-width="8" stroke-linecap="round" />
+                <line x1="215" y1="788" x2="215" y2="822" stroke="#E5C39C" stroke-width="8" stroke-linecap="round" />
+              </g>
+
+              <!-- 8. Tay phải + Cái Thìa (SVG gốc từ Figma) -->
+              <g class="anim-right-arm">
+                <path d="M812 830 L655 910 L620 845 L780 765 Z" fill="#FFF1DC" />
+                <g transform="translate(740, 560) scale(0.95)">
+                  <path d="M107.09 137.854C132.46 145.128 161.029 123.115 170.902 88.6846C180.774 54.2546 168.212 20.4464 142.842 13.1718C117.473 5.89721 88.9034 27.911 79.0308 62.341C69.1581 96.771 81.7208 130.579 107.09 137.854Z" fill="#F7FBF7"/>
+                  <path d="M116.934 140.676C118.492 135.24 115.349 129.569 109.913 128.011C104.476 126.452 98.8058 129.595 97.2469 135.031L38.9147 338.46C37.3559 343.896 40.4992 349.567 45.9355 351.126C51.3718 352.685 57.0425 349.541 58.6014 344.105L116.934 140.676Z" fill="#F7FBF7"/>
+                </g>
+                <!-- Bàn tay phải -->
+                <circle cx="805" cy="805" r="64" fill="#FFF1DC" />
+                <line x1="785" y1="788" x2="785" y2="822" stroke="#E5C39C" stroke-width="8" stroke-linecap="round" />
+                <line x1="805" y1="784" x2="805" y2="822" stroke="#E5C39C" stroke-width="8" stroke-linecap="round" />
+                <line x1="825" y1="788" x2="825" y2="822" stroke="#E5C39C" stroke-width="8" stroke-linecap="round" />
+              </g>
+
+              <!-- 9. Hai ngôi sao lấp lánh ở Khung giữa -->
+              <path class="anim-spark-left" d="M250 495 L262 530 L297 542 L262 554 L250 589 L238 554 L203 542 L238 530 Z" fill="#FFD54F" />
+              <path class="anim-spark-right" d="M750 495 L762 530 L797 542 L762 554 L750 589 L738 554 L703 542 L738 530 Z" fill="#FFD54F" />
+            </g>
+          </svg>
+        </div>
+        <h1 class="splash-brand">MiauCook</h1>
+      </div>
+    </div>
     <!-- ================= 1. DASHBOARD TỦ LẠNH ================= -->
     <div id="dashboard-screen" class="screen active">
       <div class="content-scroll">
         <div class="app-header">
-          <span class="subtitle">Bếp nhà · Ăn ngon, bớt lãng phí</span>
-          <h1>Tủ lạnh của tôi</h1>
-          <p id="fridge-summary">0 nguyên liệu · 0 sắp hết hạn</p>
+          <div class="header-text-group">
+            <span class="subtitle">BẾP NHÀ · ĂN NGON, BỚT LÃNG PHÍ</span>
+            <h1>Tủ lạnh của tôi</h1>
+            <p id="fridge-summary">9 nguyên liệu · 3 sắp hết hạn</p>
+          </div>
+
+          <button type="button" id="btn-open-settings" class="settings-icon-btn" aria-label="Hồ sơ của bạn" title="Hồ sơ của bạn">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2C6.477 2 2 6.477 2 12C2 17.523 6.477 22 12 22C17.523 22 22 17.523 22 12C22 6.477 17.523 2 12 2Z" stroke="#2E7D32" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4.271 18.346C4.271 18.346 6.5 15.5 12 15.5C17.5 15.5 19.73 18.346 19.73 18.346M12 12C12.7956 12 13.5587 11.6839 14.1213 11.1213C14.6839 10.5587 15 9.79565 15 9C15 8.20435 14.6839 7.44129 14.1213 6.87868C13.5587 6.31607 12.7956 6 12 6C11.2043 6 10.4413 6.31607 9.87868 6.87868C9.31607 7.44129 9 8.20435 9 9C9 9.79565 9.31607 10.5587 9.87868 11.1213C10.4413 11.6839 11.2043 12 12 12Z" stroke="#2E7D32" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
         </div>
 
-        <div class="stats-grid">
+        <!-- 4 ô thống kê xếp đều 1 hàng ngang -->
+        <div class="stats-grid stats-grid-4">
+          <div class="stat-card expired">
+            <span class="number" id="stat-expired">0</span>
+            <span class="label">Hết hạn</span>
+            <span class="sub">Cần bỏ</span>
+          </div>
           <div class="stat-card red">
             <span class="number" id="stat-red">0</span>
             <span class="label">Sắp hết hạn</span>
-            <span class="sub">&le; 2 ngày</span>
+            <span class="sub">≤ 2 ngày</span>
           </div>
           <div class="stat-card yellow">
             <span class="number" id="stat-yellow">0</span>
@@ -47,7 +165,6 @@
 
         <!-- Khu vực hiển thị khi CÓ đồ -->
         <div id="fridge-has-items">
-          <!-- Banner gợi ý: main.js tự ẩn khi chưa có thuật toán gợi ý -->
           <div id="today-banner" class="recipe-banner" style="cursor: pointer; display: none;">
             <div>
               <span class="banner-tag">🌱 GỢI Ý HÔM NAY</span>
@@ -57,11 +174,24 @@
             <span>➔</span>
           </div>
 
+          <div id="dashboard-summary-card" class="dash-summary-widget" style="display: none;" onclick="window.showScreen('summary-screen')">
+            <div class="dash-summary-left">
+              <div id="dash-summary-mascot" class="dash-summary-mascot"></div>
+              <div class="dash-summary-info">
+                <span id="dash-summary-tag" class="dash-summary-tag">TUẦN ĐẦU</span>
+                <h4 id="dash-summary-title">Chào mừng!</h4>
+                <p id="dash-summary-sub">0/0 lô · Tiết kiệm 0đ</p>
+              </div>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9 18L15 12L9 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
           <div class="section-title">
             <h2>Nguyên liệu của bạn</h2>
           </div>
 
-          <!-- main.js tự vẽ danh sách vào đây -->
           <div id="ingredient-list"></div>
         </div>
 
@@ -76,27 +206,58 @@
           <p>Một chiếc tủ lạnh gọn gàng,<br>một bữa ăn ngon đang chờ bạn</p>
         </div>
 
-        <button class="btn-add" onclick="showScreen('add-form-screen')">
-           Thêm nguyên liệu
+        <button type="button" class="btn-add" onclick="showScreen('add-form-screen')">
+          Thêm nguyên liệu
         </button>
       </div>
 
-      <div class="bottom-nav">
-        <!-- Tab Tủ lạnh (Đang active) -->
-        <a href="#" class="nav-item active" onclick="showScreen('dashboard-screen'); return false;">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M5 10H19M15 7V13M5 6C5 4.93913 5.42143 3.92172 6.17157 3.17157C6.92172 2.42143 7.93913 2 9 2H15C16.0609 2 17.0783 2.42143 17.8284 3.17157C18.5786 3.92172 19 4.93913 19 6V20C19 20.5304 18.7893 21.0391 18.4142 21.4142C18.0391 21.7893 17.5304 22 17 22H7C6.46957 22 5.96086 21.7893 5.58579 21.4142C5.21071 21.0391 5 20.5304 5 20V6Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#2E7D32"/>
+      <div class="bottom-nav nav-5">
+        <a href="#" class="nav-item active" data-screen="dashboard-screen" onclick="showScreen('dashboard-screen'); return false;">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 10H19M15 7V13M5 6C5 4.94 5.42 3.92 6.17 3.17C6.92 2.42 7.94 2 9 2H15C16.06 2 17.08 2.42 17.83 3.17C18.58 3.92 19 4.94 19 6V20C19 20.53 18.79 21.04 18.41 21.41C18.04 21.79 17.53 22 17 22H7C6.47 22 5.96 21.79 5.59 21.41C5.21 21.04 5 20.53 5 20V6Z"/>
           </svg>
           <span>Tủ lạnh</span>
         </a>
-
-        <!-- Tab Gợi ý món ăn -->
-        <a href="#" class="nav-item" onclick="showScreen('recipes-screen'); return false;">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M15.9999 2L13.6999 4.3C13.1502 4.86079 12.8423 5.61474 12.8423 6.4C12.8423 7.18526 13.1502 7.93921 13.6999 8.5L15.4999 10.3C16.0607 10.8497 16.8147 11.1576 17.5999 11.1576C18.3852 11.1576 19.1391 10.8497 19.6999 10.3L21.9999 8M14.9999 15L3.29992 3.3C2.9008 3.69105 2.58373 4.15782 2.36726 4.67295C2.1508 5.18809 2.03931 5.74123 2.03931 6.3C2.03931 6.85877 2.1508 7.41191 2.36726 7.92705C2.58373 8.44218 2.9008 8.90895 3.29992 9.3L10.5999 16.6C11.2999 17.3 12.5999 17.3 13.3999 16.6L14.9999 15ZM14.9999 15L21.9999 22M2.09992 21.8L8.49992 15.5M18.9999 5L11.9999 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#4F5F53"/>
+        <a href="#" class="nav-item" data-screen="recipes-screen" onclick="showScreen('recipes-screen'); return false;">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 2L13.7 4.3C13.15 4.86 12.84 5.61 12.84 6.4C12.84 7.19 13.15 7.94 13.7 8.5L15.5 10.3C16.06 10.85 16.81 11.16 17.6 11.16C18.39 11.16 19.14 10.85 19.7 10.3L22 8M15 15L3.3 3.3C2.46 4.14 2.04 5.22 2.04 6.3C2.04 7.38 2.46 8.46 3.3 9.3L10.6 16.6C11.3 17.3 12.6 17.3 13.4 16.6L15 15ZM15 15L22 22M2.1 21.8L8.5 15.5M19 5L12 12"/>
           </svg>
-          <span>Gợi ý món ăn</span>
+          <span>Món ăn</span>
         </a>
+        <a href="#" class="nav-item" data-screen="meal-plan-screen" onclick="showScreen('meal-plan-screen'); return false;">
+          <svg width="21" height="21" viewBox="16 4 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M23 12H33M23 16H33M23 20H33M21 7H35C36.1046 7 37 7.89543 37 9V23C37 24.1046 36.1046 25 35 25H21C19.8954 25 19 24.1046 19 23V9C19 7.89543 19.8954 7 21 7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Thực đơn</span>
+        </a>
+        <a href="#" class="nav-item" data-screen="shopping-screen" onclick="showScreen('shopping-screen'); return false;">
+          <svg width="21" height="21" viewBox="16 4 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M31 14.9998L30.5 19.4998M31 14.9998H25M31 14.9998H35M30.5 19.4998L30 23.9998M30.5 19.4998H25.5M30.5 19.4998H35.5M30 23.9998H26M30 23.9998H32.9C33.3679 24.0093 33.8243 23.8543 34.1897 23.562C34.5552 23.2696 34.8065 22.8584 34.9 22.3998L36.6 14.9998M35 14.9998L31 7.99982M35 14.9998H36.6M18 14.9998H19.5M19.5 14.9998H21M19.5 14.9998L21.1 22.3998C21.1935 22.8584 21.4448 23.2696 21.8103 23.562C22.1757 23.8543 22.6321 24.0093 23.1 23.9998H26M21 14.9998H25M21 14.9998L25 7.99982M25 14.9998L25.5 19.4998M36.6 14.9998H38M26 23.9998L25.5 19.4998M20.5 19.4998H25.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Đi chợ</span>
+        </a>
+        <a href="#" class="nav-item" data-screen="summary-screen" onclick="showScreen('summary-screen'); return false;">
+          <svg width="21" height="21" viewBox="16 4 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 7V23C19 23.5304 19.2107 24.0391 19.5858 24.4142C19.9609 24.7893 20.4696 25 21 25H37M34 21V13M29 21V9M24 21V18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Tổng kết</span>
+        </a>
+      </div>
+
+      <div id="installBanner" class="install-banner" role="region" aria-label="Cài đặt ứng dụng" hidden>
+        <div class="install-banner-left">
+          <div class="install-banner-badge">
+            <img src="./public/icon/cat_icon.png" alt="Miaucook" class="install-banner-icon" />
+          </div>
+          <div class="install-banner-text">
+            <strong id="installBannerTitle">Miaucook trên màn hình chính</strong>
+            <span id="installBannerDesc">Mở nhanh hơn &amp; dùng được cả khi offline</span>
+          </div>
+        </div>
+        <div class="install-banner-actions">
+          <button type="button" id="btnInstallApp" class="install-btn-primary">Cài đặt</button>
+          <button type="button" id="btnDismissInstall" class="install-btn-close" aria-label="Đóng">✕</button>
+        </div>
       </div>
     </div>
 
@@ -105,7 +266,7 @@
     <div id="add-form-screen" class="screen">
       <div class="content-scroll">
         <div class="form-header">
-          <button class="btn-back" onclick="showScreen('dashboard-screen')">❮</button>
+          <button type="button" class="btn-back" onclick="showScreen('dashboard-screen')">❮</button>
         </div>
 
         <div class="form-title-group">
@@ -179,7 +340,7 @@
     <div id="edit-form-screen" class="screen">
       <div class="content-scroll">
         <div class="form-header">
-          <button class="btn-back" onclick="showScreen('dashboard-screen')">❮</button>
+          <button type="button" class="btn-back" onclick="showScreen('dashboard-screen')">❮</button>
         </div>
 
         <div class="form-title-group">
@@ -250,37 +411,68 @@
           <p>Nấu từ những gì bạn đang có</p>
         </div>
 
-        <div class="info-banner-green">
-          <span class="check-icon">✓</span>
-          <div>
-            <h4>Ngon miệng, không lãng phí</h4>
-            <p id="recipes-info-text"></p>
+        <div class="context-section">
+          <div class="context-label">Gợi ý dựa trên</div>
+          <div class="context-chips" id="recipe-context-chips">
+            <span class="context-chip" id="context-meal-chip">
+              <span>Bữa tối · 18:30</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-left: 4px;">
+                <path d="M13.9901 8.324C13.9276 9.48143 13.5312 10.596 12.8488 11.5329C12.1664 12.4699 11.2272 13.1891 10.1447 13.6037C9.0623 14.0183 7.88294 14.1104 6.74924 13.869C5.61554 13.6276 4.57603 13.063 3.75636 12.2434C2.9367 11.4239 2.37198 10.3844 2.13047 9.25074C1.88895 8.11706 1.98099 6.9377 2.39544 5.85521C2.8099 4.77273 3.52903 3.83346 4.46591 3.15096C5.40279 2.46846 6.5173 2.07194 7.67472 2.00933C7.94472 1.99467 8.08606 2.316 7.94272 2.54467C7.46332 3.3117 7.25804 4.21858 7.36039 5.1173C7.46274 6.01602 7.86667 6.85352 8.50627 7.49312C9.14587 8.13272 9.98337 8.53665 10.8821 8.639C11.7808 8.74135 12.6877 8.53607 13.4547 8.05667C13.6841 7.91333 14.0047 8.054 13.9901 8.324Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#2E7D32"/>
+              </svg>
+            </span>
+            <span class="context-chip" id="context-weather-chip">
+              <span>Trời mưa · 24°C</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" style="vertical-align: middle; margin-left: 4px;">
+                <g clip-path="url(#clip0_2700_384)">
+                  <path d="M2.66657 9.93266C2.17126 9.4266 1.79761 8.81447 1.57392 8.14262C1.35023 7.47077 1.28237 6.75682 1.37547 6.05486C1.46858 5.3529 1.7202 4.68133 2.1113 4.09102C2.50239 3.50071 3.02269 3.00714 3.63279 2.64769C4.24289 2.28825 4.92679 2.07236 5.63268 2.01638C6.33857 1.96039 7.04795 2.06578 7.70708 2.32457C8.36621 2.58335 8.9578 2.98873 9.43706 3.51002C9.91631 4.0313 10.2706 4.65481 10.4732 5.33333H11.6666C12.3102 5.33325 12.9369 5.54021 13.4539 5.92362C13.9709 6.30703 14.3509 6.84657 14.5377 7.46253C14.7246 8.07849 14.7084 8.73821 14.4915 9.34424C14.2746 9.95027 13.8685 10.4705 13.3332 10.828M10.6666 9.33333V13.3333M5.33323 9.33333V13.3333M7.9999 10.6667V14.6667" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#2E7D32"/>
+                </g>
+                <defs>
+                  <clipPath id="clip0_2700_384">
+                    <rect width="16" height="16" fill="white"/>
+                  </clipPath>
+                </defs>
+              </svg>
+            </span>
           </div>
         </div>
 
         <div class="section-title">
-          <h2>Dành cho bữa ăn hôm nay</h2>
+          <h2 id="recipes-section-heading">Dành cho bữa tối nay</h2>
         </div>
 
-        <!-- main.js tự vẽ danh sách món vào đây -->
         <div id="recipe-list"></div>
       </div>
 
-      <div class="bottom-nav">
-        <!-- Tab Tủ lạnh -->
-        <a href="#" class="nav-item" onclick="showScreen('dashboard-screen'); return false;">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M5 10H19M15 7V13M5 6C5 4.93913 5.42143 3.92172 6.17157 3.17157C6.92172 2.42143 7.93913 2 9 2H15C16.0609 2 17.0783 2.42143 17.8284 3.17157C18.5786 3.92172 19 4.93913 19 6V20C19 20.5304 18.7893 21.0391 18.4142 21.4142C18.0391 21.7893 17.5304 22 17 22H7C6.46957 22 5.96086 21.7893 5.58579 21.4142C5.21071 21.0391 5 20.5304 5 20V6Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#4F5F53"/>
+      <div class="bottom-nav nav-5">
+        <a href="#" class="nav-item" data-screen="dashboard-screen" onclick="showScreen('dashboard-screen'); return false;">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 10H19M15 7V13M5 6C5 4.94 5.42 3.92 6.17 3.17C6.92 2.42 7.94 2 9 2H15C16.06 2 17.08 2.42 17.83 3.17C18.58 3.92 19 4.94 19 6V20C19 20.53 18.79 21.04 18.41 21.41C18.04 21.79 17.53 22 17 22H7C6.47 22 5.96 21.79 5.59 21.41C5.21 21.04 5 20.53 5 20V6Z"/>
           </svg>
           <span>Tủ lạnh</span>
         </a>
-
-        <!-- Tab Gợi ý món ăn (Đang active) -->
-        <a href="#" class="nav-item active" onclick="showScreen('recipes-screen'); return false;">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M15.9999 2L13.6999 4.3C13.1502 4.86079 12.8423 5.61474 12.8423 6.4C12.8423 7.18526 13.1502 7.93921 13.6999 8.5L15.4999 10.3C16.0607 10.8497 16.8147 11.1576 17.5999 11.1576C18.3852 11.1576 19.1391 10.8497 19.6999 10.3L21.9999 8M14.9999 15L3.29992 3.3C2.9008 3.69105 2.58373 4.15782 2.36726 4.67295C2.1508 5.18809 2.03931 5.74123 2.03931 6.3C2.03931 6.85877 2.1508 7.41191 2.36726 7.92705C2.58373 8.44218 2.9008 8.90895 3.29992 9.3L10.5999 16.6C11.2999 17.3 12.5999 17.3 13.3999 16.6L14.9999 15ZM14.9999 15L21.9999 22M2.09992 21.8L8.49992 15.5M18.9999 5L11.9999 12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#2E7D32"/>
+        <a href="#" class="nav-item active" data-screen="recipes-screen" onclick="showScreen('recipes-screen'); return false;">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 2L13.7 4.3C13.15 4.86 12.84 5.61 12.84 6.4C12.84 7.19 13.15 7.94 13.7 8.5L15.5 10.3C16.06 10.85 16.81 11.16 17.6 11.16C18.39 11.16 19.14 10.85 19.7 10.3L22 8M15 15L3.3 3.3C2.46 4.14 2.04 5.22 2.04 6.3C2.04 7.38 2.46 8.46 3.3 9.3L10.6 16.6C11.3 17.3 12.6 17.3 13.4 16.6L15 15ZM15 15L22 22M2.1 21.8L8.5 15.5M19 5L12 12"/>
           </svg>
-          <span>Gợi ý món ăn</span>
+          <span>Món ăn</span>
+        </a>
+        <a href="#" class="nav-item" data-screen="meal-plan-screen" onclick="showScreen('meal-plan-screen'); return false;">
+          <svg width="21" height="21" viewBox="16 4 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M23 12H33M23 16H33M23 20H33M21 7H35C36.1046 7 37 7.89543 37 9V23C37 24.1046 36.1046 25 35 25H21C19.8954 25 19 24.1046 19 23V9C19 7.89543 19.8954 7 21 7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Thực đơn</span>
+        </a>
+        <a href="#" class="nav-item" data-screen="shopping-screen" onclick="showScreen('shopping-screen'); return false;">
+          <svg width="21" height="21" viewBox="16 4 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M31 14.9998L30.5 19.4998M31 14.9998H25M31 14.9998H35M30.5 19.4998L30 23.9998M30.5 19.4998H25.5M30.5 19.4998H35.5M30 23.9998H26M30 23.9998H32.9C33.3679 24.0093 33.8243 23.8543 34.1897 23.562C34.5552 23.2696 34.8065 22.8584 34.9 22.3998L36.6 14.9998M35 14.9998L31 7.99982M35 14.9998H36.6M18 14.9998H19.5M19.5 14.9998H21M19.5 14.9998L21.1 22.3998C21.1935 22.8584 21.4448 23.2696 21.8103 23.562C22.1757 23.8543 22.6321 24.0093 23.1 23.9998H26M21 14.9998H25M21 14.9998L25 7.99982M25 14.9998L25.5 19.4998M36.6 14.9998H38M26 23.9998L25.5 19.4998M20.5 19.4998H25.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Đi chợ</span>
+        </a>
+        <a href="#" class="nav-item" data-screen="summary-screen" onclick="showScreen('summary-screen'); return false;">
+          <svg width="21" height="21" viewBox="16 4 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 7V23C19 23.5304 19.2107 24.0391 19.5858 24.4142C19.9609 24.7893 20.4696 25 21 25H37M34 21V13M29 21V9M24 21V18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Tổng kết</span>
         </a>
       </div>
     </div>
@@ -290,12 +482,262 @@
     <div id="recipe-detail-screen" class="screen">
       <div class="content-scroll">
         <div class="detail-top-bar">
-          <button class="btn-back" onclick="showScreen('recipes-screen')">❮</button>
+          <button type="button" class="btn-back" onclick="showScreen('recipes-screen')">❮</button>
           <h2>Chi tiết món</h2>
         </div>
 
-        <!-- main.js tự vẽ toàn bộ nội dung món (ảnh, nguyên liệu, các bước, video) vào đây -->
         <div id="recipe-detail-content"></div>
+      </div>
+    </div>
+
+
+    <!-- ================= 6. THỰC ĐƠN 7 NGÀY ================= -->
+    <div id="meal-plan-screen" class="screen">
+      <div class="content-scroll">
+        <div class="app-header">
+          <span class="subtitle">Bếp nhà · Ăn ngon, bớt lãng phí</span>
+          <h1>Thực đơn 7 ngày</h1>
+          <p id="meal-week-range">23/11 – 29/11/2026</p>
+        </div>
+
+        <div id="meal-week-strip" class="week-strip"></div>
+        <div id="meal-day-list"></div>
+      </div>
+
+      <!-- Bottom Sheet Đổi món -->
+      <div id="swap-meal-modal" class="bottom-sheet-backdrop" aria-hidden="true">
+        <div class="bottom-sheet-card">
+          <div class="sheet-handle"></div>
+          <h3 id="swap-modal-title">Đổi món cho bữa Tối</h3>
+          <p class="sheet-sub">Chọn một món thay thế</p>
+          <div id="swap-options-list"></div>
+          <button type="button" id="btn-cancel-swap" class="btn-cancel-sheet">Hủy</button>
+        </div>
+      </div>
+
+      <div class="bottom-nav nav-5">
+        <a href="#" class="nav-item" data-screen="dashboard-screen" onclick="showScreen('dashboard-screen'); return false;">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 10H19M15 7V13M5 6C5 4.94 5.42 3.92 6.17 3.17C6.92 2.42 7.94 2 9 2H15C16.06 2 17.08 2.42 17.83 3.17C18.58 3.92 19 4.94 19 6V20C19 20.53 18.79 21.04 18.41 21.41C18.04 21.79 17.53 22 17 22H7C6.47 22 5.96 21.79 5.59 21.41C5.21 21.04 5 20.53 5 20V6Z"/>
+          </svg>
+          <span>Tủ lạnh</span>
+        </a>
+        <a href="#" class="nav-item" data-screen="recipes-screen" onclick="showScreen('recipes-screen'); return false;">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 2L13.7 4.3C13.15 4.86 12.84 5.61 12.84 6.4C12.84 7.19 13.15 7.94 13.7 8.5L15.5 10.3C16.06 10.85 16.81 11.16 17.6 11.16C18.39 11.16 19.14 10.85 19.7 10.3L22 8M15 15L3.3 3.3C2.46 4.14 2.04 5.22 2.04 6.3C2.04 7.38 2.46 8.46 3.3 9.3L10.6 16.6C11.3 17.3 12.6 17.3 13.4 16.6L15 15ZM15 15L22 22M2.1 21.8L8.5 15.5M19 5L12 12"/>
+          </svg>
+          <span>Món ăn</span>
+        </a>
+        <a href="#" class="nav-item active" data-screen="meal-plan-screen" onclick="showScreen('meal-plan-screen'); return false;">
+          <svg width="21" height="21" viewBox="16 4 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M23 12H33M23 16H33M23 20H33M21 7H35C36.1046 7 37 7.89543 37 9V23C37 24.1046 36.1046 25 35 25H21C19.8954 25 19 24.1046 19 23V9C19 7.89543 19.8954 7 21 7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Thực đơn</span>
+        </a>
+        <a href="#" class="nav-item" data-screen="shopping-screen" onclick="showScreen('shopping-screen'); return false;">
+          <svg width="21" height="21" viewBox="16 4 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M31 14.9998L30.5 19.4998M31 14.9998H25M31 14.9998H35M30.5 19.4998L30 23.9998M30.5 19.4998H25.5M30.5 19.4998H35.5M30 23.9998H26M30 23.9998H32.9C33.3679 24.0093 33.8243 23.8543 34.1897 23.562C34.5552 23.2696 34.8065 22.8584 34.9 22.3998L36.6 14.9998M35 14.9998L31 7.99982M35 14.9998H36.6M18 14.9998H19.5M19.5 14.9998H21M19.5 14.9998L21.1 22.3998C21.1935 22.8584 21.4448 23.2696 21.8103 23.562C22.1757 23.8543 22.6321 24.0093 23.1 23.9998H26M21 14.9998H25M21 14.9998L25 7.99982M25 14.9998L25.5 19.4998M36.6 14.9998H38M26 23.9998L25.5 19.4998M20.5 19.4998H25.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Đi chợ</span>
+        </a>
+        <a href="#" class="nav-item" data-screen="summary-screen" onclick="showScreen('summary-screen'); return false;">
+          <svg width="21" height="21" viewBox="16 4 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 7V23C19 23.5304 19.2107 24.0391 19.5858 24.4142C19.9609 24.7893 20.4696 25 21 25H37M34 21V13M29 21V9M24 21V18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Tổng kết</span>
+        </a>
+      </div>
+    </div>
+
+
+    <!-- ================= 7. ĐI CHỢ ================= -->
+    <div id="shopping-screen" class="screen">
+      <div class="content-scroll">
+        <div class="app-header">
+          <span class="subtitle">Bếp nhà · Ăn ngon, bớt lãng phí</span>
+          <h1>Đi chợ tuần</h1>
+          <p id="shopping-week-range">23/11 – 29/11/2026</p>
+        </div>
+        <div id="shopping-list-content"></div>
+      </div>
+
+      <div class="bottom-nav nav-5">
+        <a href="#" class="nav-item" data-screen="dashboard-screen" onclick="showScreen('dashboard-screen'); return false;">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 10H19M15 7V13M5 6C5 4.94 5.42 3.92 6.17 3.17C6.92 2.42 7.94 2 9 2H15C16.06 2 17.08 2.42 17.83 3.17C18.58 3.92 19 4.94 19 6V20C19 20.53 18.79 21.04 18.41 21.41C18.04 21.79 17.53 22 17 22H7C6.47 22 5.96 21.79 5.59 21.41C5.21 21.04 5 20.53 5 20V6Z"/>
+          </svg>
+          <span>Tủ lạnh</span>
+        </a>
+        <a href="#" class="nav-item" data-screen="recipes-screen" onclick="showScreen('recipes-screen'); return false;">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 2L13.7 4.3C13.15 4.86 12.84 5.61 12.84 6.4C12.84 7.19 13.15 7.94 13.7 8.5L15.5 10.3C16.06 10.85 16.81 11.16 17.6 11.16C18.39 11.16 19.14 10.85 19.7 10.3L22 8M15 15L3.3 3.3C2.46 4.14 2.04 5.22 2.04 6.3C2.04 7.38 2.46 8.46 3.3 9.3L10.6 16.6C11.3 17.3 12.6 17.3 13.4 16.6L15 15ZM15 15L22 22M2.1 21.8L8.5 15.5M19 5L12 12"/>
+          </svg>
+          <span>Món ăn</span>
+        </a>
+        <a href="#" class="nav-item" data-screen="meal-plan-screen" onclick="showScreen('meal-plan-screen'); return false;">
+          <svg width="21" height="21" viewBox="16 4 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M23 12H33M23 16H33M23 20H33M21 7H35C36.1046 7 37 7.89543 37 9V23C37 24.1046 36.1046 25 35 25H21C19.8954 25 19 24.1046 19 23V9C19 7.89543 19.8954 7 21 7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Thực đơn</span>
+        </a>
+        <a href="#" class="nav-item active" data-screen="shopping-screen" onclick="showScreen('shopping-screen'); return false;">
+          <svg width="21" height="21" viewBox="16 4 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M31 14.9998L30.5 19.4998M31 14.9998H25M31 14.9998H35M30.5 19.4998L30 23.9998M30.5 19.4998H25.5M30.5 19.4998H35.5M30 23.9998H26M30 23.9998H32.9C33.3679 24.0093 33.8243 23.8543 34.1897 23.562C34.5552 23.2696 34.8065 22.8584 34.9 22.3998L36.6 14.9998M35 14.9998L31 7.99982M35 14.9998H36.6M18 14.9998H19.5M19.5 14.9998H21M19.5 14.9998L21.1 22.3998C21.1935 22.8584 21.4448 23.2696 21.8103 23.562C22.1757 23.8543 22.6321 24.0093 23.1 23.9998H26M21 14.9998H25M21 14.9998L25 7.99982M25 14.9998L25.5 19.4998M36.6 14.9998H38M26 23.9998L25.5 19.4998M20.5 19.4998H25.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Đi chợ</span>
+        </a>
+        <a href="#" class="nav-item" data-screen="summary-screen" onclick="showScreen('summary-screen'); return false;">
+          <svg width="21" height="21" viewBox="16 4 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 7V23C19 23.5304 19.2107 24.0391 19.5858 24.4142C19.9609 24.7893 20.4696 25 21 25H37M34 21V13M29 21V9M24 21V18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Tổng kết</span>
+        </a>
+      </div>
+    </div>
+
+
+    <!-- ================= 8. TỔNG KẾT ================= -->
+    <div id="summary-screen" class="screen">
+      <div class="content-scroll">
+        <div class="app-header">
+          <span class="subtitle">Bếp nhà · Ăn ngon, bớt lãng phí</span>
+          <h1>Tổng kết tuần</h1>
+          <p id="summary-week-range">16/11 – 22/11/2026</p>
+        </div>
+
+        <div id="summary-content"></div>
+      </div>
+
+      <div class="bottom-nav nav-5">
+        <a href="#" class="nav-item" data-screen="dashboard-screen" onclick="showScreen('dashboard-screen'); return false;">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 10H19M15 7V13M5 6C5 4.94 5.42 3.92 6.17 3.17C6.92 2.42 7.94 2 9 2H15C16.06 2 17.08 2.42 17.83 3.17C18.58 3.92 19 4.94 19 6V20C19 20.53 18.79 21.04 18.41 21.41C18.04 21.79 17.53 22 17 22H7C6.47 22 5.96 21.79 5.59 21.41C5.21 21.04 5 20.53 5 20V6Z"/>
+          </svg>
+          <span>Tủ lạnh</span>
+        </a>
+        <a href="#" class="nav-item" data-screen="recipes-screen" onclick="showScreen('recipes-screen'); return false;">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 2L13.7 4.3C13.15 4.86 12.84 5.61 12.84 6.4C12.84 7.19 13.15 7.94 13.7 8.5L15.5 10.3C16.06 10.85 16.81 11.16 17.6 11.16C18.39 11.16 19.14 10.85 19.7 10.3L22 8M15 15L3.3 3.3C2.46 4.14 2.04 5.22 2.04 6.3C2.04 7.38 2.46 8.46 3.3 9.3L10.6 16.6C11.3 17.3 12.6 17.3 13.4 16.6L15 15ZM15 15L22 22M2.1 21.8L8.5 15.5M19 5L12 12"/>
+          </svg>
+          <span>Món ăn</span>
+        </a>
+        <a href="#" class="nav-item" data-screen="meal-plan-screen" onclick="showScreen('meal-plan-screen'); return false;">
+          <svg width="21" height="21" viewBox="16 4 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M23 12H33M23 16H33M23 20H33M21 7H35C36.1046 7 37 7.89543 37 9V23C37 24.1046 36.1046 25 35 25H21C19.8954 25 19 24.1046 19 23V9C19 7.89543 19.8954 7 21 7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Thực đơn</span>
+        </a>
+        <a href="#" class="nav-item" data-screen="shopping-screen" onclick="showScreen('shopping-screen'); return false;">
+          <svg width="21" height="21" viewBox="16 4 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M31 14.9998L30.5 19.4998M31 14.9998H25M31 14.9998H35M30.5 19.4998L30 23.9998M30.5 19.4998H25.5M30.5 19.4998H35.5M30 23.9998H26M30 23.9998H32.9C33.3679 24.0093 33.8243 23.8543 34.1897 23.562C34.5552 23.2696 34.8065 22.8584 34.9 22.3998L36.6 14.9998M35 14.9998L31 7.99982M35 14.9998H36.6M18 14.9998H19.5M19.5 14.9998H21M19.5 14.9998L21.1 22.3998C21.1935 22.8584 21.4448 23.2696 21.8103 23.562C22.1757 23.8543 22.6321 24.0093 23.1 23.9998H26M21 14.9998H25M21 14.9998L25 7.99982M25 14.9998L25.5 19.4998M36.6 14.9998H38M26 23.9998L25.5 19.4998M20.5 19.4998H25.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Đi chợ</span>
+        </a>
+        <a href="#" class="nav-item active" data-screen="summary-screen" onclick="showScreen('summary-screen'); return false;">
+          <svg width="21" height="21" viewBox="16 4 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M19 7V23C19 23.5304 19.2107 24.0391 19.5858 24.4142C19.9609 24.7893 20.4696 25 21 25H37M34 21V13M29 21V9M24 21V18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Tổng kết</span>
+        </a>
+      </div>
+    </div>
+    <!-- ================= HỒ SƠ CỦA BẠN ================= -->
+    <div id="profile-screen" class="screen">
+      <div class="content-scroll profile-scroll">
+        <div class="profile-top-bar">
+          <button type="button" id="prof-back-btn" class="profile-back-btn" aria-label="Quay lại">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M15 18L9 12L15 6" stroke="#2E7D32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="profile-header">
+          <h1>Hồ sơ của bạn</h1>
+          <p>Để Miaucook tính lượng calo phù hợp</p>
+        </div>
+
+        <form id="profile-form" novalidate>
+          <!-- Hàng 1: Tuổi & Giới tính -->
+          <div class="profile-grid-2">
+            <div class="profile-field">
+              <label for="prof-age">Tuổi</label>
+              <input type="number" id="prof-age" inputmode="numeric" placeholder="Ví dụ: 28" />
+            </div>
+
+            <div class="profile-field">
+              <label for="prof-sex">Giới tính</label>
+              <select id="prof-sex">
+                <option value="" disabled selected>Ví dụ: Nam/Nữ</option>
+                <option value="female">Nữ</option>
+                <option value="male">Nam</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Cảnh báo dưới 17 tuổi -->
+          <div id="prof-age-alert" class="profile-inline-alert" style="display: none;"></div>
+
+          <!-- Hàng 2: Chiều cao & Cân nặng -->
+          <div class="profile-grid-2">
+            <div class="profile-field">
+              <label for="prof-height">Chiều cao</label>
+              <input type="number" id="prof-height" inputmode="decimal" placeholder="Ví dụ: 165cm" />
+            </div>
+
+            <div class="profile-field">
+              <label for="prof-weight">Cân nặng</label>
+              <input type="number" id="prof-weight" inputmode="decimal" placeholder="Ví dụ: 60kg" />
+            </div>
+          </div>
+
+          <!-- Mức vận động -->
+          <div class="profile-field">
+            <label for="prof-activity">Mức vận động</label>
+            <div class="profile-select-wrap">
+              <select id="prof-activity">
+                <option value="sedentary">Ít vận động</option>
+                <option value="light" selected>Vận động nhẹ</option>
+                <option value="moderate">Vận động vừa</option>
+                <option value="active">Vận động nhiều</option>
+                <option value="very_active">Rất năng động</option>
+              </select>
+              <svg class="select-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M6 9L12 15L18 9" stroke="#3A473D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <span id="prof-activity-desc" class="profile-field-hint">Vận động nhẹ (1–3 buổi/tuần)</span>
+          </div>
+
+          <!-- Mục tiêu -->
+          <div class="profile-field">
+            <label>Mục tiêu</label>
+            <div id="prof-goal-pills" class="goal-pills-row">
+              <button type="button" class="goal-pill" data-goal="lose">Giảm cân</button>
+              <button type="button" class="goal-pill active" data-goal="maintain">Giữ cân</button>
+              <button type="button" class="goal-pill" data-goal="gain">Tăng cân</button>
+            </div>
+          </div>
+
+          <!-- Cảnh báo BMI thấp -->
+          <div id="prof-bmi-alert" class="profile-inline-alert" style="display: none;"></div>
+
+          <!-- Thẻ Xem trước Calo / TDEE -->
+          <div id="prof-preview-card" class="profile-preview-card">
+            <div class="preview-top-row">
+              <span class="preview-tag">XEM TRƯỚC</span>
+              <span id="prof-updated-badge" class="preview-updated-badge" style="display: none;">Vừa cập nhật</span>
+            </div>
+            <div id="prof-preview-kcal" class="preview-kcal-value">1.850 kcal/ngày</div>
+            <div id="prof-preview-sub" class="preview-sub-text">Mục tiêu calo mỗi ngày của bạn</div>
+            <div id="prof-preview-tdee" class="preview-tdee-text">TDEE: 1.850 kcal · Giữ cân</div>
+          </div>
+
+          <p class="ui-disclaimer-note" style="margin: 10px 0 12px;">Ước tính tham khảo, không phải tư vấn y tế. Dữ liệu chỉ lưu trên máy bạn.</p>
+
+          <!-- Nút Lưu hồ sơ / Tắt -->
+          <button type="submit" id="prof-save-btn" class="profile-save-btn">Lưu hồ sơ</button>
+        </form>
       </div>
     </div>
 
@@ -321,6 +763,88 @@
       </div>
     </div>
 
+    <!-- Popup Cài đặt hồ sơ dinh dưỡng, khẩu phần & nhắc nhở -->
+    <div id="settings-modal" class="map-modal-backdrop" aria-hidden="true">
+      <div class="map-modal-card settings-modal-card">
+        <div class="map-modal-header">
+          <h3>Cài đặt bếp nhà</h3>
+          <button type="button" id="settings-modal-close" class="map-modal-close" aria-label="Đóng">✕</button>
+        </div>
+        <form id="settings-form" class="settings-form">
+          <div class="settings-section-title">Hồ sơ dinh dưỡng</div>
+          <div class="settings-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="set-sex">Giới tính</label>
+              <select id="set-sex" class="input-control">
+                <option value="female">Nữ</option>
+                <option value="male">Nam</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-age">Tuổi</label>
+              <input id="set-age" type="number" min="17" max="100" class="input-control" required />
+            </div>
+          </div>
+          <div class="settings-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="set-height">Chiều cao (cm)</label>
+              <input id="set-height" type="number" min="100" max="250" class="input-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-weight">Cân nặng (kg)</label>
+              <input id="set-weight" type="number" step="0.1" min="30" max="300" class="input-control" required />
+            </div>
+          </div>
+          <div class="settings-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="set-activity">Mức vận động</label>
+              <select id="set-activity" class="input-control">
+                <option value="sedentary">Ít vận động</option>
+                <option value="light">Nhẹ (1-3 buổi/tuần)</option>
+                <option value="moderate">Vừa (3-5 buổi/tuần)</option>
+                <option value="active">Năng động (6-7 buổi/tuần)</option>
+                <option value="very_active">Rất năng động</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-goal">Mục tiêu</label>
+              <select id="set-goal" class="input-control">
+                <option value="maintain">Duy trì cân nặng</option>
+                <option value="lose">Giảm cân</option>
+                <option value="gain">Tăng cân</option>
+              </select>
+            </div>
+          </div>
+          <div id="set-minor-note" class="settings-hint" style="display:none;">Dưới 18 tuổi chỉ hỗ trợ mục tiêu Duy trì để đảm bảo phát triển tự nhiên.</div>
+          <div id="set-nutrition-preview" class="settings-preview-box"></div>
+
+          <div class="settings-section-title">Khẩu phần &amp; Nhắc nhở hết hạn</div>
+          <div class="settings-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="set-servings">Khẩu phần mặc định</label>
+              <input id="set-servings" type="number" min="1" max="20" class="input-control" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="set-rem-days">Báo trước (ngày)</label>
+              <input id="set-rem-days" type="number" min="0" max="14" class="input-control" required />
+            </div>
+          </div>
+          <div class="settings-grid-2" style="align-items:center;">
+            <div class="form-group">
+              <label class="form-label" for="set-rem-hour">Giờ nhắc (0-23h)</label>
+              <input id="set-rem-hour" type="number" min="0" max="23" class="input-control" required />
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding-top:16px;">
+              <input id="set-rem-enabled" type="checkbox" />
+              <span>Bật nhắc hạn dùng</span>
+            </label>
+          </div>
+          <div id="set-push-status" class="map-gps-status" style="margin-bottom:12px;">Thông báo cục bộ sẵn sàng; đồng bộ Push Server khi máy chủ chạy.</div>
+          <button type="submit" class="btn-submit" style="margin:0;">Lưu &amp; Áp dụng</button>
+        </form>
+      </div>
+    </div>
+
   </div>
 
   <!-- Script điều khiển màn hình SPA và hiệu ứng active cho nav -->
@@ -341,7 +865,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./ServiceWorker.js').catch(console.error);
+        navigator.serviceWorker.register('./public/ServiceWorker.js').catch(console.error);
       });
     }
   </script>

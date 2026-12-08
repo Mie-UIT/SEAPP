@@ -17,6 +17,9 @@ Server nhẹ chạy trên Node.js thuần (`node:http`) phục vụ nhắc nhở
 
 ## Chạy thử
 ```bash
-cp .env.example .env
-node server/index.js
+npm run start:push
 ```
+
+Server mặc định lắng nghe tại `http://localhost:3001`, đúng với địa chỉ Push Server mà ứng dụng sử dụng. Nếu trình duyệt báo `ERR_CONNECTION_REFUSED` tại `/api/push/config`, hãy mở terminal ở thư mục gốc dự án và chạy lệnh trên; giữ terminal đó hoạt động trong khi dùng ứng dụng.
+
+Để bật gửi thông báo Web Push thật, sao chép `.env.example` thành `.env` trong thư mục `server` và cấu hình các khóa VAPID. Server vẫn có thể chạy với cấu hình mẫu, nhưng chức năng Push sẽ chưa được bật.

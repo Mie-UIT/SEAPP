@@ -82,7 +82,8 @@ function buildCookHistory(log, nowDate) {
         if (typeof entry.recipe_id !== 'string' || entry.recipe_id === '') {
             throw new TypeError(`log[${index}] là sự kiện 'cook' nhưng thiếu recipe_id hợp lệ`);
         }
-        const at = toDate(entry.at, `log[${index}].at`);
+        const rawAt = entry.at !== undefined ? entry.at : entry.timestamp;
+        const at = toDate(rawAt, `log[${index}].at`);
         if (at > nowDate) {
             // Nhật ký không nên có sự kiện nấu trong tương lai: khả năng cao là bug (đồng hồ lệch,
             // ghi sai thời điểm) hơn là dữ liệu hợp lệ. Báo lỗi sớm thay vì âm thầm cho ra
@@ -90,11 +91,12 @@ function buildCookHistory(log, nowDate) {
             throw new TypeError(`log[${index}] (recipe_id="${entry.recipe_id}") có thời điểm nấu ở tương lai so với now`);
         }
 
+        const rawWeather = entry.weather_category !== undefined ? entry.weather_category : entry.weatherCategory;
         if (!history.has(entry.recipe_id)) history.set(entry.recipe_id, []);
         history.get(entry.recipe_id).push({
             at,
             slot: getMealSlot(at),
-            weather: typeof entry.weather_category === 'string' ? entry.weather_category : null
+            weather: typeof rawWeather === 'string' ? rawWeather : null
         });
     });
 

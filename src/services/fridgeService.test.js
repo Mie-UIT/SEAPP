@@ -28,6 +28,7 @@ import {
   normalizeAmountByUnit,
   deductFridgeIngredients,
 } from "./fridgeService.js";
+import { getSupportedUnits } from "./unitService.js";
 
 test("1. Cấu hình lưu trữ LocalStorage (storageService): đọc data.json và lưu/đọc kho thực phẩm", async () => {
   clearFridge();
@@ -307,14 +308,94 @@ test('8. Hàm inferDefaultUnit tự suy luận đơn vị mặc định phù h�
 });
 
 test('9. Hàm getAllowedUnitsForIngredient chỉ trả về các đơn vị phù hợp với từng loại nguyên liệu', () => {
-  assert.deepEqual(getAllowedUnitsForIngredient('Dưa leo', 'Rau củ', { catalogItem: { default_unit: 'g' } }), ['quả', 'g', 'kg']);
-  assert.deepEqual(getAllowedUnitsForIngredient('Rau cải thìa', 'Rau củ', { catalogItem: { default_unit: 'g' } }), ['bó', 'g', 'kg']);
+  assert.deepEqual(getAllowedUnitsForIngredient('Dưa leo', 'Rau củ', { catalogItem: { default_unit: 'g', conversions: { quả: 200 } } }), ['quả', 'g', 'kg']);
+  assert.deepEqual(getAllowedUnitsForIngredient('Rau cải thìa', 'Rau củ', { catalogItem: { default_unit: 'g', conversions: { bó: 300 } } }), ['bó', 'g', 'kg']);
   assert.deepEqual(getAllowedUnitsForIngredient('Lá chanh', 'Rau củ', { catalogItem: { default_unit: 'g' } }), ['g', 'kg']);
-  assert.deepEqual(getAllowedUnitsForIngredient('Bông cải xanh', 'Rau củ', { catalogItem: { default_unit: 'g' } }), ['bông', 'g', 'kg']);
+  assert.deepEqual(getAllowedUnitsForIngredient('Bông cải xanh', 'Rau củ', { catalogItem: { default_unit: 'g', conversions: { bông: 500 } } }), ['bông', 'g', 'kg']);
   assert.deepEqual(getAllowedUnitsForIngredient('Thịt bò', 'Thịt'), ['g', 'kg']);
   assert.deepEqual(getAllowedUnitsForIngredient('Sữa tươi không đường', 'Sữa & Đồ uống'), ['ml', 'l']);
   assert.deepEqual(getAllowedUnitsForIngredient('Trứng gà', 'Trứng'), ['quả']);
   assert.deepEqual(getAllowedUnitsForIngredient('Cơm dư', '', { isLeftover: true }), ['phần', 'hộp', 'g']);
+});
+
+test("Đơn vị được chọn trong UI đều có quy đổi hợp lệ trong danh mục", async () => {
+  const { ingredients } = await loadStaticData();
+  for (const ingredient of ingredients) {
+    const allowed = getAllowedUnitsForIngredient(
+      ingredient.name,
+      ingredient.category,
+      { catalogItem: ingredient },
+    );
+    const supported = getSupportedUnits(ingredient);
+    assert.ok(
+      allowed.every(unit => supported.includes(unit)),
+      `${ingredient.name} đang hiển thị đơn vị không hỗ trợ`,
+    );
+  }
+});
+
+test("Gộp hành tím theo củ và gram dùng conversions của danh mục", async () => {
+  clearFridge();
+  const { ingredients } = await loadStaticData();
+  addFridgeItem(
+    { ingredient_id: "ing_003", amount: 1, unit: "củ" },
+    ingredients,
+  );
+  const merged = addFridgeItem(
+    { ingredient_id: "ing_003", amount: 10, unit: "g", merge_if_exists: true },
+    ingredients,
+  );
+  assert.equal(merged.unit, "củ");
+  assert.equal(merged.amount, 2);
+  clearFridge();
+});
+
+test("Tồn kho giữ riêng hạn dùng của từng lô cùng nguyên liệu", async () => {
+  clearFridge();
+  const { ingredients } = await loadStaticData();
+  const referenceDate = "08-12-2026";
+  addFridgeItem(
+    { ingredient_id: "ing_051", amount: 300, unit: "g", expiry_date: "07-12-2026" },
+    ingredients,
+    referenceDate,
+  );
+  addFridgeItem(
+    { ingredient_id: "ing_051", amount: 400, unit: "g", expiry_date: "10-12-2026" },
+    ingredients,
+    referenceDate,
+  );
+
+  const fish = toUserFridgeMap(undefined, ingredients, referenceDate).ing_051;
+  assert.equal(fish.amount, 700);
+  assert.equal(fish.lots.length, 2);
+  assert.notEqual(fish.lots[0].remaining_days, fish.lots[1].remaining_days);
+  clearFridge();
+});
+
+test("Món mua mới vẫn thêm được nếu lô cũ dùng đơn vị không thể quy đổi", async () => {
+  clearFridge();
+  const { ingredients } = await loadStaticData();
+  addFridgeItem(
+    { ingredient_id: "ing_051", name: "Cá nục", amount: 2, unit: "con" },
+  );
+  const added = addFridgeItem(
+    { ingredient_id: "ing_051", amount: 500, unit: "g", merge_if_exists: true },
+    ingredients,
+  );
+  assert.equal(added.unit, "g");
+  assert.equal(listFridgeItems().filter(item => item.ingredient_id === "ing_051").length, 2);
+  const warnings = [];
+  const originalWarn = console.warn;
+  console.warn = (...args) => warnings.push(args);
+  try {
+    const fridgeMap = toUserFridgeMap(undefined, ingredients);
+    assert.equal(fridgeMap.ing_051.amount, 500);
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0][0], /không có quy đổi đơn vị/);
+  } finally {
+    console.warn = originalWarn;
+  }
+  clearFridge();
 });
 
 test('10. Chuẩn hóa số lượng: bó/trứng ép nguyên >= 1, quả dưa leo/củ/trái cho phép bước 0.5', async () => {
