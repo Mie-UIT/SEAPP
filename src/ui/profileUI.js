@@ -2,6 +2,83 @@ import { calculateDailyTarget, MIN_AGE, MIN_ADULT_AGE, MAX_AGE } from '../servic
 import { getUserSettings, updateUserSettings } from '../services/userSettingsService.js';
 import { $, esc } from './domUtils.js';
 
+const DEFAULT_PROFILE_AVATAR = './public/icon/cat_icon.png';
+const PROFILE_AVATAR_STORAGE_KEY = 'miaucook_profile_avatar';
+
+/**
+ * Danh sách ảnh đại diện mặc định cho phép người dùng chọn.
+ * Thêm các icon mặc định mới vào mảng này (cùng thư mục ./public/icon/).
+ */
+export const PROFILE_AVATAR_OPTIONS = [
+  { id: 'cat_default', src: './public/icon/cat_icon.png', label: 'Mèo' }
+];
+
+function isAllowedAvatarSrc(src) {
+  return PROFILE_AVATAR_OPTIONS.some(opt => opt.src === src);
+}
+
+function getProfileAvatar() {
+  try {
+    const saved = localStorage.getItem(PROFILE_AVATAR_STORAGE_KEY) || '';
+    return isAllowedAvatarSrc(saved) ? saved : '';
+  } catch {
+    return '';
+  }
+}
+
+function setProfileAvatar(src) {
+  try {
+    if (!src || !isAllowedAvatarSrc(src) || src === DEFAULT_PROFILE_AVATAR) {
+      localStorage.removeItem(PROFILE_AVATAR_STORAGE_KEY);
+    } else {
+      localStorage.setItem(PROFILE_AVATAR_STORAGE_KEY, src);
+    }
+  } catch {
+    // Bỏ qua nếu trình duyệt chặn localStorage
+  }
+}
+
+function renderProfileAvatar() {
+  const custom = getProfileAvatar();
+  const src = custom || DEFAULT_PROFILE_AVATAR;
+  const headerImg = $('header-profile-avatar');
+  const profImg = $('prof-avatar-img');
+  const resetBtn = $('prof-avatar-reset-btn');
+  if (headerImg) headerImg.src = src;
+  if (profImg) profImg.src = src;
+  if (resetBtn) resetBtn.style.display = custom && custom !== DEFAULT_PROFILE_AVATAR ? 'inline-block' : 'none';
+}
+
+function renderProfileAvatarModalGrid() {
+  const grid = $('profile-avatar-grid');
+  if (!grid) return;
+  const activeSrc = getProfileAvatar() || DEFAULT_PROFILE_AVATAR;
+  grid.innerHTML = PROFILE_AVATAR_OPTIONS.map(opt => {
+    const isActive = opt.src === activeSrc;
+    return `
+      <button type="button" class="profile-avatar-option ${isActive ? 'active' : ''}" data-avatar-src="${esc(opt.src)}">
+        <img src="${esc(opt.src)}" alt="${esc(opt.label)}" />
+        <span>${esc(opt.label)}</span>
+      </button>
+    `;
+  }).join('');
+}
+
+function openProfileAvatarModal() {
+  const modal = $('profile-avatar-modal');
+  if (!modal) return;
+  renderProfileAvatarModalGrid();
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeProfileAvatarModal() {
+  const modal = $('profile-avatar-modal');
+  if (!modal) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden', 'true');
+}
+
 const ACTIVITY_OPTIONS = [
   { value: 'sedentary', label: 'Ít vận động', desc: 'Ít vận động (ngồi nhiều)' },
   { value: 'light', label: 'Vận động nhẹ', desc: 'Vận động nhẹ (1–3 buổi/tuần)' },
@@ -197,30 +274,139 @@ export function evaluateAndRenderProfile() {
   }
 }
 
-export function openProfileScreen(fromScreen = 'dashboard-screen') {
+function setProfileMealServingValue(slot, value) {
+  const n = Math.min(20, Math.max(1, Math.round(Number(value) || 2)));
+  const input = $(`prof-servings-${slot}`);
+  const valEl = $(`prof-servings-${slot}-val`);
+  if (input) input.value = String(n);
+  if (valEl) valEl.textContent = String(n);
+  const box = document.querySelector(`.profile-meal-serving-box[data-meal-slot="${slot}"]`);
+  const minusBtn = box?.querySelector('.prof-serving-btn[data-delta="-1"]');
+  if (minusBtn) minusBtn.disabled = n <= 1;
+}
+
+function syncProfileCustomDropdown(hiddenId, displayId, listId, val) {
+  const hidden = $(hiddenId);
+  const display = $(displayId);
+  const list = $(listId);
+  if (hidden) hidden.value = val;
+  if (list) {
+    let matchedText = '';
+    list.querySelectorAll('.autocomplete-item').forEach(item => {
+      const isMatch = item.dataset.value === val;
+      item.classList.toggle('active', isMatch);
+      if (isMatch) {
+        matchedText = item.querySelector('span')?.textContent || item.textContent || '';
+      }
+    });
+    if (display && matchedText) display.textContent = matchedText;
+  }
+}
+
+export function openProfileScreen(fromScreen = 'dashboard-screen', options = {}) {
   returnScreenId = fromScreen || 'dashboard-screen';
   hasUserEdited = false;
+  const isOnboarding = Boolean(options.isOnboarding);
 
   const settings = getUserSettings();
   const p = settings.profile || {};
+  const ms = settings.meal_servings || {};
 
   if ($('prof-age')) $('prof-age').value = p.age ? String(p.age) : '';
-  if ($('prof-sex')) $('prof-sex').value = p.sex || 'female';
+  syncProfileCustomDropdown('prof-sex', 'prof-sex-display', 'prof-sex-list', p.sex || 'female');
   if ($('prof-height')) $('prof-height').value = p.height_cm ? String(p.height_cm) : '';
   if ($('prof-weight')) $('prof-weight').value = p.weight_kg ? String(p.weight_kg) : '';
-  if ($('prof-activity')) $('prof-activity').value = p.activity || 'light';
+  syncProfileCustomDropdown('prof-activity', 'prof-activity-display', 'prof-activity-list', p.activity || 'light');
+  setProfileMealServingValue('sang', ms.sang || settings.default_servings || 2);
+  setProfileMealServingValue('trua', ms.trua || settings.default_servings || 2);
+  setProfileMealServingValue('toi', ms.toi || settings.default_servings || 2);
   setSelectedGoal(p.goal || 'maintain');
 
+  const onboardingNote = $('prof-onboarding-note');
+  const backBtn = $('prof-back-btn');
+  if (onboardingNote) onboardingNote.style.display = isOnboarding ? 'block' : 'none';
+  if (backBtn) backBtn.style.visibility = isOnboarding ? 'hidden' : 'visible';
+
   evaluateAndRenderProfile();
+  renderProfileAvatar();
   window.showScreen('profile-screen');
 }
 
 export function bindProfileEvents(onSaved) {
+  renderProfileAvatar();
+
+  $('prof-avatar-btn')?.addEventListener('click', openProfileAvatarModal);
+  $('prof-avatar-change-btn')?.addEventListener('click', openProfileAvatarModal);
+  $('prof-avatar-reset-btn')?.addEventListener('click', () => {
+    setProfileAvatar('');
+    renderProfileAvatar();
+  });
+  $('profile-avatar-modal-close')?.addEventListener('click', closeProfileAvatarModal);
+  $('profile-avatar-modal')?.addEventListener('click', e => {
+    if (e.target === $('profile-avatar-modal')) closeProfileAvatarModal();
+  });
+  $('profile-avatar-grid')?.addEventListener('click', e => {
+    const btn = e.target.closest('.profile-avatar-option');
+    if (!btn) return;
+    const src = btn.dataset.avatarSrc || '';
+    setProfileAvatar(src);
+    renderProfileAvatar();
+    closeProfileAvatarModal();
+  });
+
   $('prof-back-btn')?.addEventListener('click', () => {
     window.showScreen(returnScreenId || 'dashboard-screen');
   });
 
-  ['prof-age', 'prof-sex', 'prof-height', 'prof-weight', 'prof-activity'].forEach(id => {
+  const closeAllProfileDropdowns = () => {
+    [
+      ['prof-sex-display', 'prof-sex-list'],
+      ['prof-activity-display', 'prof-activity-list']
+    ].forEach(([dId, lId]) => {
+      $(dId)?.classList.remove('open');
+      $(dId)?.setAttribute('aria-expanded', 'false');
+      $(lId)?.classList.remove('open');
+    });
+  };
+
+  const bindProfileDropdown = (hiddenId, displayId, listId) => {
+    const display = $(displayId);
+    const list = $(listId);
+    if (!display || !list) return;
+
+    display.addEventListener('click', e => {
+      e.stopPropagation();
+      const willOpen = !list.classList.contains('open');
+      closeAllProfileDropdowns();
+      if (willOpen) {
+        list.classList.add('open');
+        display.classList.add('open');
+        display.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    list.addEventListener('click', e => {
+      const item = e.target.closest('.autocomplete-item');
+      if (!item) return;
+      const val = item.dataset.value;
+      if (!val) return;
+      syncProfileCustomDropdown(hiddenId, displayId, listId, val);
+      closeAllProfileDropdowns();
+      hasUserEdited = true;
+      evaluateAndRenderProfile();
+    });
+  };
+
+  bindProfileDropdown('prof-sex', 'prof-sex-display', 'prof-sex-list');
+  bindProfileDropdown('prof-activity', 'prof-activity-display', 'prof-activity-list');
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.profile-select-wrap')) {
+      closeAllProfileDropdowns();
+    }
+  });
+
+  ['prof-age', 'prof-height', 'prof-weight'].forEach(id => {
     const el = $(id);
     if (!el) return;
     const handleEdit = () => {
@@ -232,6 +418,18 @@ export function bindProfileEvents(onSaved) {
     };
     el.addEventListener('input', handleEdit);
     el.addEventListener('change', handleEdit);
+  });
+
+  $('prof-meal-servings-grid')?.addEventListener('click', e => {
+    const btn = e.target.closest('.prof-serving-btn');
+    if (!btn || btn.disabled) return;
+    const box = btn.closest('.profile-meal-serving-box');
+    const slot = box?.dataset.mealSlot;
+    if (!slot) return;
+    const cur = Number($(`prof-servings-${slot}`)?.value) || 2;
+    const delta = Number(btn.dataset.delta) || 0;
+    setProfileMealServingValue(slot, cur + delta);
+    hasUserEdited = true;
   });
 
   $('prof-goal-pills')?.addEventListener('click', e => {
@@ -248,15 +446,31 @@ export function bindProfileEvents(onSaved) {
     if (!res.valid) return;
 
     const currentSettings = getUserSettings();
+    const readServing = (id, fallback) => {
+      const n = Math.round(Number($(id)?.value));
+      return Number.isFinite(n) ? Math.min(20, Math.max(1, n)) : fallback;
+    };
+    const mealServings = {
+      sang: readServing('prof-servings-sang', currentSettings.meal_servings?.sang || 2),
+      trua: readServing('prof-servings-trua', currentSettings.meal_servings?.trua || 2),
+      toi: readServing('prof-servings-toi', currentSettings.meal_servings?.toi || 2)
+    };
     const updated = updateUserSettings({
       profile: res.profile,
-      default_servings: currentSettings.default_servings || 2,
+      default_servings: mealServings.trua,
+      meal_servings: mealServings,
+      profile_completed: true,
       reminders: currentSettings.reminders || {
         enabled: true,
         days_before: 1,
         hour: 8
       }
     });
+
+    const onboardingNote = $('prof-onboarding-note');
+    const backBtn = $('prof-back-btn');
+    if (onboardingNote) onboardingNote.style.display = 'none';
+    if (backBtn) backBtn.style.visibility = 'visible';
 
     hasUserEdited = false;
 

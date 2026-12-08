@@ -137,33 +137,42 @@
                 <path d="M18 10H16.74C15.88 7.09 13.19 5 10 5C6.13 5 3 8.13 3 12C3 15.87 6.13 19 10 19H18C20.21 19 22 17.21 22 15C22 12.79 20.21 11 18 11V10Z" stroke="#2E7D32" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </button>
-            <button type="button" id="btn-open-settings" class="settings-icon-btn" aria-label="Hồ sơ dinh dưỡng" title="Hồ sơ dinh dưỡng">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 2C6.477 2 2 6.477 2 12C2 17.523 6.477 22 12 22C17.523 22 22 17.523 22 12C22 6.477 17.523 2 12 2Z" stroke="#2E7D32" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M4.271 18.346C4.271 18.346 6.5 15.5 12 15.5C17.5 15.5 19.73 18.346 19.73 18.346M12 12C12.7956 12 13.5587 11.6839 14.1213 11.1213C14.6839 10.5587 15 9.79565 15 9C15 8.20435 14.6839 7.44129 14.1213 6.87868C13.5587 6.31607 12.7956 6 12 6C11.2043 6 10.4413 6.31607 9.87868 6.87868C9.31607 7.44129 9 8.20435 9 9C9 9.79565 9.31607 10.5587 9.87868 11.1213C10.4413 11.6839 11.2043 12 12 12Z" stroke="#2E7D32" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
+            <button type="button" id="btn-open-settings" class="settings-icon-btn profile-avatar-icon-btn" aria-label="Hồ sơ dinh dưỡng" title="Hồ sơ dinh dưỡng">
+              <img id="header-profile-avatar" src="./public/icon/cat_icon.png" alt="Hồ sơ dinh dưỡng" class="header-profile-avatar" />
             </button>
+          </div>
+        </div>
+
+        <!-- Linh vật Mèo Méo trò chuyện theo ngữ cảnh -->
+        <div id="miau-companion" class="miau-companion" role="button" tabindex="0" aria-label="Bấm để nghe Mèo Méo nói chuyện">
+          <div id="miau-companion-avatar" class="miau-companion-avatar"></div>
+          <div class="miau-speech-bubble">
+            <div class="miau-speech-top">
+              <span class="miau-speech-name">Mèo Méo</span>
+              <span class="miau-speech-hint">Chạm để đổi câu</span>
+            </div>
+            <p id="miau-speech-text">Meo! Hôm nay mình nấu món gì ngon đây?</p>
           </div>
         </div>
 
         <!-- 4 ô thống kê xếp đều 1 hàng ngang -->
         <div class="stats-grid stats-grid-4">
-          <div class="stat-card expired">
+          <div class="stat-card expired" data-fridge-filter="expired" role="button" tabindex="0" title="Lọc nguyên liệu hết hạn">
             <span class="number" id="stat-expired">0</span>
             <span class="label">Hết hạn</span>
             <span class="sub">Cần bỏ</span>
           </div>
-          <div class="stat-card red">
+          <div class="stat-card red" data-fridge-filter="red" role="button" tabindex="0" title="Lọc nguyên liệu sắp hết hạn">
             <span class="number" id="stat-red">0</span>
             <span class="label">Sắp hết hạn</span>
             <span class="sub">≤ 2 ngày</span>
           </div>
-          <div class="stat-card yellow">
+          <div class="stat-card yellow" data-fridge-filter="yellow" role="button" tabindex="0" title="Lọc nguyên liệu dùng sớm">
             <span class="number" id="stat-yellow">0</span>
             <span class="label">Dùng sớm</span>
             <span class="sub">3-5 ngày</span>
           </div>
-          <div class="stat-card green">
+          <div class="stat-card green" data-fridge-filter="green" role="button" tabindex="0" title="Lọc nguyên liệu còn lâu">
             <span class="number" id="stat-green">0</span>
             <span class="label">Còn lâu</span>
             <span class="sub">&gt; 5 ngày</span>
@@ -173,8 +182,36 @@
         <!-- Khu vực hiển thị khi CÓ đồ -->
         <div id="fridge-has-items">
           <div id="today-banner" class="recipe-banner" style="cursor: pointer; display: none;">
+            <svg class="featured-cat-hugger" viewBox="0 0 120 74" width="76" height="47" aria-hidden="true">
+              <circle cx="48" cy="18" r="8" fill="#FFFFFF"/>
+              <circle cx="60" cy="14" r="10" fill="#FFFFFF"/>
+              <circle cx="72" cy="18" r="8" fill="#FFFFFF"/>
+              <rect x="44" y="18" width="32" height="10" rx="4" fill="#FFFFFF"/>
+              <rect x="44" y="25" width="32" height="4" rx="2" fill="#E3F1E6"/>
+              <path d="M26 42 L32 16 L50 30 Z" fill="#FFF1DC"/>
+              <path d="M31 37 L35 22 L45 31 Z" fill="#F8B9B9"/>
+              <path d="M94 42 L88 16 L70 30 Z" fill="#FFF1DC"/>
+              <path d="M89 37 L85 22 L75 31 Z" fill="#F8B9B9"/>
+              <ellipse cx="60" cy="46" rx="34" ry="24" fill="#FFF1DC"/>
+              <ellipse cx="40" cy="50" rx="5" ry="3.2" fill="#F8B9B9"/>
+              <ellipse cx="80" cy="50" rx="5" ry="3.2" fill="#F8B9B9"/>
+              <g class="hugger-eyes">
+                <circle cx="48" cy="44" r="3.4" fill="#333333"/>
+                <circle cx="49" cy="43" r="1.2" fill="#FFFFFF"/>
+                <circle cx="72" cy="44" r="3.4" fill="#333333"/>
+                <circle cx="73" cy="43" r="1.2" fill="#FFFFFF"/>
+              </g>
+              <path d="M57 48 L63 48 L60 51 Z" fill="#E98693"/>
+              <path d="M60 51 Q57 55 54 54 M60 51 Q63 55 66 54" stroke="#333333" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+              <ellipse cx="30" cy="60" rx="11" ry="8" fill="#FFF1DC" stroke="#E8D8BE" stroke-width="1.2"/>
+              <line x1="27" y1="57" x2="27" y2="63" stroke="#E5C39C" stroke-width="1.4" stroke-linecap="round"/>
+              <line x1="33" y1="57" x2="33" y2="63" stroke="#E5C39C" stroke-width="1.4" stroke-linecap="round"/>
+              <ellipse cx="90" cy="60" rx="11" ry="8" fill="#FFF1DC" stroke="#E8D8BE" stroke-width="1.2"/>
+              <line x1="87" y1="57" x2="87" y2="63" stroke="#E5C39C" stroke-width="1.4" stroke-linecap="round"/>
+              <line x1="93" y1="57" x2="93" y2="63" stroke="#E5C39C" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
             <div>
-              <span class="banner-tag">🌱 GỢI Ý HÔM NAY</span>
+              <span id="banner-tag" class="banner-tag">GỢI Ý BỮA ĂN</span>
               <h3 id="banner-title"></h3>
               <p id="banner-desc"></p>
             </div>
@@ -195,8 +232,20 @@
             </svg>
           </div>
 
-          <div class="section-title">
-            <h2>Nguyên liệu của bạn</h2>
+          <div class="section-title fridge-section-header">
+            <div class="fridge-title-left">
+              <h2>Nguyên liệu của bạn</h2>
+              <button type="button" id="fridge-filter-badge" class="fridge-filter-badge" style="display: none;" title="Bấm để bỏ lọc"></button>
+            </div>
+            <button type="button" id="btn-fridge-view-toggle" class="fridge-view-toggle-btn" title="Đổi kiểu hiển thị">Danh sách</button>
+          </div>
+
+          <div class="fridge-search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7A6F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="20" y1="20" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search" id="fridge-search-input" class="fridge-search-input" placeholder="Tìm nhanh nguyên liệu trong tủ..." autocomplete="off" />
           </div>
 
           <div id="ingredient-list"></div>
@@ -213,10 +262,17 @@
           <p>Một chiếc tủ lạnh gọn gàng,<br>một bữa ăn ngon đang chờ bạn</p>
         </div>
 
-        <button type="button" class="btn-add" onclick="showScreen('add-form-screen')">
+        <button type="button" id="btn-dashboard-add-bottom" class="btn-add" onclick="showScreen('add-form-screen')">
           Thêm nguyên liệu
         </button>
       </div>
+
+      <button type="button" id="fab-add-ingredient" class="fab-add-btn is-hidden" onclick="showScreen('add-form-screen')" aria-label="Thêm nguyên liệu" title="Thêm nguyên liệu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      </button>
 
       <div class="bottom-nav nav-5">
         <a href="#" class="nav-item active" data-screen="dashboard-screen" onclick="showScreen('dashboard-screen'); return false;">
@@ -282,6 +338,20 @@
         </div>
 
         <form id="add-form">
+          <div class="quick-add-section">
+            <span class="quick-add-label">Chọn nhanh món hay dùng</span>
+            <div class="quick-add-chips" id="quick-add-chips">
+              <button type="button" class="quick-add-chip" data-name="Trứng gà" data-amount="6">Trứng gà</button>
+              <button type="button" class="quick-add-chip" data-name="Thịt ba chỉ" data-amount="300">Thịt ba chỉ</button>
+              <button type="button" class="quick-add-chip" data-name="Cà chua" data-amount="3">Cà chua</button>
+              <button type="button" class="quick-add-chip" data-name="Hành lá" data-amount="1">Hành lá</button>
+              <button type="button" class="quick-add-chip" data-name="Rau muống" data-amount="1">Rau muống</button>
+              <button type="button" class="quick-add-chip" data-name="Đậu phụ" data-amount="2">Đậu phụ</button>
+              <button type="button" class="quick-add-chip" data-name="Gạo tẻ" data-amount="1000">Gạo tẻ</button>
+              <button type="button" class="quick-add-chip" data-name="Cá hồi" data-amount="250">Cá hồi</button>
+            </div>
+          </div>
+
           <div class="form-group">
             <label class="form-label">Tên nguyên liệu</label>
             <div class="autocomplete-wrapper">
@@ -412,10 +482,24 @@
     <!-- ================= 4. DANH SÁCH GỢI Ý MÓN ĂN ================= -->
     <div id="recipes-screen" class="screen">
       <div class="content-scroll">
-        <div class="app-header">
-          <span class="subtitle">Bếp nhà · Ăn ngon, bớt lãng phí</span>
-          <h1>Gợi ý món</h1>
-          <p>Nấu từ những gì bạn đang có</p>
+        <div class="app-header recipes-header-row">
+          <div class="header-text-group">
+            <span class="subtitle">Bếp nhà · Ăn ngon, bớt lãng phí</span>
+            <h1>Gợi ý món</h1>
+            <p>Nấu từ những gì bạn đang có</p>
+          </div>
+          <div class="header-actions-group">
+            <button type="button" id="btn-open-all-recipes" class="settings-icon-btn" aria-label="Xem tất cả công thức" title="Xem tất cả công thức">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6"/>
+                <line x1="8" y1="12" x2="21" y2="12"/>
+                <line x1="8" y1="18" x2="21" y2="18"/>
+                <circle cx="4" cy="6" r="1" fill="#2E7D32"/>
+                <circle cx="4" cy="12" r="1" fill="#2E7D32"/>
+                <circle cx="4" cy="18" r="1" fill="#2E7D32"/>
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div class="context-section">
@@ -485,11 +569,48 @@
     </div>
 
 
+    <!-- ================= 4B. KHO TẤT CẢ CÔNG THỨC ================= -->
+    <div id="all-recipes-screen" class="screen">
+      <div class="content-scroll">
+        <div class="detail-top-bar">
+          <button type="button" class="btn-back" onclick="showScreen('recipes-screen')">❮</button>
+          <div class="all-recipes-title-group">
+            <h2>Kho công thức</h2>
+            <p id="all-recipes-count-text">Tất cả món ăn để tham khảo</p>
+          </div>
+        </div>
+
+        <div class="all-recipes-toolbar">
+          <div class="all-recipes-search-wrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7A6F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <line x1="20" y1="20" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search" id="all-recipes-search" class="all-recipes-search-input" placeholder="Tìm tên món hoặc nguyên liệu..." autocomplete="off" />
+          </div>
+
+          <div class="all-recipes-filter-row" id="all-recipes-filters">
+            <button type="button" class="all-recipes-filter-chip active" data-filter="all">Tất cả</button>
+            <button type="button" class="all-recipes-filter-chip" data-filter="favorites">Yêu thích</button>
+            <button type="button" class="all-recipes-filter-chip" data-filter="sang">Bữa sáng</button>
+            <button type="button" class="all-recipes-filter-chip" data-filter="trua">Bữa trưa</button>
+            <button type="button" class="all-recipes-filter-chip" data-filter="toi">Bữa tối</button>
+            <button type="button" class="all-recipes-filter-chip" data-filter="canh">Món canh</button>
+            <button type="button" class="all-recipes-filter-chip" data-filter="xao_rau">Món xào &amp; rau</button>
+            <button type="button" class="all-recipes-filter-chip" data-filter="quick">Nấu nhanh</button>
+          </div>
+        </div>
+
+        <div id="all-recipes-list"></div>
+      </div>
+    </div>
+
+
     <!-- ================= 5. CHI TIẾT MÓN ĂN ================= -->
     <div id="recipe-detail-screen" class="screen">
       <div class="content-scroll">
         <div class="detail-top-bar">
-          <button type="button" class="btn-back" onclick="showScreen('recipes-screen')">❮</button>
+          <button type="button" id="btn-recipe-detail-back" class="btn-back">❮</button>
           <h2>Chi tiết món</h2>
         </div>
 
@@ -609,7 +730,15 @@
         <div class="app-header">
           <span class="subtitle">Bếp nhà · Ăn ngon, bớt lãng phí</span>
           <h1>Tổng kết tuần</h1>
-          <p id="summary-week-range">16/11 – 22/11/2026</p>
+          <div class="summary-week-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="3"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span id="summary-week-range">16/11 – 22/11/2026</span>
+          </div>
         </div>
 
         <div id="summary-content"></div>
@@ -659,9 +788,23 @@
           </button>
         </div>
 
+        <div class="profile-avatar-section">
+          <button type="button" id="prof-avatar-btn" class="profile-avatar-picker-btn" title="Bấm để đổi ảnh đại diện" aria-label="Đổi ảnh đại diện">
+            <img id="prof-avatar-img" src="./public/icon/cat_icon.png" alt="Ảnh đại diện" class="profile-avatar-circle" />
+          </button>
+          <div class="profile-avatar-actions">
+            <button type="button" id="prof-avatar-change-btn" class="profile-avatar-link-btn">Đổi ảnh đại diện</button>
+            <button type="button" id="prof-avatar-reset-btn" class="profile-avatar-link-btn secondary" style="display:none;">Dùng icon mèo mặc định</button>
+          </div>
+        </div>
+
         <div class="profile-header">
-          <h1>Hồ sơ của bạn</h1>
-          <p>Để MiauCook tính lượng calo phù hợp</p>
+          <h1 id="prof-screen-title">Hồ sơ của bạn</h1>
+          <p id="prof-screen-sub">Để MiauCook tính lượng calo phù hợp</p>
+        </div>
+
+        <div id="prof-onboarding-note" class="profile-onboarding-note" style="display: none;">
+          Chào mừng bạn đến với MiauCook! Hãy cập nhật thông tin cá nhân và số người ăn mỗi bữa (chỉ hỏi 1 lần đầu, sau này có thể đổi bất cứ lúc nào).
         </div>
 
         <form id="profile-form" novalidate>
@@ -673,12 +816,18 @@
             </div>
 
             <div class="profile-field">
-              <label for="prof-sex">Giới tính</label>
-              <select id="prof-sex">
-                <option value="" disabled selected>Ví dụ: Nam/Nữ</option>
-                <option value="female">Nữ</option>
-                <option value="male">Nam</option>
-              </select>
+              <label for="prof-sex-display">Giới tính</label>
+              <div class="profile-select-wrap" id="prof-sex-wrap">
+                <input type="hidden" id="prof-sex" value="female" />
+                <button type="button" id="prof-sex-display" class="input-control unit-display profile-dropdown-btn" aria-haspopup="listbox" aria-expanded="false">Nữ</button>
+                <svg class="select-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M6 9L12 15L18 9" stroke="#3A473D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div id="prof-sex-list" class="autocomplete-list" role="listbox">
+                  <div class="autocomplete-item" data-value="female"><span>Nữ</span></div>
+                  <div class="autocomplete-item" data-value="male"><span>Nam</span></div>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -700,18 +849,20 @@
 
           <!-- Mức vận động -->
           <div class="profile-field">
-            <label for="prof-activity">Mức vận động</label>
-            <div class="profile-select-wrap">
-              <select id="prof-activity">
-                <option value="sedentary">Ít vận động</option>
-                <option value="light" selected>Vận động nhẹ</option>
-                <option value="moderate">Vận động vừa</option>
-                <option value="active">Vận động nhiều</option>
-                <option value="very_active">Rất năng động</option>
-              </select>
+            <label for="prof-activity-display">Mức vận động</label>
+            <div class="profile-select-wrap" id="prof-activity-wrap">
+              <input type="hidden" id="prof-activity" value="light" />
+              <button type="button" id="prof-activity-display" class="input-control unit-display profile-dropdown-btn" aria-haspopup="listbox" aria-expanded="false">Vận động nhẹ</button>
               <svg class="select-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none">
                 <path d="M6 9L12 15L18 9" stroke="#3A473D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
+              <div id="prof-activity-list" class="autocomplete-list" role="listbox">
+                <div class="autocomplete-item" data-value="sedentary"><span>Ít vận động</span><span class="ac-cat">Ngồi nhiều</span></div>
+                <div class="autocomplete-item" data-value="light"><span>Vận động nhẹ</span><span class="ac-cat">1–3 buổi/tuần</span></div>
+                <div class="autocomplete-item" data-value="moderate"><span>Vận động vừa</span><span class="ac-cat">3–5 buổi/tuần</span></div>
+                <div class="autocomplete-item" data-value="active"><span>Vận động nhiều</span><span class="ac-cat">6–7 buổi/tuần</span></div>
+                <div class="autocomplete-item" data-value="very_active"><span>Rất năng động</span><span class="ac-cat">2 lần/ngày</span></div>
+              </div>
             </div>
             <span id="prof-activity-desc" class="profile-field-hint">Vận động nhẹ (1–3 buổi/tuần)</span>
           </div>
@@ -724,6 +875,41 @@
               <button type="button" class="goal-pill active" data-goal="maintain">Giữ cân</button>
               <button type="button" class="goal-pill" data-goal="gain">Tăng cân</button>
             </div>
+          </div>
+
+          <!-- Số người ăn theo bữa (chỉ hỏi 1 lần khi thiết lập hồ sơ) -->
+          <div class="profile-field">
+            <label>Số người ăn mặc định theo bữa</label>
+            <div class="profile-meal-servings-grid" id="prof-meal-servings-grid">
+              <div class="profile-meal-serving-box" data-meal-slot="sang">
+                <span class="profile-meal-serving-label">Bữa sáng</span>
+                <input id="prof-servings-sang" type="hidden" value="2" />
+                <div class="profile-serving-stepper">
+                  <button type="button" class="prof-serving-btn" data-delta="-1" aria-label="Giảm số người bữa sáng">−</button>
+                  <span class="prof-serving-val" id="prof-servings-sang-val">2</span>
+                  <button type="button" class="prof-serving-btn" data-delta="1" aria-label="Tăng số người bữa sáng">+</button>
+                </div>
+              </div>
+              <div class="profile-meal-serving-box" data-meal-slot="trua">
+                <span class="profile-meal-serving-label">Bữa trưa</span>
+                <input id="prof-servings-trua" type="hidden" value="2" />
+                <div class="profile-serving-stepper">
+                  <button type="button" class="prof-serving-btn" data-delta="-1" aria-label="Giảm số người bữa trưa">−</button>
+                  <span class="prof-serving-val" id="prof-servings-trua-val">2</span>
+                  <button type="button" class="prof-serving-btn" data-delta="1" aria-label="Tăng số người bữa trưa">+</button>
+                </div>
+              </div>
+              <div class="profile-meal-serving-box" data-meal-slot="toi">
+                <span class="profile-meal-serving-label">Bữa tối</span>
+                <input id="prof-servings-toi" type="hidden" value="2" />
+                <div class="profile-serving-stepper">
+                  <button type="button" class="prof-serving-btn" data-delta="-1" aria-label="Giảm số người bữa tối">−</button>
+                  <span class="prof-serving-val" id="prof-servings-toi-val">2</span>
+                  <button type="button" class="prof-serving-btn" data-delta="1" aria-label="Tăng số người bữa tối">+</button>
+                </div>
+              </div>
+            </div>
+            <span class="profile-field-hint">Khi nấu cho nhiều người, hệ thống chia đều phần ăn để tính đúng kcal cho riêng bạn.</span>
           </div>
 
           <!-- Cảnh báo BMI thấp -->
@@ -810,6 +996,18 @@
       </div>
     </div>
 
+    <!-- Popup chọn ảnh đại diện mặc định -->
+    <div id="profile-avatar-modal" class="map-modal-backdrop" aria-hidden="true">
+      <div class="map-modal-card profile-avatar-modal-card">
+        <div class="map-modal-header">
+          <h3>Chọn ảnh đại diện</h3>
+          <button type="button" id="profile-avatar-modal-close" class="map-modal-close" aria-label="Đóng">✕</button>
+        </div>
+        <p class="profile-avatar-modal-desc">Chọn một biểu tượng mặc định của MiauCook</p>
+        <div id="profile-avatar-grid" class="profile-avatar-grid"></div>
+      </div>
+    </div>
+
     <!-- Popup tìm nơi mua nguyên liệu thiếu qua Google Maps -->
     <div id="location-modal" class="map-modal-backdrop" aria-hidden="true">
       <div class="map-modal-card">
@@ -823,9 +1021,48 @@
       </div>
     </div>
 
+    <!-- Hiệu ứng dấu chân mèo tròn dễ thương đóng dấu khi bắt đầu nấu -->
+    <div id="paw-stamp-overlay" class="paw-stamp-overlay" aria-hidden="true">
+      <div class="paw-stamp-ripple"></div>
+      <svg class="paw-stamp-svg" viewBox="0 0 140 140" width="124" height="124">
+        <!-- Nền bàn chân mèo tròn đầy màu kem viền xanh -->
+        <circle cx="33" cy="54" r="14.5" fill="#FFF1DC" stroke="#2E7D32" stroke-width="4.5"/>
+        <circle cx="57" cy="37" r="15" fill="#FFF1DC" stroke="#2E7D32" stroke-width="4.5"/>
+        <circle cx="83" cy="37" r="15" fill="#FFF1DC" stroke="#2E7D32" stroke-width="4.5"/>
+        <circle cx="107" cy="54" r="14.5" fill="#FFF1DC" stroke="#2E7D32" stroke-width="4.5"/>
+        <path d="M70 54 C48 54, 34 71, 37 90 C39 103, 51 110, 62 107 C66 106, 68 104, 70 104 C72 104, 74 106, 78 107 C89 110, 101 103, 103 90 C106 71, 92 54, 70 54 Z" fill="#FFF1DC" stroke="#2E7D32" stroke-width="4.5" stroke-linejoin="round"/>
+        <!-- Đệm chân hồng phấn tròn trịa -->
+        <circle cx="33" cy="54" r="7.5" fill="#F8B9B9"/>
+        <circle cx="57" cy="37" r="8" fill="#F8B9B9"/>
+        <circle cx="83" cy="37" r="8" fill="#F8B9B9"/>
+        <circle cx="107" cy="54" r="7.5" fill="#F8B9B9"/>
+        <path d="M70 63 C55 63, 46 75, 48 88 C50 96, 57 100, 64 98 C67 97, 68 96, 70 96 C72 96, 73 97, 76 98 C83 100, 90 96, 92 88 C94 75, 85 63, 70 63 Z" fill="#F8B9B9"/>
+      </svg>
+    </div>
+
+    <!-- Popup hỏi lựa chọn bữa ăn khi tới bữa -->
+    <div id="meal-choice-modal" class="map-modal-backdrop" aria-hidden="true">
+      <div class="map-modal-card celebrate-card meal-choice-card">
+        <div id="meal-choice-cat-slot" class="meal-choice-cat-slot" aria-hidden="true"></div>
+        <h3 id="meal-choice-title" style="margin: 0 0 6px; color: #1b5e20; font-size: 20px;">Đến giờ Bữa ăn rồi!</h3>
+        <p id="meal-choice-desc" style="font-size: 13.5px; color: #4f5f53; margin: 0 0 18px; line-height: 1.5;">Hôm nay bạn chọn nấu ăn ở nhà hay đi ăn ngoài?</p>
+        <div id="meal-choice-actions" class="meal-choice-actions">
+          <button type="button" id="btn-meal-eat-out" class="meal-choice-btn secondary">Đi ăn ngoài</button>
+          <button type="button" id="btn-meal-cook-home" class="meal-choice-btn primary">Nấu ăn ở nhà</button>
+        </div>
+        <div id="meal-choice-after-eat-out" class="meal-choice-actions" style="display: none;">
+          <button type="button" id="btn-meal-stay-app" class="meal-choice-btn secondary">Ở lại app</button>
+          <button type="button" id="btn-meal-exit-app" class="meal-choice-btn primary">Thoát app</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Popup chúc mừng hoàn thành món ăn -->
     <div id="cook-complete-modal" class="map-modal-backdrop" aria-hidden="true">
       <div class="map-modal-card celebrate-card">
+        <div class="celebrate-paw-badge" aria-hidden="true">
+          <img src="./public/icon/cat_icon.png" alt="MiauCook" class="celebrate-cat-img" />
+        </div>
         <h3 style="margin: 0 0 8px; color: #1b5e20; font-size: 20px;">Chúc bạn ăn ngon miệng!</h3>
         <p id="cook-complete-desc" style="font-size: 13px; color: #4f5f53; margin: 0 0 16px; line-height: 1.5;"></p>
         <button type="button" id="cook-complete-home" class="btn-submit" style="margin: 0;">Về tủ lạnh</button>
@@ -912,6 +1149,32 @@
           <button type="submit" class="btn-submit" style="margin:0;">Lưu &amp; Áp dụng</button>
         </form>
       </div>
+    </div>
+
+    <!-- Mèo Méo ló đầu chào khi chuyển tab -->
+    <div id="cat-peek-toast" class="cat-peek-toast" aria-hidden="true">
+      <svg viewBox="0 0 120 74" width="66" height="41" fill="none">
+        <circle cx="48" cy="18" r="8" fill="#FFFFFF"/>
+        <circle cx="60" cy="14" r="10" fill="#FFFFFF"/>
+        <circle cx="72" cy="18" r="8" fill="#FFFFFF"/>
+        <rect x="44" y="18" width="32" height="10" rx="4" fill="#FFFFFF"/>
+        <rect x="44" y="25" width="32" height="4" rx="2" fill="#E3F1E6"/>
+        <path d="M26 42 L32 16 L50 30 Z" fill="#FFF1DC"/>
+        <path d="M31 37 L35 22 L45 31 Z" fill="#F8B9B9"/>
+        <path d="M94 42 L88 16 L70 30 Z" fill="#FFF1DC"/>
+        <path d="M89 37 L85 22 L75 31 Z" fill="#F8B9B9"/>
+        <ellipse cx="60" cy="46" rx="34" ry="24" fill="#FFF1DC"/>
+        <ellipse cx="40" cy="50" rx="5" ry="3.2" fill="#F8B9B9"/>
+        <ellipse cx="80" cy="50" rx="5" ry="3.2" fill="#F8B9B9"/>
+        <circle cx="48" cy="44" r="3.4" fill="#333333"/>
+        <circle cx="49" cy="43" r="1.2" fill="#FFFFFF"/>
+        <circle cx="72" cy="44" r="3.4" fill="#333333"/>
+        <circle cx="73" cy="43" r="1.2" fill="#FFFFFF"/>
+        <path d="M57 48 L63 48 L60 51 Z" fill="#E98693"/>
+        <path d="M60 51 Q57 55 54 54 M60 51 Q63 55 66 54" stroke="#333333" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <ellipse cx="30" cy="60" rx="11" ry="8" fill="#FFF1DC" stroke="#E8D8BE" stroke-width="1.2"/>
+        <ellipse cx="90" cy="60" rx="11" ry="8" fill="#FFF1DC" stroke="#E8D8BE" stroke-width="1.2"/>
+      </svg>
     </div>
 
   </div>

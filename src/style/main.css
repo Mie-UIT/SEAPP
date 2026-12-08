@@ -29,6 +29,17 @@ body {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
+  caret-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+input,
+textarea,
+[contenteditable="true"] {
+  caret-color: auto;
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 /* Khung giả lập màn hình mobile */
@@ -98,11 +109,13 @@ body {
 
 /* Banner gợi ý */
 .recipe-banner {
+  position: relative;
+  overflow: visible;
   background-color: var(--primary);
   color: var(--trang);
   border-radius: 16px;
-  padding: 16px;
-  margin-top: 16px;
+  padding: 20px 16px 16px;
+  margin-top: 28px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -443,19 +456,68 @@ body {
   cursor: pointer;
 }
 .recipe-list-card.featured {
-  background-color: var(--primary);
+  position: relative;
+  margin-top: 26px;
+  padding-top: 20px;
+  overflow: visible;
+  background: linear-gradient(135deg, #2E7D32 0%, #1B6B3A 100%);
   border: none;
   color: var(--trang);
+  box-shadow: 0 8px 20px rgba(27, 107, 58, 0.18);
+}
+.featured-cat-hugger {
+  position: absolute;
+  top: -32px;
+  right: 18px;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.12));
+  transform-origin: 60px 62px;
+  will-change: transform;
+  animation: catHuggerBob 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.featured-cat-hugger .hugger-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: catHuggerBlink 4.2s ease-in-out infinite;
+}
+.btn-youtube-guide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: #F1F8E9;
+  border: 1px solid #C8E6C9;
+  border-radius: 12px;
+  color: #1B6B3A;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.btn-youtube-guide:hover {
+  background: #E8F5E9;
+  border-color: #A5D6A7;
+}
+.btn-youtube-guide svg {
+  flex-shrink: 0;
 }
 .recipe-list-card .tag {
+  display: block;
+  margin-bottom: 4px;
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--chu-goi-y);
+  color: #2E7D32;
 }
 .recipe-list-card.featured .tag {
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.9);
 }
 .recipe-list-card h3 {
   font-size: 18px;
@@ -909,17 +971,19 @@ body {
   inset: 0;
   background: rgba(0, 0, 0, 0.45);
   display: none;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   z-index: 200;
-  padding: 12px;
+  padding: 16px;
 }
 .map-modal-backdrop.open {
   display: flex;
 }
 .map-modal-card {
   width: 100%;
-  max-width: 410px;
+  max-width: 390px;
+  max-height: 85vh;
+  overflow-y: auto;
   background: #fff;
   border-radius: 20px;
   padding: 18px;
@@ -1440,21 +1504,23 @@ body {
 }
 .context-chips {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
 }
 .context-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   background: var(--trang);
   border: 1px solid var(--vien);
   border-radius: 999px;
-  padding: 6px 12px;
+  padding: 5px 10px;
   font-size: 12px;
   font-weight: 600;
   color: var(--chu);
+  white-space: nowrap;
 }
 .recipe-tags-row {
   display: flex;
@@ -1768,6 +1834,21 @@ body {
   cursor: pointer;
 }
 /* ================= TỔNG KẾT TUẦN ================= */
+.summary-week-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  margin-bottom: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #EEF6F0;
+  border: 1px solid #D3E6D7;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #23462C;
+}
+
 .streak-banner {
   border-radius: 18px;
   padding: 16px;
@@ -2492,8 +2573,21 @@ body {
   position: relative;
 }
 
-.profile-select-wrap select {
-  padding-right: 36px;
+.profile-select-wrap .profile-dropdown-btn {
+  height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid #EAEFEA;
+  background: #FFFFFF;
+  padding: 0 36px 0 14px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #1A241C;
+  line-height: 41px;
+}
+
+.profile-select-wrap .profile-dropdown-btn.open {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(27, 107, 58, 0.12);
 }
 
 .profile-select-wrap .select-chevron {
@@ -2502,6 +2596,15 @@ body {
   top: 50%;
   transform: translateY(-50%);
   pointer-events: none;
+  transition: transform 0.15s ease;
+}
+
+.profile-select-wrap .profile-dropdown-btn.open + .select-chevron {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.profile-select-wrap .autocomplete-list {
+  z-index: 60;
 }
 
 .profile-field-hint {
@@ -3230,4 +3333,1080 @@ body {
   border-radius: 50%;
   background: #2e7d32;
   border: 1.5px solid #fff;
+}
+
+
+/* ================= PROFILE AVATAR & ONBOARDING MEAL SERVINGS ================= */
+.profile-avatar-icon-btn {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.header-profile-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.profile-avatar-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.profile-avatar-picker-btn {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  padding: 0;
+  border: 3px solid #C8E6C9;
+  border-radius: 50%;
+  background: #F1F8E9;
+  cursor: pointer;
+  overflow: visible;
+  box-shadow: 0 4px 12px rgba(46, 125, 50, 0.14);
+}
+
+.profile-avatar-circle {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.profile-avatar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.profile-avatar-link-btn {
+  border: none;
+  background: transparent;
+  color: #2E7D32;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+
+.profile-avatar-link-btn.secondary {
+  color: #6B7280;
+  font-weight: 500;
+}
+
+.profile-avatar-modal-desc {
+  font-size: 13px;
+  color: #6B7280;
+  margin: 0 0 12px;
+}
+
+.profile-avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.profile-avatar-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border-radius: 14px;
+  border: 1.5px solid #E5E7EB;
+  background: #FAFAFA;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.profile-avatar-option.active {
+  border-color: #2E7D32;
+  background: #E8F5E9;
+}
+
+.profile-avatar-option img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-avatar-option span {
+  font-size: 12px;
+  font-weight: 500;
+  color: #374151;
+  text-align: center;
+}
+
+.profile-onboarding-note {
+  background: #E8F5E9;
+  border: 1px solid #C8E6C9;
+  color: #1B5E20;
+  font-size: 13px;
+  line-height: 1.45;
+  padding: 10px 12px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+
+.profile-meal-servings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.profile-meal-serving-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 1.5px solid #EAEFEA;
+  border-radius: 12px;
+  padding: 10px 6px;
+  text-align: center;
+  min-width: 0;
+}
+
+.profile-meal-serving-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4F5F53;
+}
+
+.profile-serving-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.prof-serving-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid #C8E6C9;
+  background: #E8F5E9;
+  color: #2E7D32;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.prof-serving-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.prof-serving-val {
+  min-width: 18px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1A241C;
+  text-align: center;
+}
+
+
+/* ================= CAT ANIMATIONS: PAW STAMP, HUGGER & SMOOTH SPRING ================= */
+@keyframes catPeekUp {
+  0% { opacity: 0; transform: translateY(18px) scale(0.86); }
+  65% { opacity: 1; transform: translateY(-4px) scale(1.04); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes catHuggerBob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-3px) rotate(1.5deg); }
+}
+
+@keyframes catHuggerBlink {
+  0%, 44%, 48%, 94%, 98%, 100% { transform: scaleY(1); }
+  46%, 96% { transform: scaleY(0.12); }
+}
+
+.profile-avatar-icon-btn,
+.profile-avatar-picker-btn {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+
+.profile-avatar-icon-btn:hover,
+.profile-avatar-picker-btn:hover {
+  transform: scale(1.07) rotate(-2deg);
+}
+
+.profile-avatar-icon-btn:active,
+.profile-avatar-picker-btn:active {
+  transform: scale(0.94);
+}
+
+#cook-complete-modal.open .celebrate-card {
+  animation: celebrateCardPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes celebrateCardPop {
+  0% { opacity: 0; transform: scale(0.84) translateY(16px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.paw-stamp-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 9500;
+  opacity: 0;
+}
+
+.paw-stamp-overlay.active {
+  opacity: 1;
+}
+
+.paw-stamp-svg {
+  opacity: 0;
+  transform: scale(1.9) rotate(-14deg);
+  filter: drop-shadow(0 12px 24px rgba(27, 107, 58, 0.28));
+  will-change: transform, opacity;
+}
+
+.paw-stamp-ripple {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 3px solid rgba(46, 125, 50, 0.55);
+  background: radial-gradient(circle, rgba(232, 245, 233, 0.45) 0%, rgba(46, 125, 50, 0) 70%);
+  opacity: 0;
+  transform: scale(0.5);
+  will-change: transform, opacity;
+}
+
+.paw-stamp-overlay.active .paw-stamp-svg {
+  animation: pawStampTouchZoomOut 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.paw-stamp-overlay.active .paw-stamp-ripple {
+  animation: pawStampRipple 0.78s 0.14s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes pawStampTouchZoomOut {
+  0% {
+    opacity: 0;
+    transform: scale(2.1) translateY(-18px) rotate(-16deg);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(0.92) translateY(0) rotate(-6deg);
+  }
+  34% {
+    opacity: 1;
+    transform: scale(1.03) translateY(0) rotate(-6deg);
+  }
+  56% {
+    opacity: 0.96;
+    transform: scale(1) translateY(0) rotate(-6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.45) translateY(-8px) rotate(-2deg);
+  }
+}
+
+@keyframes pawStampRipple {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+}
+
+
+/* ================= CAT MOTIF SYNC & CENTER MODAL ================= */
+.modal-title-with-paw {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cat-motif-inline {
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.celebrate-paw-badge {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #FFF1DC;
+  border: 2px solid #C8E6C9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin: 0 auto 12px;
+}
+
+.celebrate-cat-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.map-modal-backdrop.open .map-modal-card {
+  animation: modalCenterPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes modalCenterPop {
+  0% { opacity: 0; transform: scale(0.9) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+
+/* ================= MEAL CHOICE MODAL (NẤU ĂN / ĐI ĂN NGOÀI) ================= */
+.meal-choice-card {
+  text-align: center;
+  padding: 22px 18px 20px;
+}
+
+.meal-choice-cat-slot {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 14px;
+  border-radius: 24px;
+  box-shadow: 0 8px 22px rgba(46, 125, 50, 0.18);
+  overflow: hidden;
+}
+
+.meal-choice-cat-slot .miau-svg {
+  width: 96px;
+  height: 96px;
+}
+
+.meal-choice-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.meal-choice-btn {
+  padding: 12px 10px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid #C8E6C9;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.meal-choice-btn:active {
+  transform: scale(0.97);
+}
+
+.meal-choice-btn.primary {
+  background: #1B6B3A;
+  border-color: #1B6B3A;
+  color: #FFFFFF;
+}
+
+.meal-choice-btn.secondary {
+  background: #F1F8E9;
+  color: #1B6B3A;
+}
+
+
+/* ================= KHO TẤT CẢ CÔNG THỨC ================= */
+.recipes-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.all-recipes-title-group h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1E2921;
+}
+
+.all-recipes-title-group p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #5C6B60;
+}
+
+.all-recipes-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.all-recipes-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 1.5px solid #D5E4D8;
+  border-radius: 14px;
+  padding: 9px 12px;
+  box-shadow: 0 2px 8px rgba(46, 125, 50, 0.05);
+}
+
+.all-recipes-search-wrap:focus-within {
+  border-color: #2E7D32;
+}
+
+.all-recipes-search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #1E2921;
+  caret-color: #1B6B3A;
+}
+
+.all-recipes-filter-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.all-recipes-filter-row::-webkit-scrollbar {
+  display: none;
+}
+
+.all-recipes-filter-chip {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #CBE0CF;
+  background: #F4FAF5;
+  color: #2E5A38;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.all-recipes-filter-chip.active {
+  background: #1B6B3A;
+  border-color: #1B6B3A;
+  color: #FFFFFF;
+}
+
+.all-recipe-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.recipe-stock-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.recipe-stock-pill.ready {
+  background: #E8F5E9;
+  color: #1B6B3A;
+}
+
+.recipe-stock-pill.partial {
+  background: #FFF8E1;
+  color: #A66500;
+}
+
+.recipe-stock-pill.none {
+  background: #F3F5F4;
+  color: #5C6B60;
+}
+
+
+/* ================= TỦ LẠNH GỌN & LƯỚI 2 CỘT ================= */
+.stat-card[data-fridge-filter] {
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+.stat-card[data-fridge-filter]:active {
+  transform: scale(0.97);
+}
+
+.stat-card.active-filter {
+  border-color: #1B6B3A;
+  box-shadow: 0 0 0 2px rgba(27, 107, 58, 0.22);
+}
+
+.fridge-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fridge-title-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.fridge-filter-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #E8F5E9;
+  border: 1px solid #B7DEC0;
+  color: #1B6B3A;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fridge-view-toggle-btn {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1px solid #D3E2D6;
+  background: #F4FAF5;
+  color: #274A30;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fridge-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 1.5px solid #DCE7DE;
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.fridge-search-wrap:focus-within {
+  border-color: #2E7D32;
+}
+
+.fridge-search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13.5px;
+  color: #1E2921;
+  caret-color: #1B6B3A;
+}
+
+.fridge-empty-filter {
+  padding: 18px 12px;
+  text-align: center;
+  color: #6B7A6F;
+  font-size: 13.5px;
+}
+
+.fridge-group {
+  margin-bottom: 12px;
+}
+
+.fridge-group-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  border-radius: 11px;
+  border: 1px solid #E5ECE6;
+  background: #F8FBF8;
+  cursor: pointer;
+  color: #26362A;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fridge-group-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.fridge-group-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.fridge-group-count {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #E8F0E9;
+  color: #35503B;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.fridge-group-chevron {
+  font-size: 12px;
+  color: #5C6B60;
+}
+
+.ingredient-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ingredient-tile {
+  background: #FFFFFF;
+  border: 1px solid #E8EFE9;
+  border-radius: 14px;
+  padding: 11px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+  box-shadow: 0 2px 6px rgba(27, 107, 58, 0.04);
+  transition: transform 0.12s ease;
+  min-width: 0;
+}
+
+.ingredient-tile:active {
+  transform: scale(0.98);
+}
+
+.tile-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.tile-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tile-expiry-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.tile-name {
+  margin: 0;
+  width: 100%;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1D2920;
+  line-height: 1.25;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile-qty {
+  margin: 0;
+  width: 100%;
+  font-size: 12px;
+  color: #5C6B60;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ingredient-list-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fab-add-btn {
+  position: absolute;
+  right: 18px;
+  bottom: 84px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: none;
+  background: #1B6B3A;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(27, 107, 58, 0.34);
+  cursor: pointer;
+  z-index: 35;
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.fab-add-btn:active {
+  transform: scale(0.94);
+}
+
+.fab-add-btn.is-hidden {
+  opacity: 0;
+  transform: scale(0.78) translateY(10px);
+  pointer-events: none;
+}
+
+
+/* ================= LINH VẬT MIAUCOOK ĐỒNG HÀNH ================= */
+.miau-companion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.miau-companion-avatar {
+  flex-shrink: 0;
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(46, 125, 50, 0.16);
+  background: #F4FAF5;
+}
+
+.miau-companion-avatar .miau-svg {
+  width: 62px;
+  height: 62px;
+  display: block;
+}
+
+.miau-companion.is-bouncing .miau-companion-avatar {
+  animation: miauBouncePop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes miauBouncePop {
+  0% { transform: scale(1) translateY(0); }
+  45% { transform: scale(1.08) translateY(-4px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+.miau-speech-bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: #F4FAF5;
+  border: 1.5px solid #CBE4D0;
+  border-radius: 16px;
+  padding: 10px 13px;
+  box-shadow: 0 3px 10px rgba(27, 107, 58, 0.06);
+}
+
+.miau-speech-bubble::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  background: #F4FAF5;
+  border-left: 1.5px solid #CBE4D0;
+  border-bottom: 1.5px solid #CBE4D0;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.miau-speech-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.miau-speech-name {
+  font-size: 11px;
+  font-weight: 800;
+  color: #1B6B3A;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.miau-speech-hint {
+  font-size: 10.5px;
+  color: #6B7E70;
+}
+
+#miau-speech-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #203124;
+  font-weight: 500;
+}
+
+#miau-speech-text.is-changing {
+  animation: speechTextFade 0.28s ease-out;
+}
+
+@keyframes speechTextFade {
+  0% { opacity: 0.2; transform: translateY(4px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+
+/* ================= SMOOTH APP TRANSITIONS & CAT PEEK ================= */
+@keyframes miauAppearPeek {
+  0% { opacity: 0; transform: translateX(-14px) scale(0.84); }
+  65% { opacity: 1; transform: translateX(2px) scale(1.05); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes speechBubblePop {
+  0% { opacity: 0; transform: scale(0.94) translateY(5px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes miauGlowPulse {
+  0% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.35); }
+  100% { box-shadow: 0 0 0 12px rgba(46, 125, 50, 0); }
+}
+
+.screen.active:not(.dashboard-loading) .miau-companion-avatar {
+  animation: miauAppearPeek 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.screen.active:not(.dashboard-loading) .miau-speech-bubble {
+  animation: speechBubblePop 0.45s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.miau-companion.is-bouncing .miau-companion-avatar {
+  animation: miauBouncePop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), miauGlowPulse 0.5s ease-out;
+}
+
+.featured-cat-hugger {
+  animation: catPeekUp 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both, catHuggerBob 3.2s 0.55s ease-in-out infinite;
+}
+
+/* Mượt hóa chuyển cảnh & tương tác thẻ/nút */
+@keyframes screenSmoothIn {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes navIconPop {
+  0% { transform: scale(0.85) translateY(2px); }
+  60% { transform: scale(1.16) translateY(-2px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+@keyframes cardFadeSlideUp {
+  0% { opacity: 0; transform: translateY(10px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.screen.active:not(.dashboard-loading) .content-scroll {
+  animation: screenSmoothIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nav-item.active svg {
+  animation: navIconPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.recipe-list-card,
+.summary-card,
+.ingredient-card,
+.btn-add,
+.btn-submit {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.recipe-list-card:active,
+.summary-card:active,
+.ingredient-card:active,
+.btn-add:active,
+.btn-submit:active {
+  transform: scale(0.98);
+}
+
+#recipe-list .recipe-list-card,
+#all-recipes-list .recipe-list-card,
+#ingredient-list .ingredient-tile,
+#ingredient-list .ingredient-card {
+  animation: cardFadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen.active .content-scroll,
+  .featured-cat-hugger,
+  .cat-peek-toast.active,
+  .miau-companion-avatar,
+  .miau-speech-bubble,
+  #recipe-list .recipe-list-card,
+  #all-recipes-list .recipe-list-card,
+  #ingredient-list .ingredient-tile,
+  #ingredient-list .ingredient-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* ================= 3 TIỆN ÍCH NHANH & #CAT-PEEK-TOAST ================= */
+.fridge-group-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.fridge-group-bar .fridge-group-header {
+  margin-bottom: 0;
+  flex: 1;
+}
+
+.btn-clear-expired {
+  flex-shrink: 0;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid #F2C7C4;
+  background: #FFF3F2;
+  color: #B3261E;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-clear-expired:active {
+  transform: scale(0.96);
+}
+
+.quick-add-section {
+  margin-bottom: 14px;
+}
+
+.quick-add-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4F5F53;
+  margin-bottom: 7px;
+}
+
+.quick-add-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quick-add-chip {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid #CBE0CF;
+  background: #F4FAF5;
+  color: #1B6B3A;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.quick-add-chip:active {
+  transform: scale(0.95);
+  background: #E3F1E6;
+}
+
+.all-recipe-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn-fav-recipe {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #DCE7DE;
+  background: #FFFFFF;
+  color: #7A867D;
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-fav-recipe:active {
+  transform: scale(0.86);
+}
+
+.btn-fav-recipe.active {
+  color: #D8344D;
+  border-color: #F4B8C1;
+  background: #FFF3F5;
+}
+
+.cat-peek-toast {
+  position: absolute;
+  left: 0;
+  bottom: 62px;
+  width: 66px;
+  height: 41px;
+  pointer-events: none;
+  z-index: 30;
+  opacity: 0;
+  transform: translateY(34px) scale(0.85);
+}
+
+.cat-peek-toast.active {
+  animation: catCornerPeek 0.92s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes catCornerPeek {
+  0% { opacity: 0; transform: translateY(34px) scale(0.85) rotate(-6deg); }
+  28% { opacity: 1; transform: translateY(-2px) scale(1.04) rotate(2deg); }
+  62% { opacity: 1; transform: translateY(0) scale(1) rotate(-2deg); }
+  100% { opacity: 0; transform: translateY(30px) scale(0.85) rotate(4deg); }
 }

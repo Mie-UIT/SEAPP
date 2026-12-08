@@ -1,4 +1,4 @@
-const CACHE_NAME = 'miaucook-v1';
+const CACHE_NAME = 'miaucook-v3';
 const ASSETS_TO_CACHE = [
   '../index.html',
   './manifest.json',
@@ -28,6 +28,31 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
+  const url = new URL(event.request.url);
+  const isSameOrigin = url.origin === self.location.origin;
+  const isCodeAsset =
+    event.request.mode === 'navigate' ||
+    /\.(html|js|css|json)$/i.test(url.pathname);
+
+  // Network-First cho HTML/JS/CSS/JSON để luôn nhận bản cập nhật mới nhất khi có mạng
+  if (isSameOrigin && isCodeAsset) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200 && response.type === 'basic') {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return response;
+        })
+        .catch(() =>
+          caches.match(event.request).then((cached) => cached || caches.match('../index.html'))
+        )
+    );
+    return;
+  }
+
+  // Cache-First cho hình ảnh / icon tĩnh
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

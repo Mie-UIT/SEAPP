@@ -1,12 +1,12 @@
 import { buildWeeklyReport, getReportHistory, computeStreak } from '../services/weeklyReportService.js';
-import { listFridgeItems, getFridgeGroupedByStatus, toUserFridgeMap } from '../services/fridgeService.js';
+import { listFridgeItems, getFridgeGroupedByStatus, toUserFridgeMap, deleteFridgeItem } from '../services/fridgeService.js';
 import { convertToDefaultUnitApprox } from '../services/unitService.js';
-import { getUserSettings } from '../services/userSettingsService.js';
+import { getUserSettings, getServingsForMealSlot } from '../services/userSettingsService.js';
 import { getActivityLogs } from '../services/activityLogService.js';
 import { rankWithHabits } from '../services/habitScoring.js';
 import { getRecipeSlots } from '../services/mealPlanService.js';
 import { matchAndRankRecipes } from '../../js/algorithm.js';
-import { getCurrentSlotContext } from './contextHelper.js';
+import { getCurrentSlotContext, isMealSlotCookedToday } from './contextHelper.js';
 import { $, esc, expiryText, COLORS } from './domUtils.js';
 
 export function buildNormalizedFridgeMap(state) {
@@ -42,9 +42,8 @@ export function computeSuggestions(state) {
             return [];
         }
 
-        const userSettings = getUserSettings();
-        const servings = Number(userSettings.default_servings) || 2;
         const slotCtx = getCurrentSlotContext();
+        const servings = getServingsForMealSlot(slotCtx.slot);
         const weatherTag = state.weather?.tag || null;
 
         let results = [];
@@ -132,6 +131,18 @@ export function computeSuggestions(state) {
 export function renderBanner(state) {
     const banner = $('today-banner');
     if (!banner) return;
+
+    if (isMealSlotCookedToday()) {
+        banner.style.display = 'none';
+        state.topRecipeId = null;
+        return;
+    }
+
+    const slotCtx = getCurrentSlotContext();
+    if ($('banner-tag')) {
+        $('banner-tag').textContent = `GỢI Ý ${slotCtx.label.toUpperCase()}`;
+    }
+
     const suggestions = computeSuggestions(state);
     const top = suggestions.length > 0 ? suggestions[0] : null;
 
@@ -215,32 +226,265 @@ export function renderDashboard(state) {
     // Sắp xếp nguyên liệu theo hạn gần nhất tăng dần
     const sortedItems = [...items].sort((a, b) => Number(a.remaining_days) - Number(b.remaining_days));
 
-    if ($('ingredient-list')) {
-        $('ingredient-list').innerHTML = sortedItems.map(item => {
-            const isExpired = Number(item.remaining_days) < 0;
-            const color = isExpired ? '#4A524D' : (COLORS[item.status] || '#1B6B3A');
-            const badgeBg = isExpired ? '#EFEFEF' : `${color}15`;
-            const badgeBorder = isExpired ? '#D5D8D6' : `${color}40`;
+    const activeFilter = state.fridgeFilter || 'all';
+    const searchRaw = String(state.fridgeSearch || '').trim();
+    const searchNorm = searchRaw
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase();
+    const viewMode = state.fridgeViewMode || 'grid';
+    const collapsedMap = state.fridgeCollapsedGroups || {};
 
-            return `
-            <div class="ingredient-card" data-id="${esc(item.item_id)}" style="cursor: pointer;">
-              <div class="ingredient-info">
-                <div class="indicator" style="background-color: ${color};"></div>
-                <div>
-                  <h4>${esc(item.name)}</h4>
-                  <p>${esc(item.amount)} ${esc(item.unit)}${item.is_leftover ? ' · Đồ ăn thừa' : ''}</p>
+    document.querySelectorAll('.stat-card[data-fridge-filter]').forEach(card => {
+        card.classList.toggle('active-filter', card.dataset.fridgeFilter === activeFilter);
+    });
+
+    const filterBadge = $('fridge-filter-badge');
+    if (filterBadge) {
+        const filterNames = {
+            expired: 'Hết hạn',
+            red: 'Sắp hết hạn',
+            yellow: 'Dùng sớm',
+            green: 'Còn lâu'
+        };
+        if (activeFilter !== 'all' && filterNames[activeFilter]) {
+            filterBadge.textContent = `${filterNames[activeFilter]} ✕`;
+            filterBadge.style.display = 'inline-flex';
+        } else {
+            filterBadge.style.display = 'none';
+        }
+    }
+
+    const toggleBtn = $('btn-fridge-view-toggle');
+    if (toggleBtn) {
+        toggleBtn.textContent = viewMode === 'grid' ? 'Danh sách' : 'Lưới 2 cột';
+    }
+
+    const getItemGroupKey = (item) => {
+        const days = Number(item.remaining_days);
+        if (days < 0) return 'expired';
+        if (days <= 2) return 'red';
+        if (days <= 5) return 'yellow';
+        return 'green';
+    };
+
+    const filteredItems = sortedItems.filter(item => {
+        const gk = getItemGroupKey(item);
+        if (activeFilter !== 'all' && gk !== activeFilter) return false;
+        if (!searchNorm) return true;
+        const nameNorm = String(item.name || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/g, 'd')
+            .replace(/Đ/g, 'D')
+            .toLowerCase();
+        return nameNorm.includes(searchNorm);
+    });
+
+    if ($('ingredient-list')) {
+        if (filteredItems.length === 0) {
+            $('ingredient-list').innerHTML = `<p class="fridge-empty-filter">Không có nguyên liệu nào khớp bộ lọc hiện tại.</p>`;
+        } else {
+            const groupDefs = [
+                { key: 'expired', label: 'Hết hạn · Cần xử lý', color: '#4A524D' },
+                { key: 'red', label: 'Sắp hết hạn (≤ 2 ngày)', color: COLORS.red || '#C62828' },
+                { key: 'yellow', label: 'Dùng sớm (3–5 ngày)', color: COLORS.yellow || '#D97706' },
+                { key: 'green', label: 'Còn lâu (> 5 ngày)', color: COLORS.green || '#1B6B3A' }
+            ];
+
+            const renderItemHtml = (item) => {
+                const isExpired = Number(item.remaining_days) < 0;
+                const color = isExpired ? '#4A524D' : (COLORS[item.status] || '#1B6B3A');
+                const badgeBg = isExpired ? '#EFEFEF' : `${color}15`;
+                const badgeBorder = isExpired ? '#D5D8D6' : `${color}40`;
+
+                if (viewMode === 'list') {
+                    return `
+                    <div class="ingredient-card" data-id="${esc(item.item_id)}" style="cursor: pointer;">
+                      <div class="ingredient-info">
+                        <div class="indicator" style="background-color: ${color};"></div>
+                        <div>
+                          <h4>${esc(item.name)}</h4>
+                          <p>${esc(item.amount)} ${esc(item.unit)}${item.is_leftover ? ' · Đồ ăn thừa' : ''}</p>
+                        </div>
+                      </div>
+                      <span class="badge-expiry" style="color: ${color}; background-color: ${badgeBg}; border: 1px solid ${badgeBorder};">
+                        ${expiryText(item.remaining_days)}
+                      </span>
+                    </div>
+                    `;
+                }
+
+                return `
+                <div class="ingredient-tile" data-id="${esc(item.item_id)}" style="cursor: pointer;">
+                  <div class="tile-top-row">
+                    <span class="tile-expiry-badge" style="color: ${color}; background-color: ${badgeBg}; border: 1px solid ${badgeBorder};">
+                      ${expiryText(item.remaining_days)}
+                    </span>
+                  </div>
+                  <h4 class="tile-name">${esc(item.name)}</h4>
+                  <p class="tile-qty">${esc(item.amount)} ${esc(item.unit)}${item.is_leftover ? ' · Thừa' : ''}</p>
                 </div>
-              </div>
-              <span class="badge-expiry" style="color: ${color}; background-color: ${badgeBg}; border: 1px solid ${badgeBorder};">
-                ${expiryText(item.remaining_days)}
-              </span>
-            </div>
-            `;
-        }).join('');
+                `;
+            };
+
+            const groupsHtml = groupDefs.map(def => {
+                const list = filteredItems.filter(it => getItemGroupKey(it) === def.key);
+                if (list.length === 0) return '';
+                const hasManualToggle = Object.prototype.hasOwnProperty.call(collapsedMap, def.key);
+                const autoCollapse = !searchNorm && activeFilter === 'all' && items.length > 10 && def.key === 'green';
+                const isCollapsed = hasManualToggle ? Boolean(collapsedMap[def.key]) : autoCollapse;
+
+                const clearBtnHtml = def.key === 'expired'
+                    ? `<button type="button" id="btn-clear-expired" class="btn-clear-expired" title="Xóa tất cả nguyên liệu quá hạn">Dọn tất cả</button>`
+                    : '';
+
+                return `
+                <div class="fridge-group ${isCollapsed ? 'collapsed' : ''}">
+                  <div class="fridge-group-bar">
+                    <button type="button" class="fridge-group-header" data-fridge-group="${def.key}" aria-expanded="${!isCollapsed}">
+                      <span class="fridge-group-title">
+                        <span class="fridge-group-dot" style="background-color: ${def.color};"></span>
+                        <span>${def.label}</span>
+                        <span class="fridge-group-count">${list.length}</span>
+                      </span>
+                      <span class="fridge-group-chevron">${isCollapsed ? '▸' : '▾'}</span>
+                    </button>
+                    ${clearBtnHtml}
+                  </div>
+                  <div class="${viewMode === 'grid' ? 'ingredient-grid-2' : 'ingredient-list-stack'}" ${isCollapsed ? 'style="display: none;"' : ''}>
+                    ${list.map(renderItemHtml).join('')}
+                  </div>
+                </div>
+                `;
+            }).join('');
+
+            $('ingredient-list').innerHTML = groupsHtml;
+        }
     }
 
     renderBanner(state);
     renderDashboardSummaryWidget(state);
+    renderMiauCompanion(state, {
+        totalCount: items.length,
+        dangerCount: dangerItems.length,
+        expiredCount: expiredItems.length
+    });
+    syncDashboardAddFab();
+}
+
+const MIAU_EXTRA_TIPS = [
+    'Mẹo Mèo Méo: Rau lá xanh bọc giấy thấm trước khi cất sẽ tươi lâu hơn đó meo!',
+    'Meow~ Bấm vào từng ô thống kê phía trên để lọc nhanh đồ sắp hết hạn nhé!',
+    'Mèo Méo nhắc nhỏ: Đồ ăn thừa nên dùng hết trong vòng 2 ngày để giữ vị ngon nha!',
+    'Meo! Khi tủ còn ít nguyên liệu, mở Kho công thức để tham khảo thêm món mới nhé!'
+];
+
+function buildMiauSpeechPool(state, metrics) {
+    const slotCtx = getCurrentSlotContext();
+    const cooked = isMealSlotCookedToday(slotCtx.slot);
+    const lines = [];
+
+    if (metrics.totalCount === 0) {
+        lines.push('Meo! Tủ lạnh trống trơn rồi, thêm vài nguyên liệu để Mèo Méo trổ tài nào!');
+    } else {
+        if (metrics.expiredCount > 0) {
+            lines.push(`Meo! Có ${metrics.expiredCount} món quá hạn rồi, nhớ dọn tủ cho thơm tho nha!`);
+        }
+        if (metrics.dangerCount > 0) {
+            lines.push(`Meow~ Có ${metrics.dangerCount} món sắp hết hạn, nấu sớm cho đỡ lãng phí nhé!`);
+        }
+        if (cooked) {
+            lines.push(`${slotCtx.label} xong xuôi rồi meo! Nghỉ ngơi xíu để bữa sau Mèo Méo gợi ý tiếp nha~`);
+        } else if (state?.lastSuggestions?.[0]?.recipe_name) {
+            lines.push(`Đến giờ ${slotCtx.label.toLowerCase()} rồi meo! Hay thử làm "${state.lastSuggestions[0].recipe_name}" xem sao?`);
+        } else {
+            lines.push(`Tủ đang có ${metrics.totalCount} nguyên liệu tươi ngon, cùng vào bếp với Mèo Méo nhé!`);
+        }
+    }
+
+    return [...lines, ...MIAU_EXTRA_TIPS];
+}
+
+export function renderMiauCompanion(state, metrics = null) {
+    const speechEl = $('miau-speech-text');
+    if (!speechEl) return;
+
+    let resolvedMetrics = metrics;
+    if (!resolvedMetrics) {
+        const items = listFridgeItems();
+        resolvedMetrics = {
+            totalCount: items.length,
+            dangerCount: items.filter(it => Number(it.remaining_days) >= 0 && Number(it.remaining_days) <= 2).length,
+            expiredCount: items.filter(it => Number(it.remaining_days) < 0).length
+        };
+    }
+
+    const pool = buildMiauSpeechPool(state, resolvedMetrics);
+    const idx = Number(state.miauSpeechIdx || 0) % pool.length;
+    speechEl.textContent = pool[idx];
+}
+
+export function cycleMiauSpeech(state) {
+    const items = listFridgeItems();
+    const metrics = {
+        totalCount: items.length,
+        dangerCount: items.filter(it => Number(it.remaining_days) >= 0 && Number(it.remaining_days) <= 2).length,
+        expiredCount: items.filter(it => Number(it.remaining_days) < 0).length
+    };
+    const pool = buildMiauSpeechPool(state, metrics);
+    state.miauSpeechIdx = ((Number(state.miauSpeechIdx || 0) + 1) % pool.length);
+    renderMiauCompanion(state, metrics);
+}
+
+let dashboardFabObserverBound = false;
+
+function updateFabVisibilityByBounds() {
+    const fab = $('fab-add-ingredient');
+    const bottomBtn = $('btn-dashboard-add-bottom');
+    const scrollEl = document.querySelector('#dashboard-screen .content-scroll');
+    if (!fab || !bottomBtn || !scrollEl) return;
+
+    const containerRect = scrollEl.getBoundingClientRect();
+    const btnRect = bottomBtn.getBoundingClientRect();
+    if (containerRect.height <= 0 || btnRect.height <= 0) return;
+
+    // Khi nút Thêm nguyên liệu dưới cùng nằm trong vùng nhìn thấy (cách đáy khung cuộn <= 4px) -> ẩn nút dấu +
+    const isBottomVisible = btnRect.top < containerRect.bottom - 10 && btnRect.bottom > containerRect.top;
+    fab.classList.toggle('is-hidden', isBottomVisible);
+}
+
+function syncDashboardAddFab() {
+    const fab = $('fab-add-ingredient');
+    const bottomBtn = $('btn-dashboard-add-bottom');
+    const scrollEl = document.querySelector('#dashboard-screen .content-scroll');
+    if (!fab || !bottomBtn || !scrollEl) return;
+
+    if (!dashboardFabObserverBound) {
+        dashboardFabObserverBound = true;
+        if (typeof IntersectionObserver === 'function') {
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    const entry = entries[0];
+                    if (entry) {
+                        fab.classList.toggle('is-hidden', entry.isIntersecting);
+                    }
+                },
+                { root: scrollEl, threshold: 0.15 }
+            );
+            observer.observe(bottomBtn);
+        }
+        scrollEl.addEventListener('scroll', updateFabVisibilityByBounds, { passive: true });
+        window.addEventListener('resize', updateFabVisibilityByBounds);
+    }
+
+    if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(updateFabVisibilityByBounds);
+    } else {
+        updateFabVisibilityByBounds();
+    }
 }
 const MINI_OWL_WIDE = `
   <svg width="38" height="38" viewBox="0 0 56 56" fill="none">
@@ -260,6 +504,17 @@ const MINI_OWL_CHILL = `
     <path d="M12 22Q16 24 20 22M36 22Q40 24 44 22" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
     <path d="M28 42L32.3301 36H23.6699L28 42Z" fill="#F2B705"/>
   </svg>`;
+
+export function clearExpiredFridgeItems() {
+    const expired = listFridgeItems().filter(it => Number(it.remaining_days) < 0);
+    let removed = 0;
+    expired.forEach(item => {
+        if (deleteFridgeItem(item.item_id)) {
+            removed += 1;
+        }
+    });
+    return removed;
+}
 
 export function renderDashboardSummaryWidget(state) {
     const widget = $('dashboard-summary-card');

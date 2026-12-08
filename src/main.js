@@ -1,8 +1,9 @@
 import { openProfileScreen, bindProfileEvents } from './ui/profileUI.js';
+import { hasCompletedInitialProfile } from './services/userSettingsService.js';
 import { loadStaticData } from './services/storageService.js';
 import { loadPrices } from './services/priceService.js';
 import { $ } from './ui/domUtils.js';
-import { renderDashboard } from './ui/dashboardUI.js';
+import { renderDashboard, cycleMiauSpeech, clearExpiredFridgeItems } from './ui/dashboardUI.js';
 import {
     listFridgeItems,
     HALF_STEP_UNITS
@@ -29,7 +30,10 @@ import {
 } from './ui/formUI.js';
 import {
     renderRecipes,
+    renderAllRecipes,
+    renderRecipeDetail,
     openRecipe,
+    toggleFavoriteRecipe,
     onDetailClick,
     closeLocationModal,
     handleStoreClick
@@ -46,7 +50,14 @@ import {
 } from './ui/shoppingUI.js';
 import { renderSummary, setSummaryDemoStatus } from './ui/summaryUI.js';
 import { bindSettingsEvents } from './ui/settingsUI.js';
-import { refreshWeatherContext } from './ui/contextHelper.js';
+import {
+    refreshWeatherContext,
+    getCurrentSlotContext,
+    getTodayMealChoice,
+    setTodayMealChoice,
+    isMealSlotCookedToday,
+    markMealSlotCooked
+} from './ui/contextHelper.js';
 import { bindAuthEvents, openAccountScreen } from './ui/authUI.js';
 import { scheduleCloudSync } from './services/cloudSyncService.js';
 
@@ -170,6 +181,14 @@ const state = {
     labelToIngredient: new Map(),
     editingId: null,
     currentRecipeId: null,
+    recipeBackScreen: 'recipes-screen',
+    allRecipesQuery: '',
+    allRecipesFilter: 'all',
+    fridgeFilter: 'all',
+    fridgeSearch: '',
+    fridgeViewMode: 'grid',
+    fridgeCollapsedGroups: {},
+    miauSpeechIdx: 0,
     servings: 2,
     topRecipeId: null,
     cookMode: false,
@@ -213,6 +232,35 @@ function buildIngredientDatalist() {
     });
 }
 
+let catPeekTimer = null;
+function triggerCatPeek(screenId) {
+    const peekEl = $('cat-peek-toast');
+    const container = document.querySelector('.mobile-container');
+    const screenEl = $(screenId);
+    if (!peekEl || !container || !screenEl) return;
+
+    const navItem = screenEl.querySelector(`.bottom-nav .nav-item[data-screen="${screenId}"]`)
+        || screenEl.querySelector('.bottom-nav .nav-item.active');
+    if (!navItem) return;
+
+    const cRect = container.getBoundingClientRect();
+    const nRect = navItem.getBoundingClientRect();
+    if (cRect.width <= 0 || nRect.width <= 0) return;
+
+    const peekW = 66;
+    const rawLeft = nRect.left + nRect.width / 2 - cRect.left - peekW / 2;
+    const clampedLeft = Math.max(6, Math.min(cRect.width - peekW - 6, rawLeft));
+    peekEl.style.left = `${Math.round(clampedLeft)}px`;
+
+    peekEl.classList.remove('active');
+    void peekEl.offsetWidth;
+    peekEl.classList.add('active');
+    if (catPeekTimer) clearTimeout(catPeekTimer);
+    catPeekTimer = setTimeout(() => {
+        peekEl.classList.remove('active');
+    }, 950);
+}
+
 function hookNavigation() {
     const baseShowScreen = window.showScreen;
     window.showScreen = function (screenId) {
@@ -234,8 +282,13 @@ function hookNavigation() {
             });
         }
 
+        if (['dashboard-screen', 'recipes-screen', 'meal-plan-screen', 'shopping-screen', 'summary-screen'].includes(screenId)) {
+            triggerCatPeek(screenId);
+        }
+
         if (screenId === 'dashboard-screen') renderDashboard(state);
         if (screenId === 'recipes-screen') renderRecipes(state);
+        if (screenId === 'all-recipes-screen') renderAllRecipes(state);
         if (screenId === 'meal-plan-screen') renderMealPlan(state);
         if (screenId === 'shopping-screen') renderShoppingList(state);
         if (screenId === 'summary-screen') renderSummary(state);
@@ -250,17 +303,149 @@ function refreshFridgeAndNotifications() {
 }
 
 function bindEvents() {
-    $('ingredient-list')?.addEventListener('click', e => {
-        const card = e.target.closest('[data-id]');
-        if (card) openEdit(card.dataset.id, state);
+    document.addEventListener('click', e => {
+        const favBtn = e.target.closest('.btn-fav-recipe[data-fav-id]');
+        if (favBtn) {
+            e.stopPropagation();
+            const isFav = toggleFavoriteRecipe(favBtn.dataset.favId);
+            favBtn.classList.toggle('active', isFav);
+            favBtn.textContent = isFav ? '♥' : '♡';
+            if (document.getElementById('all-recipes-screen')?.classList.contains('active')) {
+                renderAllRecipes(state);
+            }
+            if (document.getElementById('recipe-detail-screen')?.classList.contains('active')) {
+                renderRecipeDetail(state);
+            }
+            return;
+        }
+        if (e.target.closest('#btn-clear-expired')) {
+            e.stopPropagation();
+            if (clearExpiredFridgeItems() > 0) {
+                refreshFridgeAndNotifications();
+            }
+            return;
+        }
+        const ingCard = e.target.closest('#ingredient-list [data-id]');
+        if (ingCard) {
+            openEdit(ingCard.dataset.id, state);
+            return;
+        }
+        const groupHeader = e.target.closest('.fridge-group-header[data-fridge-group]');
+        if (groupHeader) {
+            const gKey = groupHeader.dataset.fridgeGroup;
+            if (gKey) {
+                const currentExpanded = groupHeader.getAttribute('aria-expanded') === 'true';
+                state.fridgeCollapsedGroups[gKey] = currentExpanded;
+                renderDashboard(state);
+            }
+            return;
+        }
+        const statCard = e.target.closest('.stat-card[data-fridge-filter]');
+        if (statCard) {
+            const nextFilter = statCard.dataset.fridgeFilter || 'all';
+            state.fridgeFilter = state.fridgeFilter === nextFilter ? 'all' : nextFilter;
+            renderDashboard(state);
+            return;
+        }
+        const recipeCard = e.target.closest('#recipe-list [data-id]');
+        if (recipeCard) {
+            openRecipe(recipeCard.dataset.id, state, 'recipes-screen');
+            return;
+        }
+        const allRecipeCard = e.target.closest('#all-recipes-list [data-id]');
+        if (allRecipeCard) {
+            openRecipe(allRecipeCard.dataset.id, state, 'all-recipes-screen');
+            return;
+        }
+        if (e.target.closest('#today-banner')) {
+            if (state.topRecipeId) openRecipe(state.topRecipeId, state, 'dashboard-screen');
+        }
     });
-    $('recipe-list')?.addEventListener('click', e => {
-        const card = e.target.closest('[data-id]');
-        if (card) openRecipe(card.dataset.id, state);
-    });
-    $('today-banner')?.addEventListener('click', () => {
-        if (state.topRecipeId) openRecipe(state.topRecipeId, state);
-    });
+
+    const btnOpenAllRecipes = $('btn-open-all-recipes');
+    if (btnOpenAllRecipes) {
+        btnOpenAllRecipes.addEventListener('click', () => window.showScreen('all-recipes-screen'));
+    }
+
+    const btnDetailBack = $('btn-recipe-detail-back');
+    if (btnDetailBack) {
+        btnDetailBack.addEventListener('click', () => {
+            window.showScreen(state.recipeBackScreen || 'recipes-screen');
+        });
+    }
+
+    const allRecipesSearch = $('all-recipes-search');
+    if (allRecipesSearch) {
+        allRecipesSearch.addEventListener('input', e => {
+            state.allRecipesQuery = e.target.value || '';
+            renderAllRecipes(state);
+        });
+    }
+
+    const allRecipesFilters = $('all-recipes-filters');
+    if (allRecipesFilters) {
+        allRecipesFilters.addEventListener('click', e => {
+            const chip = e.target.closest('.all-recipes-filter-chip');
+            if (!chip) return;
+            allRecipesFilters.querySelectorAll('.all-recipes-filter-chip').forEach(btn => {
+                btn.classList.toggle('active', btn === chip);
+            });
+            state.allRecipesFilter = chip.dataset.filter || 'all';
+            renderAllRecipes(state);
+        });
+    }
+
+    const fridgeSearchInput = $('fridge-search-input');
+    if (fridgeSearchInput) {
+        fridgeSearchInput.addEventListener('input', e => {
+            state.fridgeSearch = e.target.value || '';
+            renderDashboard(state);
+        });
+    }
+
+    const fridgeFilterBadge = $('fridge-filter-badge');
+    if (fridgeFilterBadge) {
+        fridgeFilterBadge.addEventListener('click', () => {
+            state.fridgeFilter = 'all';
+            renderDashboard(state);
+        });
+    }
+
+    const btnFridgeViewToggle = $('btn-fridge-view-toggle');
+    if (btnFridgeViewToggle) {
+        btnFridgeViewToggle.addEventListener('click', () => {
+            state.fridgeViewMode = state.fridgeViewMode === 'grid' ? 'list' : 'grid';
+            renderDashboard(state);
+        });
+    }
+
+    const miauCompanion = $('miau-companion');
+    if (miauCompanion) {
+        const avatarSlot = $('miau-companion-avatar');
+        if (avatarSlot && !avatarSlot.hasChildNodes()) {
+            const splashSvg = document.querySelector('#app-splash .miau-svg');
+            if (splashSvg) {
+                const clone = splashSvg.cloneNode(true);
+                const clip = clone.querySelector('#squircleClip');
+                if (clip) clip.setAttribute('id', 'squircleClipCompanion');
+                const clippedGroup = clone.querySelector('[clip-path="url(#squircleClip)"]');
+                if (clippedGroup) clippedGroup.setAttribute('clip-path', 'url(#squircleClipCompanion)');
+                avatarSlot.appendChild(clone);
+            }
+        }
+        miauCompanion.addEventListener('click', () => {
+            const speechEl = $('miau-speech-text');
+            if (speechEl) {
+                speechEl.classList.remove('is-changing');
+                void speechEl.offsetWidth;
+                speechEl.classList.add('is-changing');
+            }
+            cycleMiauSpeech(state);
+            miauCompanion.classList.remove('is-bouncing');
+            void miauCompanion.offsetWidth;
+            miauCompanion.classList.add('is-bouncing');
+        });
+    }
 
     const addNameInput = $('add-name');
     if (addNameInput) {
@@ -271,6 +456,20 @@ function bindEvents() {
             arrowEl: $('add-name-arrow'),
             getCatalog: () => state.catalog,
             onSelect: () => onAddNameInput(state)
+        });
+    }
+
+    const quickAddChips = $('quick-add-chips');
+    if (quickAddChips) {
+        quickAddChips.addEventListener('click', e => {
+            const chip = e.target.closest('.quick-add-chip');
+            if (!chip || !addNameInput) return;
+            addNameInput.value = chip.dataset.name || '';
+            onAddNameInput(state);
+            const amtEl = $('add-amount');
+            if (amtEl && chip.dataset.amount) {
+                amtEl.value = chip.dataset.amount;
+            }
         });
     }
 
@@ -371,7 +570,40 @@ function bindEvents() {
         });
     }
 
-   // Đăng ký sự kiện cho Thực đơn 7 ngày, Đi chợ & Hồ sơ (thay cho modal Cài đặt cũ)
+    const closeMealChoiceModal = () => {
+        const modal = $('meal-choice-modal');
+        if (!modal) return;
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+    };
+
+    $('btn-meal-cook-home')?.addEventListener('click', () => {
+        setTodayMealChoice('cook');
+        closeMealChoiceModal();
+    });
+
+    $('btn-meal-eat-out')?.addEventListener('click', () => {
+        setTodayMealChoice('eat_out');
+        markMealSlotCooked();
+        renderDashboard(state);
+        if ($('meal-choice-title')) $('meal-choice-title').textContent = 'Chúc bạn có một bữa ăn ngon miệng!';
+        if ($('meal-choice-desc')) $('meal-choice-desc').textContent = 'Hẹn gặp lại bạn ở bữa tiếp theo trên MiauCook nhé.';
+        if ($('meal-choice-actions')) $('meal-choice-actions').style.display = 'none';
+        if ($('meal-choice-after-eat-out')) $('meal-choice-after-eat-out').style.display = 'grid';
+    });
+
+    $('btn-meal-stay-app')?.addEventListener('click', closeMealChoiceModal);
+
+    $('btn-meal-exit-app')?.addEventListener('click', () => {
+        window.close();
+        setTimeout(() => {
+            if ($('meal-choice-title')) $('meal-choice-title').textContent = 'Hẹn gặp lại bạn!';
+            if ($('meal-choice-desc')) $('meal-choice-desc').textContent = 'Bạn có thể đóng cửa sổ hoặc ứng dụng này ngay bây giờ.';
+            if ($('meal-choice-after-eat-out')) $('meal-choice-after-eat-out').style.display = 'none';
+        }, 120);
+    });
+
+    // Đăng ký sự kiện cho Thực đơn 7 ngày, Đi chợ & Hồ sơ (thay cho modal Cài đặt cũ)
     bindMealPlanEvents(state);
     bindShoppingEvents(state, refreshFridgeAndNotifications);
 
@@ -429,6 +661,10 @@ async function init() {
     renderDashboard(state);
     renderSummary(state);
 
+    if (!hasCompletedInitialProfile()) {
+        openProfileScreen('dashboard-screen', { isOnboarding: true });
+    }
+
     // Tải ngầm dữ liệu thời tiết Open-Meteo để phục vụ gợi ý theo ngữ cảnh
     refreshWeatherContext(state).then(() => {
         renderDashboard(state);
@@ -465,10 +701,51 @@ async function init() {
 
 init();
 // ================= HIỆU ỨNG SPLASH SCREEN KHI MỞ APP =================
+function openMealChoiceModalIfNeeded() {
+  if (!hasCompletedInitialProfile()) return;
+  if (isMealSlotCookedToday() || getTodayMealChoice()) return;
+  const dashboard = document.getElementById('dashboard-screen');
+  if (!dashboard || !dashboard.classList.contains('active')) return;
+
+  const modal = document.getElementById('meal-choice-modal');
+  if (!modal) return;
+
+  const catSlot = document.getElementById('meal-choice-cat-slot');
+  if (catSlot) {
+    catSlot.innerHTML = '';
+    const splashSvg = document.querySelector('#app-splash .miau-svg');
+    if (splashSvg) {
+      const clone = splashSvg.cloneNode(true);
+      const clip = clone.querySelector('#squircleClip');
+      if (clip) clip.setAttribute('id', 'squircleClipMealChoice');
+      const clippedGroup = clone.querySelector('[clip-path="url(#squircleClip)"]');
+      if (clippedGroup) clippedGroup.setAttribute('clip-path', 'url(#squircleClipMealChoice)');
+      catSlot.appendChild(clone);
+    }
+  }
+
+  const slotCtx = getCurrentSlotContext();
+  const titleEl = document.getElementById('meal-choice-title');
+  const descEl = document.getElementById('meal-choice-desc');
+  const actionsEl = document.getElementById('meal-choice-actions');
+  const afterEl = document.getElementById('meal-choice-after-eat-out');
+
+  if (titleEl) titleEl.textContent = `Đến giờ ${slotCtx.label} rồi!`;
+  if (descEl) descEl.textContent = 'Hôm nay bạn chọn nấu ăn ở nhà hay đi ăn ngoài?';
+  if (actionsEl) actionsEl.style.display = 'grid';
+  if (afterEl) afterEl.style.display = 'none';
+
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden', 'false');
+}
+
 function runAppSplashTransition() {
   const splash = document.getElementById('app-splash');
   const dashboard = document.getElementById('dashboard-screen');
-  if (!splash) return;
+  if (!splash) {
+    openMealChoiceModalIfNeeded();
+    return;
+  }
 
   setTimeout(() => {
     splash.classList.add('fade-out');
@@ -479,6 +756,7 @@ function runAppSplashTransition() {
 
     setTimeout(() => {
       splash.style.display = 'none';
+      openMealChoiceModalIfNeeded();
     }, 600);
   }, 1800);
 }

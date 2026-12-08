@@ -80,12 +80,20 @@ function buildPlanFromServices(state, { seed = 1, locked = {}, mealServings = {}
   const settings = getUserSettings();
   const fridgeMap = toUserFridgeMap(undefined, state.catalog || []);
   const dailyTarget = getSafeDailyTarget();
+  const slotDefaults = settings.meal_servings || {};
+  const mergedMealServings = {};
+  for (let d = 0; d < 7; d++) {
+    ['sang', 'trua', 'toi'].forEach(slot => {
+      mergedMealServings[`${d}:${slot}`] = slotDefaults[slot] || Number(settings.default_servings) || 2;
+    });
+  }
+  Object.assign(mergedMealServings, mealServings);
 
   const plan = generateWeeklyPlan({
     recipes: state.recipes || [],
     fridge: fridgeMap,
     servings: Number(settings.default_servings) || 2,
-    mealServings,
+    mealServings: mergedMealServings,
     dailyTarget,
     days: 7,
     locked,
@@ -141,7 +149,8 @@ export function ensureMealPlanState(state, forceRegenerate = false) {
     prevPlan.days.forEach(dayObj => {
       dayObj.meals.forEach(meal => {
         const key = mealKey(dayObj.day, meal.slot);
-        if (meal.servings !== settings.default_servings) {
+        const slotDefault = settings.meal_servings?.[meal.slot] ?? settings.default_servings;
+        if (meal.servings !== slotDefault) {
           mealServings[key] = meal.servings;
         }
         if (meal.locked && Array.isArray(meal.recipes) && meal.recipes.length > 0) {
@@ -272,11 +281,11 @@ export function renderMealPlan(state) {
   const toolbarHtml = `
     <div class="meal-plan-toolbar">
       <div class="meal-kcal-summary">
-        <span>Năng lượng ngày: <strong>${activeDayCalories.toLocaleString('vi-VN')} kcal</strong>${targetKcal ? ` / mục tiêu ${Number(targetKcal).toLocaleString('vi-VN')} kcal` : ''}</span>
+        <span>Năng lượng của bạn: <strong>${activeDayCalories.toLocaleString('vi-VN')} kcal</strong>${targetKcal ? ` / mục tiêu ${Number(targetKcal).toLocaleString('vi-VN')} kcal` : ''}</span>
       </div>
       <div class="meal-toolbar-actions">
-        <button type="button" class="btn-meal-tool" data-act="regenerate-plan">↻ Tạo lại</button>
-        <button type="button" class="btn-meal-tool primary" data-act="sync-shopping">🛒 Cập nhật đi chợ</button>
+        <button type="button" class="btn-meal-tool" data-act="regenerate-plan">Tạo lại</button>
+        <button type="button" class="btn-meal-tool primary" data-act="sync-shopping">Cập nhật đi chợ</button>
       </div>
     </div>
   `;
@@ -296,7 +305,7 @@ export function renderMealPlan(state) {
         <div class="meal-card skipped" data-idx="${idx}">
           <div class="meal-card-top">
             <span class="meal-session-badge">${esc(slotLabel)}</span>
-            <span class="meal-meta-right">${totalMinutes} phút · ${m.calories || 0} kcal/người</span>
+            <span class="meal-meta-right">${totalMinutes} phút · Nấu ${m.servings} người · Phần bạn: ${m.calories || 0} kcal</span>
           </div>
           <div class="meal-title-row">
             <h3>${esc(dishTitle)}</h3>

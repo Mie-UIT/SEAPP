@@ -8,7 +8,7 @@ import {
 } from "../services/fridgeService.js";
 import { convertToDefaultUnitApprox } from "../services/unitService.js";
 import { scaleAmount } from "../services/recipeScaling.js";
-import { getUserSettings } from "../services/userSettingsService.js";
+import { getUserSettings, getServingsForMealSlot } from "../services/userSettingsService.js";
 import { logCookEvent } from "../services/activityLogService.js";
 import { addMissingIngredientsFromRecipe } from "../services/shoppingListService.js";
 import {
@@ -26,6 +26,7 @@ import {
 import {
   getCurrentSlotContext,
   refreshWeatherContext,
+  markMealSlotCooked,
 } from "./contextHelper.js";
 import { $, esc, expiryText } from "./domUtils.js";
 import { computeSuggestions, renderDashboard } from "./dashboardUI.js";
@@ -35,6 +36,50 @@ let cachedCoords = null;
 function round2(val) {
   return Math.round(Number(val || 0) * 100) / 100;
 }
+
+const FEATURED_CAT_HUGGER_SVG = `
+  <svg class="featured-cat-hugger" viewBox="0 0 120 74" width="76" height="47" aria-hidden="true">
+    <!-- Mũ đầu bếp mini -->
+    <circle cx="48" cy="18" r="8" fill="#FFFFFF"/>
+    <circle cx="60" cy="14" r="10" fill="#FFFFFF"/>
+    <circle cx="72" cy="18" r="8" fill="#FFFFFF"/>
+    <rect x="44" y="18" width="32" height="10" rx="4" fill="#FFFFFF"/>
+    <rect x="44" y="25" width="32" height="4" rx="2" fill="#E3F1E6"/>
+    <!-- Tai mèo -->
+    <path d="M26 42 L32 16 L50 30 Z" fill="#FFF1DC"/>
+    <path d="M31 37 L35 22 L45 31 Z" fill="#F8B9B9"/>
+    <path d="M94 42 L88 16 L70 30 Z" fill="#FFF1DC"/>
+    <path d="M89 37 L85 22 L75 31 Z" fill="#F8B9B9"/>
+    <!-- Đầu mèo -->
+    <ellipse cx="60" cy="46" rx="34" ry="24" fill="#FFF1DC"/>
+    <!-- Má hồng & mắt -->
+    <ellipse cx="40" cy="50" rx="5" ry="3.2" fill="#F8B9B9"/>
+    <ellipse cx="80" cy="50" rx="5" ry="3.2" fill="#F8B9B9"/>
+    <g class="hugger-eyes">
+      <circle cx="48" cy="44" r="3.4" fill="#333333"/>
+      <circle cx="49" cy="43" r="1.2" fill="#FFFFFF"/>
+      <circle cx="72" cy="44" r="3.4" fill="#333333"/>
+      <circle cx="73" cy="43" r="1.2" fill="#FFFFFF"/>
+    </g>
+    <!-- Mũi & miệng -->
+    <path d="M57 48 L63 48 L60 51 Z" fill="#E98693"/>
+    <path d="M60 51 Q57 55 54 54 M60 51 Q63 55 66 54" stroke="#333333" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    <!-- Hai bàn chân bám mép thẻ -->
+    <ellipse cx="30" cy="60" rx="11" ry="8" fill="#FFF1DC" stroke="#E8D8BE" stroke-width="1.2"/>
+    <line x1="27" y1="57" x2="27" y2="63" stroke="#E5C39C" stroke-width="1.4" stroke-linecap="round"/>
+    <line x1="33" y1="57" x2="33" y2="63" stroke="#E5C39C" stroke-width="1.4" stroke-linecap="round"/>
+    <ellipse cx="90" cy="60" rx="11" ry="8" fill="#FFF1DC" stroke="#E8D8BE" stroke-width="1.2"/>
+    <line x1="87" y1="57" x2="87" y2="63" stroke="#E5C39C" stroke-width="1.4" stroke-linecap="round"/>
+    <line x1="93" y1="57" x2="93" y2="63" stroke="#E5C39C" stroke-width="1.4" stroke-linecap="round"/>
+  </svg>
+`;
+
+const YOUTUBE_PLAY_SVG = `
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="2" y="4" width="20" height="16" rx="5" fill="#FF0000"/>
+    <path d="M10 8.5L16 12L10 15.5V8.5Z" fill="#FFFFFF"/>
+  </svg>
+`;
 
 function updateContextHeader(state) {
   const slotCtx = getCurrentSlotContext();
@@ -73,8 +118,8 @@ export function renderRecipes(state) {
 
   const suggestions = computeSuggestions(state);
   const urgentCount = getFridgeGroupedByStatus().danger.length;
-  const defaultServings = Number(getUserSettings().default_servings) || 2;
   const slotCtx = getCurrentSlotContext();
+  const defaultServings = getServingsForMealSlot(slotCtx.slot);
 
   const infoText = $("recipes-info-text");
   if (infoText) {
@@ -144,16 +189,20 @@ export function renderRecipes(state) {
           ? `Có sẵn (${matchRatio}%): ${matchedNames.join(", ")}`
           : `${recipe.recipe_type || "Món chính"} · Khớp ${matchRatio}%`;
 
-      const kcalText = recipe.nutrition_per_portion?.calories
-        ? ` · ${Math.round(recipe.nutrition_per_portion.calories)} kcal/người`
+      const perPersonKcal = recipe.nutrition_per_portion?.calories
+        ? Math.round(recipe.nutrition_per_portion.calories)
+        : 0;
+      const kcalText = perPersonKcal
+        ? defaultServings > 1
+          ? ` · Phần bạn: ${perPersonKcal} kcal`
+          : ` · ${perPersonKcal} kcal/người`
         : "";
 
       return `
-        <div class="recipe-list-card ${i === 0 ? "featured" : ""}" data-id="${esc(recipe.id || "")}" style="cursor: pointer;">
+        <div class="recipe-list-card ${i === 0 ? "featured" : ""}" data-id="${esc(recipeId || recipe.id || "")}" style="cursor: pointer;">
+          ${i === 0 ? FEATURED_CAT_HUGGER_SVG : ""}
           <div>
-            <span class="tag" style="font-size: 11px; font-weight: 700; color: #2E7D32; display: block; margin-bottom: 4px;">
-              ${i === 0 ? "⭐ GỢI Ý TỐT NHẤT" : "GỢI Ý " + String(i + 1).padStart(2, "0")}
-            </span>
+            <span class="tag">GỢI Ý ${String(i + 1).padStart(2, "0")}</span>
             <h3>${esc(recipe.name || "Món ăn")}</h3>
             ${tags.length > 0 ? `<div class="recipe-tags-row">${tags.join("")}</div>` : ""}
             <p class="desc">${esc(descText)}</p>
@@ -166,6 +215,186 @@ export function renderRecipes(state) {
         `;
     })
     .join("");
+}
+
+const FAVORITE_RECIPES_KEY = "miaucook_favorite_recipes";
+
+export function getFavoriteRecipeIds() {
+  try {
+    if (typeof localStorage === "undefined") return [];
+    const raw = localStorage.getItem(FAVORITE_RECIPES_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function toggleFavoriteRecipe(recipeId) {
+  if (!recipeId) return false;
+  const current = new Set(getFavoriteRecipeIds());
+  let isFav = false;
+  if (current.has(recipeId)) {
+    current.delete(recipeId);
+    isFav = false;
+  } else {
+    current.add(recipeId);
+    isFav = true;
+  }
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem(FAVORITE_RECIPES_KEY, JSON.stringify(Array.from(current)));
+    }
+  } catch {}
+  return isFav;
+}
+
+function normalizeSearchText(str) {
+  return String(str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .trim();
+}
+
+function matchesAllRecipesFilter(recipe, filter, favSet) {
+  if (!filter || filter === "all") return true;
+  if (filter === "favorites") {
+    return favSet ? favSet.has(recipe.id) : false;
+  }
+  const mealTypes = Array.isArray(recipe.meal_type)
+    ? recipe.meal_type
+    : recipe.meal_type
+      ? [recipe.meal_type]
+      : [];
+  if (filter === "sang" || filter === "trua" || filter === "toi") {
+    return mealTypes.includes(filter);
+  }
+  if (filter === "canh") return recipe.recipe_type === "Món canh";
+  if (filter === "xao_rau") {
+    return recipe.recipe_type === "Món xào" || recipe.recipe_type === "Món rau";
+  }
+  if (filter === "quick") {
+    return Boolean(recipe.is_quick_cook) || Number(recipe.cook_time_minutes || 0) <= 20;
+  }
+  return true;
+}
+
+export function renderAllRecipes(state) {
+  const listEl = $("all-recipes-list");
+  if (!listEl) return;
+
+  const recipes = Array.isArray(state.recipes) ? state.recipes : [];
+  const catalog = Array.isArray(state.catalog) ? state.catalog : [];
+  const fridgeMap = toUserFridgeMap(undefined, catalog);
+  const query = normalizeSearchText(state.allRecipesQuery || "");
+  const activeFilter = state.allRecipesFilter || "all";
+
+  const slotCtx = getCurrentSlotContext();
+  const defaultServings = getServingsForMealSlot(slotCtx.slot);
+  const favSet = new Set(getFavoriteRecipeIds());
+
+  const filtered = recipes.filter((recipe) => {
+    if (!matchesAllRecipesFilter(recipe, activeFilter, favSet)) return false;
+    if (!query) return true;
+    const nameMatch = normalizeSearchText(recipe.name).includes(query);
+    if (nameMatch) return true;
+    const typeMatch = normalizeSearchText(recipe.recipe_type).includes(query);
+    if (typeMatch) return true;
+    return (recipe.ingredients_required || []).some((req) => {
+      const info = catalog.find((c) => c.id === req.ingredient_id);
+      return normalizeSearchText(info ? info.name : req.ingredient_id).includes(query);
+    });
+  });
+
+  const countEl = $("all-recipes-count-text");
+  if (countEl) {
+    countEl.textContent =
+      filtered.length === recipes.length
+        ? `${recipes.length} công thức để tham khảo`
+        : `Hiển thị ${filtered.length}/${recipes.length} công thức`;
+  }
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<p style="padding: 20px 16px; color: #666; text-align: center;">Không tìm thấy công thức phù hợp. Thử từ khóa khác nhé.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered
+    .map((recipe) => {
+      const reqs = recipe.ingredients_required || [];
+      let matchedCount = 0;
+      const missingNames = [];
+      const ingredientNames = [];
+
+      reqs.forEach((req) => {
+        const info = catalog.find((c) => c.id === req.ingredient_id);
+        const ingName = info ? info.name : req.ingredient_id;
+        if (!ingredientNames.includes(ingName)) ingredientNames.push(ingName);
+        if (fridgeMap[req.ingredient_id]) {
+          matchedCount += 1;
+        } else if (!missingNames.includes(ingName)) {
+          missingNames.push(ingName);
+        }
+      });
+
+      const totalReq = reqs.length;
+      let stockClass = "none";
+      let stockLabel = "Chưa có nguyên liệu";
+      if (totalReq > 0 && matchedCount === totalReq) {
+        stockClass = "ready";
+        stockLabel = "Đủ nguyên liệu";
+      } else if (matchedCount > 0) {
+        stockClass = "partial";
+        stockLabel = `Có ${matchedCount}/${totalReq} nguyên liệu`;
+      }
+
+      const perPersonKcal = recipe.nutrition_per_portion?.calories
+        ? Math.round(recipe.nutrition_per_portion.calories)
+        : 0;
+      const kcalText = perPersonKcal ? ` · ${perPersonKcal} kcal/người` : "";
+
+      const descText =
+        missingNames.length > 0 && matchedCount > 0
+          ? `Cần thêm: ${missingNames.slice(0, 4).join(", ")}${missingNames.length > 4 ? "..." : ""}`
+          : `Nguyên liệu: ${ingredientNames.slice(0, 4).join(", ")}${ingredientNames.length > 4 ? "..." : ""}`;
+
+      return `
+        <div class="recipe-list-card" data-id="${esc(recipe.id || "")}" style="cursor: pointer;">
+          <div>
+            <div class="all-recipe-badges">
+              <span class="tag">${esc((recipe.recipe_type || "Món ăn").toUpperCase())}</span>
+              <span class="recipe-stock-pill ${stockClass}">${esc(stockLabel)}</span>
+            </div>
+            <h3>${esc(recipe.name || "Món ăn")}</h3>
+            <p class="desc">${esc(descText)}</p>
+            <div class="meta" style="display: flex; align-items: center; gap: 6px; margin-top: 6px;">
+              <span>${recipe.cook_time_minutes || 0} phút · ${defaultServings} người ăn${kcalText}</span>
+            </div>
+          </div>
+          <div class="all-recipe-right">
+            <button type="button" class="btn-fav-recipe ${favSet.has(recipe.id) ? "active" : ""}" data-fav-id="${esc(recipe.id || "")}" aria-label="Lưu món yêu thích" title="Lưu món yêu thích">${favSet.has(recipe.id) ? "♥" : "♡"}</button>
+            <span class="arrow">❯</span>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+let pawStampTimer = null;
+function triggerPawStampAnimation() {
+  const overlay = $("paw-stamp-overlay");
+  if (!overlay) return;
+  overlay.classList.remove("active");
+  void overlay.offsetWidth;
+  overlay.classList.add("active");
+  if (pawStampTimer) clearTimeout(pawStampTimer);
+  pawStampTimer = setTimeout(() => {
+    overlay.classList.remove("active");
+  }, 950);
 }
 
 export function stopActiveCookingTimer(state) {
@@ -217,13 +446,15 @@ function startStepTimer(minutes, label, state) {
   state.activeTimer.start();
 }
 
-export function openRecipe(recipeId, state) {
+export function openRecipe(recipeId, state, backScreen = "recipes-screen") {
   const recipe = state.recipes.find((r) => r.id === recipeId);
   if (!recipe) return;
   stopActiveCookingTimer(state);
+  const slotCtx = getCurrentSlotContext();
   const defaultServings =
-    Number(getUserSettings().default_servings) || recipe.base_portion || 2;
+    getServingsForMealSlot(slotCtx.slot) || recipe.base_portion || 2;
   state.currentRecipeId = recipeId;
+  state.recipeBackScreen = backScreen || "recipes-screen";
   state.servings = defaultServings;
   state.cookMode = false;
   state.usageMode = "recipe";
@@ -460,15 +691,26 @@ export function renderRecipeDetail(state) {
           .join("")
       : "<p>Chưa có hướng dẫn chi tiết cho món này.</p>";
 
-  const kcalMeta = recipe.nutrition_per_portion?.calories
-    ? ` · ${Math.round(recipe.nutrition_per_portion.calories)} kcal/người`
+  const activeServings = Number(state.servings) || recipe.base_portion || 2;
+  const perPersonKcal = recipe.nutrition_per_portion?.calories
+    ? Math.round(recipe.nutrition_per_portion.calories)
+    : 0;
+  const kcalMeta = perPersonKcal
+    ? activeServings > 1
+      ? ` · Phần bạn: ${perPersonKcal} kcal (cả món ${perPersonKcal * activeServings} ÷ ${activeServings})`
+      : ` · ${perPersonKcal} kcal/người`
     : "";
+
+  const isFavDetail = getFavoriteRecipeIds().includes(recipe.id);
 
   box.innerHTML = `
         ${guide && guide.image_url ? `<img src="${esc(guide.image_url)}" alt="${esc(recipe.name)}" loading="lazy" style="width:100%;height:180px;object-fit:cover;border-radius:16px;margin-bottom:16px;">` : ""}
 
         <div class="recipe-hero-box" style="background: #E8F5E9; padding: 20px; border-radius: 16px; margin-bottom: 16px;">
-          <span class="hero-tag" style="font-size: 12px; color: #2E7D32; font-weight: bold;">TỪ TỦ LẠNH ĐẾN BÀN ĂN</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span class="hero-tag" style="font-size: 12px; color: #2E7D32; font-weight: bold;">TỪ TỦ LẠNH ĐẾN BÀN ĂN</span>
+            <button type="button" class="btn-fav-recipe detail ${isFavDetail ? "active" : ""}" data-fav-id="${esc(recipe.id)}" aria-label="Lưu món yêu thích" title="Lưu món yêu thích">${isFavDetail ? "♥" : "♡"}</button>
+          </div>
           <h1 style="margin: 6px 0; font-size: 22px; color: #1B5E20;">${esc(recipe.name)}</h1>
           <div class="hero-meta" style="color: #4F5F53; font-size: 13px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
             <span>${recipe.cook_time_minutes} phút${kcalMeta}${guide && guide.difficulty ? " · " + esc(guide.difficulty) : ""}</span>
@@ -545,12 +787,24 @@ export function renderRecipeDetail(state) {
 
         ${guide && guide.tips ? `<div class="spice-note" style="background: #FFF8E1; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 13px;"><strong>Mẹo:</strong> ${esc(guide.tips)}</div>` : ""}
 
-        ${guide && guide.video_url ? `<a href="${esc(guide.video_url)}" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;padding:12px;background:#F1F8E9;border:1px solid #C8E6C9;border-radius:12px;color:#1B6B3A;font-weight:600;text-decoration:none;">▶ Xem video hướng dẫn nấu ăn trên YouTube</a>` : ""}
+        ${guide && guide.video_url ? `<a href="${esc(guide.video_url)}" target="_blank" rel="noopener noreferrer" class="btn-youtube-guide">${YOUTUBE_PLAY_SVG}<span>Xem video hướng dẫn trên YouTube</span></a>` : ""}
 
         ${state.cookMode ? `<button type="button" class="btn-complete-cook" data-act="complete-cook">Hoàn thành món ăn</button>` : ""}
 
         <button class="btn-submit" type="button" data-act="home" style="width: 100%; padding: 12px; background: #1B6B3A; color: #fff; border: none; border-radius: 12px; font-weight: bold; cursor: pointer; margin-top: 12px;">Về tủ lạnh</button>
     `;
+}
+
+function formatConciseMissingSummary(missingText) {
+  const raw = String(missingText || "").trim();
+  if (!raw) return "Chọn điểm bán gần bạn trên Google Maps:";
+  const names = raw
+    .split(",")
+    .map((part) => part.replace(/\s*\([^)]*\)/g, "").trim())
+    .filter(Boolean);
+  if (names.length === 0) return "Chọn điểm bán gần bạn trên Google Maps:";
+  if (names.length <= 3) return `Cần mua: ${names.join(", ")}`;
+  return `Cần mua ${names.length} món: ${names.slice(0, 3).join(", ")} (+${names.length - 3} món)`;
 }
 
 export function openLocationModal(missingText) {
@@ -561,9 +815,7 @@ export function openLocationModal(missingText) {
   if (!modal || !grid) return;
 
   if (desc) {
-    desc.textContent = missingText
-      ? `Cần mua thêm: ${missingText}`
-      : "Chọn điểm bán gần bạn trên Google Maps:";
+    desc.textContent = formatConciseMissingSummary(missingText);
   }
 
   const presets = [
@@ -588,12 +840,11 @@ export function openLocationModal(missingText) {
 
   if (gpsStatus) {
     if (!isGeolocationSupported()) {
-      gpsStatus.textContent =
-        "Thiết bị không hỗ trợ GPS, vẫn có thể mở tìm kiếm Google Maps theo khu vực.";
+      gpsStatus.textContent = "Chưa hỗ trợ GPS — chọn cửa hàng bên dưới.";
     } else if (cachedCoords) {
-      gpsStatus.textContent = `Đã xác định vị trí GPS (${cachedCoords.latitude.toFixed(4)}, ${cachedCoords.longitude.toFixed(4)}).`;
+      gpsStatus.textContent = "Đã có vị trí GPS — chọn cửa hàng gần bạn.";
     } else {
-      gpsStatus.textContent = "Đang xác định vị trí GPS của bạn...";
+      gpsStatus.textContent = "Đang lấy vị trí GPS...";
       requestUserLocation({
         enableHighAccuracy: false,
         timeout: 5000,
@@ -602,14 +853,12 @@ export function openLocationModal(missingText) {
         .then((coords) => {
           cachedCoords = coords;
           if (gpsStatus) {
-            gpsStatus.textContent = `Đã xác định vị trí GPS (${coords.latitude.toFixed(4)}, ${coords.longitude.toFixed(4)}).`;
+            gpsStatus.textContent = "Đã có vị trí GPS — chọn cửa hàng gần bạn.";
           }
         })
-        .catch((err) => {
+        .catch(() => {
           if (gpsStatus) {
-            gpsStatus.textContent =
-              err?.message ||
-              "Không lấy được GPS, bấm chọn cửa hàng để tìm trên Google Maps.";
+            gpsStatus.textContent = "Chưa bật vị trí — bấm cửa hàng để tìm trên Maps.";
           }
         });
     }
@@ -747,7 +996,9 @@ export function onDetailClick(e, state) {
     if (matchPct < 50) return;
 
     state.cookMode = true;
-    return renderRecipeDetail(state);
+    renderRecipeDetail(state);
+    triggerPawStampAnimation();
+    return;
   }
   if (act === "step-timer") {
     return startStepTimer(Number(btn.dataset.min), btn.dataset.label, state);
@@ -775,6 +1026,9 @@ export function onDetailClick(e, state) {
       const res = deductFridgeIngredients(usages, state.catalog);
       updatedCount = res.updatedCount;
       removedCount = res.removedCount;
+      state.cookMode = false;
+      state.customUsage = {};
+      markMealSlotCooked(new Date());
     } catch (err) {
       console.error("Lỗi khi trừ nguyên liệu tủ lạnh:", err);
     }
