@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smartbep-v3';
+const CACHE_NAME = 'miaucook-v1';
 const ASSETS_TO_CACHE = [
   '../index.html',
   './manifest.json',
@@ -54,10 +54,10 @@ self.addEventListener('push', (event) => {
     }
   }
 
-  const title = payload.title || 'SmartBếp - Nhắc hạn sử dụng';
+  const title = payload.title || 'MiauCook - Nhắc hạn sử dụng';
   const options = {
     body: payload.body || 'Kiểm tra nguyên liệu sắp hết hạn trong tủ lạnh của bạn.',
-    tag: payload.tag || 'smartbep-expiry-push',
+    tag: payload.tag || 'miaucook-expiry-push',
     icon: './icon/test_icon.jpg',
     badge: './icon/test_icon.jpg',
     data: { url: payload.url || '../index.html' }

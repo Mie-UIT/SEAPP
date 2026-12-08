@@ -1,5 +1,5 @@
 /**
- * Cấu hình Firebase Web App cho SmartBếp (Auth + Cloud Firestore)
+ * Cấu hình Firebase Web App cho MiauCook (Auth + Cloud Firestore)
  *
  * Hướng dẫn lấy thông tin điền vào đây: xem docs/firebase-setup.md
  * Lưu ý: firebaseConfig là thông tin công khai của client; bảo mật dữ liệu

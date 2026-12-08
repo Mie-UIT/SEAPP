@@ -1,4 +1,4 @@
-# SmartBep Push Reminder Server
+# MiauCook Push Reminder Server
 
 Server nhẹ chạy trên Node.js thuần (`node:http`) phục vụ nhắc nhở Web Push khi người dùng đóng ứng dụng/trình duyệt.
 

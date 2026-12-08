@@ -1,5 +1,5 @@
 /**
- * cloudSyncService.js - Đồng bộ dữ liệu SmartBếp giữa LocalStorage và Cloud Firestore (users/{uid}).
+ * cloudSyncService.js - Đồng bộ dữ liệu MiauCook giữa LocalStorage và Cloud Firestore (users/{uid}).
  * Cho phép dùng thử offline trên máy (Khách) và đồng bộ khi đăng nhập ở thiết bị khác.
  */
 

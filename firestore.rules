@@ -11,7 +11,7 @@ service cloud.firestore {
     //
     // Collection: users
     // Document ID: {userId} (must match Firebase Auth request.auth.uid)
-    // Fields (SmartBếp synced state):
+    // Fields (MiauCook synced state):
     //   - updated_at: timestamp | ISO 8601 string (required, max 64 chars if string) - last sync time
     //   - fridge_items: list (optional, max 500 items) - user's fridge inventory items
     //   - user_settings: map (optional, max 50 keys) - user's profile, default_servings, reminders
@@ -105,7 +105,7 @@ service cloud.firestore {
     // Collection Rules
     // ===============================================================
 
-    // Private per-user SmartBếp synced state
+    // Private per-user MiauCook synced state
     match /users/{userId} {
       allow read: if isOwner(userId);
       allow create: if isOwner(userId) && isValidUserSyncDoc(request.resource.data);

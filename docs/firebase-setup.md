@@ -1,13 +1,13 @@
 # Hướng dẫn Cấu hình Đăng nhập Google, Facebook & Đồng bộ Cloud (Firebase)
 
-SmartBếp sử dụng **Firebase Authentication** và **Cloud Firestore** để:
+MiauCook sử dụng **Firebase Authentication** và **Cloud Firestore** để:
 - Cho phép người dùng dùng thử ngay trên máy (chế độ Khách, lưu `LocalStorage`).
 - Khi đăng nhập bằng **Google**, **Facebook**, hoặc **Email/Mật khẩu**, toàn bộ tủ lạnh, hồ sơ dinh dưỡng, thực đơn tuần, danh sách đi chợ và báo cáo tuần được đồng bộ lên tài khoản để dùng tiếp trên thiết bị khác.
 
 ---
 
 ## Bước 1: Tạo Firebase Project
-1. Truy cập [Firebase Console](https://console.firebase.google.com/) -> **Create a project** (hoặc **Add project**), đặt tên ví dụ `smartbep-app`.
+1. Truy cập [Firebase Console](https://console.firebase.google.com/) -> **Create a project** (hoặc **Add project**), đặt tên ví dụ `miaucook-app`.
 2. Ở màn hình tổng quan Project, bấm biểu tượng **Web (`</>`)** để đăng ký ứng dụng Web -> copy object `firebaseConfig`.
 3. Mở file `src/config/firebaseConfig.js` trong dự án và dán các giá trị `apiKey`, `authDomain`, `projectId`, `storageBucket`, `messagingSenderId`, `appId` vào `FIREBASE_CONFIG`.
 

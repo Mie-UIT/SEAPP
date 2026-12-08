@@ -1,5 +1,5 @@
 /**
- * Các hàm tiện ích xử lý ngày tháng và trạng thái hạn sử dụng cho SmartBếp
+ * Các hàm tiện ích xử lý ngày tháng và trạng thái hạn sử dụng cho MiauCook
  * Chuẩn định dạng ngày hiển thị và lưu trữ: DD-MM-YYYY (Ngày-Tháng-Năm)
  */
 

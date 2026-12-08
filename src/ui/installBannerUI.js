@@ -42,12 +42,12 @@ export function setupInstallBanner() {
             return;
         }
         if (platform === 'android') {
-            if (titleEl) titleEl.textContent = 'SmartBếp trên màn hình chính';
+            if (titleEl) titleEl.textContent = 'MiauCook trên màn hình chính';
             if (descEl) descEl.textContent = 'Mở nhanh hơn & dùng được cả khi offline';
             installBtn.style.display = 'inline-flex';
             installBtn.textContent = 'Cài đặt';
         } else if (platform === 'ios') {
-            if (titleEl) titleEl.textContent = 'Thêm SmartBếp vào MH chính';
+            if (titleEl) titleEl.textContent = 'Thêm MiauCook vào MH chính';
             if (descEl) descEl.textContent = 'Bấm Chia sẻ (⎋) → Thêm vào MH chính';
             installBtn.style.display = 'none';
         }

@@ -1,6 +1,6 @@
 {
-  "short_name": "Miaucook",
-  "name": "Miaucook",
+  "short_name": "MiauCook",
+  "name": "MiauCook",
   "description": "Quản lý tủ lạnh thông minh – Nấu ngon, Tránh lãng phí",
   "start_url": "/",
   "display": "standalone",

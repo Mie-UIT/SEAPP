@@ -102,7 +102,7 @@ export function evaluateAndRenderProfile() {
     $('prof-age')?.classList.add('input-error');
     showInlineAlert(
       'prof-age-alert',
-      `SmartBếp hiện chỉ phục vụ người từ ${MIN_AGE} tuổi trở lên. Bạn hãy nhờ người lớn hỗ trợ nhé.`
+      `MiauCook hiện chỉ phục vụ người từ ${MIN_AGE} tuổi trở lên. Bạn hãy nhờ người lớn hỗ trợ nhé.`
     );
     if (previewCard) previewCard.style.display = 'none';
     if (saveBtn) {

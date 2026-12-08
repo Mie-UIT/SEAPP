@@ -1,4 +1,4 @@
-name: CI SmartBếp
+name: CI MiauCook
 
 on:
   workflow_dispatch:

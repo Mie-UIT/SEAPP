@@ -17,7 +17,7 @@ function normalizeUser(fbUser) {
   return {
     uid: fbUser.uid,
     email: fbUser.email || '',
-    displayName: fbUser.displayName || fbUser.email?.split('@')[0] || 'Người dùng SmartBếp',
+    displayName: fbUser.displayName || fbUser.email?.split('@')[0] || 'Người dùng MiauCook',
     photoURL: fbUser.photoURL || '',
     providerId
   };

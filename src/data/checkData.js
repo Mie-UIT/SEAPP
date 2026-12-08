@@ -1,5 +1,5 @@
 /**
- * checkData.js - Kiểm tra chất lượng data.json của SmartBếp
+ * checkData.js - Kiểm tra chất lượng data.json của MiauCook
  *
  * Cách chạy:
  *   node checkData.js                      (đọc ./src/data/data.json)

@@ -1,10 +1,10 @@
 ![UIT](https://img.shields.io/badge/from-UIT%20VNUHCM-blue?style=for-the-badge&link=https%3A%2F%2Fwww.uit.edu.vn%2F)
 
-# SmartBếp
+# MiauCook
 
 **Home Kitchen · Eat Well, Waste Less**
 
-SmartBếp is a web application for managing fridge inventory, recommending recipes, and planning weekly meals and grocery shopping. Built with vanilla HTML, CSS, and JavaScript, it can be installed on your home screen as a Progressive Web App (PWA).
+MiauCook is a web application for managing fridge inventory, recommending recipes, and planning weekly meals and grocery shopping. Built with vanilla HTML, CSS, and JavaScript, it can be installed on your home screen as a Progressive Web App (PWA).
 
 ## Features
 

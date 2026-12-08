@@ -126,7 +126,7 @@ export async function showLocalPopupNotification({ title, body, tag = '', dedupe
     try {
       const reg = await navigator.serviceWorker.getRegistration();
       if (reg && reg.active && typeof reg.showNotification === 'function') {
-        await reg.showNotification(title || 'SmartBếp', options);
+        await reg.showNotification(title || 'MiauCook', options);
         displayed = true;
       }
     } catch {
@@ -135,7 +135,7 @@ export async function showLocalPopupNotification({ title, body, tag = '', dedupe
   }
 
   if (!displayed) {
-    new Notification(title || 'SmartBếp', options);
+    new Notification(title || 'MiauCook', options);
     displayed = true;
   }
 

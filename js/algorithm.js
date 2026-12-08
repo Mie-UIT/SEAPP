@@ -4,7 +4,7 @@ import { assertValidServings, scaleAmount } from '../src/services/recipeScaling.
 const EPSILON = 1e-9;
 
 /**
- * Thuật toán So khớp & Xếp hạng món ăn cho SmartBếp
+ * Thuật toán So khớp & Xếp hạng món ăn cho MiauCook
  *
  * Quy ước: mọi số lượng (userFridge và recipe) đều ở default_unit của nguyên liệu.
  * Việc đổi đơn vị (bó, kg...) do unitService.js lo, hàm này không gọi service nào.

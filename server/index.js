@@ -1,5 +1,5 @@
 /**
- * HTTP Server tối giản cho tính năng Nhắc nhở Web Push (SmartBep)
+ * HTTP Server tối giản cho tính năng Nhắc nhở Web Push (MiauCook)
  * Endpoints:
  *  - GET    /health
  *  - POST   /api/push/register
@@ -101,7 +101,7 @@ export function createPushServer() {
     const url = new URL(req.url || '/', 'http://localhost');
 
     if (req.method === 'GET' && url.pathname === '/health') {
-      return sendJson(res, 200, { ok: true, service: 'smartbep-push' });
+      return sendJson(res, 200, { ok: true, service: 'miaucook-push' });
     }
 
     if (req.method === 'GET' && url.pathname === '/api/push/config') {
@@ -172,7 +172,7 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '
   const intervalMs = Number(process.env.REMINDER_CHECK_INTERVAL_MS) || 60000;
   const server = createPushServer();
   server.listen(port, () => {
-    console.log(`SmartBep Push Server đang chạy tại http://localhost:${port}`);
+    console.log(`MiauCook Push Server đang chạy tại http://localhost:${port}`);
   });
   const timer = setInterval(() => {
     processDueReminders().catch(() => {});

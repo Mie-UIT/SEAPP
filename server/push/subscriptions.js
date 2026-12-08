@@ -24,7 +24,7 @@ function sanitizeScheduleItem(item) {
 
   return {
     fire_at: new Date(fireAt).toISOString(),
-    title: title || 'Nhắc nhở SmartBep',
+    title: title || 'Nhắc nhở MiauCook',
     body,
     sent: Boolean(item.sent)
   };

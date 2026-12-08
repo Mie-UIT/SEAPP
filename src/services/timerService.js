@@ -171,7 +171,7 @@ export async function requestNotificationPermission() {
  * @returns {boolean}
  */
 export function sendTimerNotification(
-  title = "SmartBếp Báo Hết Giờ!",
+  title = "MiauCook Báo Hết Giờ!",
   body = "Món ăn của bạn đã nấu xong rồi, hãy tắt bếp nhé.",
 ) {
   try {
@@ -209,7 +209,7 @@ export function triggerCookingAlarm(dishName = "Món ăn") {
   }
   try {
     sendTimerNotification(
-      "SmartBếp: Nấu xong rồi! 🍲",
+      "MiauCook: Nấu xong rồi! 🍲",
       `${dishName} đã hết thời gian nấu, mau kiểm tra và tắt bếp nhé.`,
     );
   } catch {
