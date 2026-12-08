@@ -1,6 +1,6 @@
 {
-  "short_name": "SmartBếp",
-  "name": "SmartBếp",
+  "short_name": "Miaucook",
+  "name": "Miaucook",
   "description": "Quản lý tủ lạnh thông minh – Nấu ngon, Tránh lãng phí",
   "start_url": "/",
   "display": "standalone",
@@ -9,13 +9,13 @@
   "theme_color": "#10B981",
   "icons": [
     {
-      "src": "/public/icon/test_icon.jpg",
+      "src": "/public/icon/cat_icon.png",
       "type": "image/jpeg",
       "sizes": "192x192",
       "purpose": "any maskable"
     },
     {
-      "src": "/public/icon/test_icon.jpg",
+      "src": "/public/icon/cat_icon.png",
       "type": "image/jpeg",
       "sizes": "512x512",
       "purpose": "any maskable"

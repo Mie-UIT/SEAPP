@@ -1,3 +1,4 @@
+import { buildWeeklyReport, getReportHistory, computeStreak } from '../services/weeklyReportService.js';
 import { listFridgeItems, getFridgeGroupedByStatus, toUserFridgeMap } from '../services/fridgeService.js';
 import { convertToDefaultUnitApprox } from '../services/unitService.js';
 import { getUserSettings } from '../services/userSettingsService.js';
@@ -152,18 +153,21 @@ export function renderBanner(state) {
     state.topRecipeId = recipe.id;
     if ($('banner-title')) $('banner-title').textContent = recipe.name || 'Món ngon mỗi ngày';
 
+    const urgentCount = Array.isArray(top.urgent_ingredient_ids) ? top.urgent_ingredient_ids.length : 0;
     const fridgeMap = toUserFridgeMap(undefined, state.catalog);
     const matchedNames = [];
     (recipe.ingredients_required || []).forEach(req => {
         const ingInfo = state.catalog.find(i => i.id === req.ingredient_id);
         const ingName = ingInfo ? ingInfo.name : req.ingredient_id;
-        if (fridgeMap[req.ingredient_id]) {
-            if (!matchedNames.includes(ingName)) matchedNames.push(ingName);
+        if (fridgeMap[req.ingredient_id] && !matchedNames.includes(ingName)) {
+            matchedNames.push(ingName);
         }
     });
 
     if ($('banner-desc')) {
-        if (matchedNames.length > 0) {
+        if (urgentCount > 0) {
+            $('banner-desc').textContent = `Dùng ${urgentCount} nguyên liệu sắp hết hạn`;
+        } else if (matchedNames.length > 0) {
             $('banner-desc').textContent = `Dùng ngay nguyên liệu: ${matchedNames.join(', ')}`;
         } else {
             $('banner-desc').textContent = top.match_ratio ? `Phù hợp ${top.match_ratio}% nguyên liệu trong tủ` : 'Gợi ý phù hợp nhất cho bạn';
@@ -175,20 +179,32 @@ export function renderDashboard(state) {
     const grouped = getFridgeGroupedByStatus();
     const items = listFridgeItems();
 
-    if ($('stat-red')) $('stat-red').textContent = grouped.danger.length;
-    if ($('stat-yellow')) $('stat-yellow').textContent = grouped.warning.length;
-    if ($('stat-green')) $('stat-green').textContent = grouped.safe.length;
+    // Tách riêng nhóm đã quá hạn (remaining_days < 0) khỏi nhóm sắp hết hạn (0..2 ngày)
+    const expiredItems = items.filter(it => Number(it.remaining_days) < 0);
+    const dangerItems = items.filter(it => Number(it.remaining_days) >= 0 && Number(it.remaining_days) <= 2);
+    const warningItems = grouped.warning || items.filter(it => Number(it.remaining_days) >= 3 && Number(it.remaining_days) <= 5);
+    const safeItems = grouped.safe || items.filter(it => Number(it.remaining_days) > 5);
+
+    if ($('stat-expired')) $('stat-expired').textContent = expiredItems.length;
+    if ($('stat-red')) $('stat-red').textContent = dangerItems.length;
+    if ($('stat-yellow')) $('stat-yellow').textContent = warningItems.length;
+    if ($('stat-green')) $('stat-green').textContent = safeItems.length;
 
     const sub = cls => document.querySelector(`.stat-card.${cls} .sub`);
+    if (sub('expired')) sub('expired').textContent = 'Cần bỏ';
     if (sub('red')) sub('red').textContent = '≤ 2 ngày';
     if (sub('yellow')) sub('yellow').textContent = '3-5 ngày';
     if (sub('green')) sub('green').textContent = '> 5 ngày';
 
     if ($('fridge-summary')) {
-        $('fridge-summary').textContent = `${grouped.total} nguyên liệu · ${grouped.danger.length} sắp hết hạn`;
+        const parts = [`${items.length} nguyên liệu`, `${dangerItems.length} sắp hết hạn`];
+        if (expiredItems.length > 0) {
+            parts.push(`${expiredItems.length} quá hạn`);
+        }
+        $('fridge-summary').textContent = parts.join(' · ');
     }
 
-    const hasItems = grouped.total > 0;
+    const hasItems = items.length > 0;
     if ($('fridge-has-items')) $('fridge-has-items').style.display = hasItems ? 'block' : 'none';
 
     const emptyState = $('fridge-empty-state');
@@ -196,9 +212,16 @@ export function renderDashboard(state) {
         emptyState.style.display = hasItems ? 'none' : 'flex';
     }
 
+    // Sắp xếp nguyên liệu theo hạn gần nhất tăng dần
+    const sortedItems = [...items].sort((a, b) => Number(a.remaining_days) - Number(b.remaining_days));
+
     if ($('ingredient-list')) {
-        $('ingredient-list').innerHTML = items.map(item => {
-            const color = COLORS[item.status] || '#1B6B3A';
+        $('ingredient-list').innerHTML = sortedItems.map(item => {
+            const isExpired = Number(item.remaining_days) < 0;
+            const color = isExpired ? '#4A524D' : (COLORS[item.status] || '#1B6B3A');
+            const badgeBg = isExpired ? '#EFEFEF' : `${color}15`;
+            const badgeBorder = isExpired ? '#D5D8D6' : `${color}40`;
+
             return `
             <div class="ingredient-card" data-id="${esc(item.item_id)}" style="cursor: pointer;">
               <div class="ingredient-info">
@@ -208,7 +231,7 @@ export function renderDashboard(state) {
                   <p>${esc(item.amount)} ${esc(item.unit)}${item.is_leftover ? ' · Đồ ăn thừa' : ''}</p>
                 </div>
               </div>
-              <span class="badge-expiry" style="color: ${color}; background-color: ${color}15; border: 1px solid ${color}40;">
+              <span class="badge-expiry" style="color: ${color}; background-color: ${badgeBg}; border: 1px solid ${badgeBorder};">
                 ${expiryText(item.remaining_days)}
               </span>
             </div>
@@ -217,4 +240,86 @@ export function renderDashboard(state) {
     }
 
     renderBanner(state);
+    renderDashboardSummaryWidget(state);
+}
+const MINI_OWL_WIDE = `
+  <svg width="38" height="38" viewBox="0 0 56 56" fill="none">
+    <rect width="56" height="56" rx="28" fill="white"/>
+    <circle cx="40" cy="22" r="8" fill="#1B2A1F"/>
+    <circle cx="16" cy="22" r="8" fill="#1B2A1F"/>
+    <circle cx="42" cy="20" r="3" fill="white"/>
+    <circle cx="18" cy="20" r="3" fill="white"/>
+    <path d="M28 42L32.3301 36H23.6699L28 42Z" fill="#F2B705"/>
+  </svg>`;
+
+const MINI_OWL_CHILL = `
+  <svg width="38" height="38" viewBox="0 0 56 56" fill="none">
+    <rect width="56" height="56" rx="28" fill="white"/>
+    <circle cx="40" cy="22" r="8" fill="#1B2A1F"/>
+    <circle cx="16" cy="22" r="8" fill="#1B2A1F"/>
+    <path d="M12 22Q16 24 20 22M36 22Q40 24 44 22" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M28 42L32.3301 36H23.6699L28 42Z" fill="#F2B705"/>
+  </svg>`;
+
+export function renderDashboardSummaryWidget(state) {
+    const widget = $('dashboard-summary-card');
+    if (!widget) return;
+
+    const history = getReportHistory(12);
+    const report = buildWeeklyReport(new Date(), { catalog: state.catalog || [] });
+    const streak = computeStreak(history);
+
+    const savedLots = (report.lots || []).filter(l => Number(l.ratio) > 0).length;
+    const totalLots = report.total_lots || 0;
+    const savedMoney = Number(report.estimated_saved_vnd || 0).toLocaleString('vi-VN') + 'đ';
+
+    let status = 'first';
+    if (history.length === 0) status = 'first';
+    else if (report.is_rest_week) status = 'rest';
+    else if (streak.status === 'paused') status = 'paused';
+    else status = report.passed_threshold ? 'green' : 'red';
+
+    const configMap = {
+        green: {
+            cls: 'theme-green',
+            tag: 'TUẦN XANH',
+            title: `Chuỗi ${Math.max(1, streak.current_streak)} tuần`,
+            owl: MINI_OWL_WIDE
+        },
+        red: {
+            cls: 'theme-red',
+            tag: 'TUẦN ĐỎ',
+            title: 'Cần cố gắng thêm',
+            owl: MINI_OWL_WIDE
+        },
+        paused: {
+            cls: 'theme-amber',
+            tag: 'TẠM DỪNG',
+            title: 'Chuỗi tạm dừng',
+            owl: MINI_OWL_CHILL
+        },
+        rest: {
+            cls: 'theme-slate',
+            tag: 'TUẦN NGHỈ',
+            title: 'Chuỗi giữ nguyên',
+            owl: MINI_OWL_CHILL
+        },
+        first: {
+            cls: 'theme-slate',
+            tag: 'TUẦN ĐẦU',
+            title: 'Chào mừng!',
+            owl: MINI_OWL_CHILL
+        }
+    };
+
+    const cfg = configMap[status];
+    widget.className = `dash-summary-widget ${cfg.cls}`;
+    widget.style.display = 'flex';
+
+    if ($('dash-summary-mascot')) $('dash-summary-mascot').innerHTML = cfg.owl;
+    if ($('dash-summary-tag')) $('dash-summary-tag').textContent = cfg.tag;
+    if ($('dash-summary-title')) $('dash-summary-title').textContent = cfg.title;
+    if ($('dash-summary-sub')) {
+        $('dash-summary-sub').textContent = `${savedLots}/${totalLots} lô cứu được · Tiết kiệm ~${savedMoney}`;
+    }
 }
