@@ -539,3 +539,26 @@ export function bindMealPlanEvents(state) {
     if (e.target.id === 'swap-meal-modal') closeSwapModal();
   });
 }
+
+export function skipTodayMealSlotInPlan(state, slot, date = new Date()) {
+  if (!state || !slot) return false;
+  const mp = ensureMealPlanState(state, false);
+  const days = mp?.plan?.days;
+  if (!Array.isArray(days) || days.length === 0) return false;
+
+  const startDate = new Date(`${mp.startIso}T00:00:00`);
+  const todayYmd = toIsoYmd(date);
+  const dayObj = days.find(d => toIsoYmd(addDays(startDate, Number(d.day || 0))) === todayYmd);
+  if (!dayObj || !Array.isArray(dayObj.meals)) return false;
+
+  const meal = dayObj.meals.find(m => m.slot === slot);
+  if (!meal || meal.skipped) return false;
+
+  meal.skipped = true;
+  saveMealPlanState(mp);
+  syncMealPlanToShoppingList(state);
+  if (document.getElementById('meal-plan-screen')?.classList.contains('active')) {
+    renderMealPlan(state);
+  }
+  return true;
+}

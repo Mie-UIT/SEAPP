@@ -1,0 +1,932 @@
+const LANG_STORAGE_KEY = 'miaucook_language';
+export const SUPPORTED_LANGUAGES = ['vi', 'en', 'ja'];
+
+const originalTextMap = new WeakMap();
+const originalAttrMap = new WeakMap();
+let i18nObserver = null;
+let isApplyingI18n = false;
+
+const DICT = {
+  vi: {
+    app_subtitle: 'BẾP NHÀ · ĂN NGON, BỚT LÃNG PHÍ',
+    nav_fridge: 'Tủ lạnh',
+    nav_recipes: 'Món ăn',
+    nav_plan: 'Thực đơn',
+    nav_shopping: 'Đi chợ',
+    nav_summary: 'Tổng kết',
+    settings_title: 'Cài đặt ứng dụng',
+    settings_lang: 'Ngôn ngữ hiển thị',
+    settings_music: 'Nhạc nền & Âm thanh',
+    settings_bgm_on: 'Bật nhạc nền',
+    settings_sfx_on: 'Âm thanh khi ấn',
+    settings_bgm_url: 'Link YouTube / ID bài nhạc',
+    settings_bgm_apply: 'Đổi bài',
+    settings_bgm_vol: 'Âm lượng nhạc nền',
+    settings_notif: 'Thông báo & Lời nhắn',
+    settings_notif_on: 'Bật nhắc nhở hạn dùng',
+    settings_notif_days: 'Báo trước (ngày)',
+    settings_notif_hour: 'Giờ (0-23)',
+    settings_notif_min: 'Phút (0-59)',
+    settings_notif_title: 'Tiêu đề thông báo',
+    settings_notif_msg: 'Lời nhắn tùy chỉnh (dùng {name})',
+    settings_notif_test: 'Gửi thử thông báo',
+    settings_save: 'Lưu cài đặt'
+  },
+  en: {
+    app_subtitle: 'HOME KITCHEN · EAT WELL, WASTE LESS',
+    nav_fridge: 'Fridge',
+    nav_recipes: 'Recipes',
+    nav_plan: 'Meal Plan',
+    nav_shopping: 'Shopping',
+    nav_summary: 'Summary',
+    settings_title: 'App Settings',
+    settings_lang: 'Display Language',
+    settings_music: 'Background Music & Sound',
+    settings_bgm_on: 'Background music',
+    settings_sfx_on: 'Tap sound effects',
+    settings_bgm_url: 'YouTube Link / Video ID',
+    settings_bgm_apply: 'Apply',
+    settings_bgm_vol: 'Music volume',
+    settings_notif: 'Notifications & Custom Message',
+    settings_notif_on: 'Enable expiry reminders',
+    settings_notif_days: 'Days before',
+    settings_notif_hour: 'Hour (0-23)',
+    settings_notif_min: 'Minute (0-59)',
+    settings_notif_title: 'Notification title',
+    settings_notif_msg: 'Custom message (use {name})',
+    settings_notif_test: 'Test notification',
+    settings_save: 'Save settings'
+  },
+  ja: {
+    app_subtitle: 'おうちキッチン・おいしく、ロスなく',
+    nav_fridge: '冷蔵庫',
+    nav_recipes: 'レシピ',
+    nav_plan: '献立',
+    nav_shopping: '買い物',
+    nav_summary: 'まとめ',
+    settings_title: 'アプリ設定',
+    settings_lang: '表示言語',
+    settings_music: 'BGM・効果音',
+    settings_bgm_on: 'BGMを再生',
+    settings_sfx_on: 'タップ効果音',
+    settings_bgm_url: 'YouTubeリンク / 動画ID',
+    settings_bgm_apply: '変更',
+    settings_bgm_vol: 'BGM音量',
+    settings_notif: '通知・カスタムメッセージ',
+    settings_notif_on: '期限通知を有効にする',
+    settings_notif_days: '何日前に通知',
+    settings_notif_hour: '時 (0-23)',
+    settings_notif_min: '分 (0-59)',
+    settings_notif_title: '通知タイトル',
+    settings_notif_msg: 'カスタムメッセージ ({name}で食材名)',
+    settings_notif_test: 'テスト通知を送る',
+    settings_save: '設定を保存'
+  }
+};
+
+// Ánh xạ cụm từ chính xác (tiếng Việt gốc -> en / ja)
+const PHRASES = {
+  'BẾP NHÀ · ĂN NGON, BỚT LÃNG PHÍ': { en: 'HOME KITCHEN · EAT WELL, WASTE LESS', ja: 'おうちキッチン・おいしく、ロスなく' },
+  'Bếp nhà · Ăn ngon, bớt lãng phí': { en: 'Home kitchen · Eat well, waste less', ja: 'おうちキッチン・おいしく、ロスなく' },
+  'Tủ lạnh của tôi': { en: 'My Fridge', ja: 'マイ冷蔵庫' },
+  'Tủ lạnh': { en: 'Fridge', ja: '冷蔵庫' },
+  'Món ăn': { en: 'Recipes', ja: 'レシピ' },
+  'Thực đơn': { en: 'Meal Plan', ja: '献立' },
+  'Đi chợ': { en: 'Shopping', ja: '買い物' },
+  'Tổng kết': { en: 'Summary', ja: 'まとめ' },
+  'Hết hạn': { en: 'Expired', ja: '期限切れ' },
+  'Cần bỏ': { en: 'Discard', ja: '要整理' },
+  'Sắp hết hạn': { en: 'Expiring soon', ja: 'まもなく期限' },
+  '≤ 2 ngày': { en: '≤ 2 days', ja: '2日以内' },
+  'Dùng sớm': { en: 'Use early', ja: 'お早めに' },
+  '3-5 ngày': { en: '3-5 days', ja: '3〜5日' },
+  'Còn lâu': { en: 'Fresh', ja: '新鮮' },
+  '> 5 ngày': { en: '> 5 days', ja: '5日以上' },
+  'Nguyên liệu của bạn': { en: 'Your Ingredients', ja: '冷蔵庫の食材' },
+  'Tìm nhanh nguyên liệu trong tủ...': { en: 'Quick search in fridge...', ja: '食材をすばやく検索...' },
+  'Danh sách': { en: 'List view', ja: 'リスト表示' },
+  'Lưới 2 cột': { en: '2-col grid', ja: '2列グリッド' },
+  'Hết hạn · Cần xử lý': { en: 'Expired · Action needed', ja: '期限切れ・要対応' },
+  'Sắp hết hạn (≤ 2 ngày)': { en: 'Expiring soon (≤ 2 days)', ja: 'まもなく期限 (2日以内)' },
+  'Dùng sớm (3–5 ngày)': { en: 'Use early (3–5 days)', ja: 'お早めに (3〜5日)' },
+  'Còn lâu (> 5 ngày)': { en: 'Fresh (> 5 days)', ja: '新鮮 (5日以上)' },
+  'Dọn tất cả': { en: 'Clear all', ja: 'すべて整理' },
+  'Không có nguyên liệu nào khớp bộ lọc hiện tại.': { en: 'No ingredients match the current filter.', ja: '条件に一致する食材がありません。' },
+  'Thêm nguyên liệu': { en: 'Add ingredient', ja: '食材を追加' },
+  'Tủ lạnh đang trống,': { en: 'Your fridge is empty,', ja: '冷蔵庫は空です、' },
+  'hãy thêm nguyên liệu đầu tiên': { en: 'add your first ingredient', ja: '最初の食材を追加しましょう' },
+  'Một chiếc tủ lạnh gọn gàng,': { en: 'A tidy fridge,', ja: 'きれいな冷蔵庫で、' },
+  'một bữa ăn ngon đang chờ bạn': { en: 'a delicious meal awaits you', ja: 'おいしい料理が待っています' },
+  'Hôm nay': { en: 'Today', ja: '今日' },
+  'Mèo Méo': { en: 'Meo Meo', ja: 'ミャオくん' },
+  'Chạm để đổi câu': { en: 'Tap for a tip', ja: 'タップで一言' },
+  'Meo! Hôm nay mình nấu món gì ngon đây?': { en: 'Meow! What delicious dish shall we cook today?', ja: 'ミャオ！今日は何を作ろうか？' },
+  'Meo! Tủ lạnh trống trơn rồi, thêm vài nguyên liệu để Mèo Méo trổ tài nào!': { en: 'Meow! Fridge is empty, add some ingredients so Meo Meo can help!', ja: 'ミャオ！冷蔵庫が空だよ。食材を追加してね！' },
+  'Mẹo Mèo Méo: Rau lá xanh bọc giấy thấm trước khi cất sẽ tươi lâu hơn đó meo!': { en: 'Meo Meo tip: Wrap leafy greens in paper towels to keep them fresh longer!', ja: 'ミャオくんの豆知識：葉物野菜はキッチンペーパーで包むと長持ちするよ！' },
+  'Meow~ Bấm vào từng ô thống kê phía trên để lọc nhanh đồ sắp hết hạn nhé!': { en: 'Meow~ Tap any stat card above to quickly filter expiring items!', ja: 'ミャオ〜 上のカードをタップすると期限近い食材を絞り込めるよ！' },
+  'Mèo Méo nhắc nhỏ: Đồ ăn thừa nên dùng hết trong vòng 2 ngày để giữ vị ngon nha!': { en: 'Meo Meo reminder: Finish leftovers within 2 days for best taste!', ja: 'ミャオくんメモ：残り物は2日以内に食べきろうね！' },
+  'Meo! Khi tủ còn ít nguyên liệu, mở Kho công thức để tham khảo thêm món mới nhé!': { en: 'Meow! Open All Recipes to explore new dishes anytime!', ja: 'ミャオ！レシピ一覧からいつでも新しい料理を探せるよ！' },
+  'Thêm một chút tươi ngon vào bếp nhà': { en: 'Add something fresh to your kitchen', ja: 'キッチンに新鮮な食材を追加' },
+  'Chọn nhanh món hay dùng': { en: 'Quick-add staples', ja: 'よく使う食材をクイック追加' },
+  'Tên nguyên liệu': { en: 'Ingredient name', ja: '食材名' },
+  'Gõ để chọn, ví dụ: Cà chua': { en: 'Type to select, e.g. Tomato', ja: '入力して選択（例：トマト）' },
+  'Số lượng': { en: 'Quantity', ja: '数量' },
+  'Đơn vị': { en: 'Unit', ja: '単位' },
+  'Hạn sử dụng': { en: 'Expiry date', ja: '消費期限' },
+  'Mẹo nhỏ': { en: 'Quick tip', ja: 'ヒント' },
+  'Ghi đúng hạn dùng để nhận gợi ý món phù hợp': { en: 'Accurate expiry dates give better recipe ideas', ja: '正確な期限で最適なレシピを提案します' },
+  'Thêm vào tủ lạnh': { en: 'Add to fridge', ja: '冷蔵庫に追加' },
+  'Sửa nguyên liệu': { en: 'Edit ingredient', ja: '食材を編集' },
+  'Xóa nguyên liệu': { en: 'Delete ingredient', ja: '食材を削除' },
+  'Lưu thay đổi': { en: 'Save changes', ja: '変更を保存' },
+  'Gợi ý món': { en: 'Recipe Ideas', ja: 'おすすめレシピ' },
+  'Nấu từ những gì bạn đang có': { en: 'Cook with what you already have', ja: '今ある食材で作れる料理' },
+  'Gợi ý dựa trên': { en: 'Suggested based on', ja: 'おすすめの基準' },
+  'Kho công thức': { en: 'All Recipes', ja: 'レシピ一覧' },
+  'Tất cả món ăn để tham khảo': { en: 'All recipes for reference', ja: 'すべての参考レシピ' },
+  'Tìm tên món hoặc nguyên liệu...': { en: 'Search dish or ingredient...', ja: '料理名や食材で検索...' },
+  'Tất cả': { en: 'All', ja: 'すべて' },
+  'Yêu thích': { en: 'Favorites', ja: 'お気に入り' },
+  'Bữa sáng': { en: 'Breakfast', ja: '朝食' },
+  'Bữa trưa': { en: 'Lunch', ja: '昼食' },
+  'Bữa tối': { en: 'Dinner', ja: '夕食' },
+  'Món canh': { en: 'Soups', ja: '汁物・スープ' },
+  'Món xào & rau': { en: 'Stir-fry & Veggies', ja: '炒め物・野菜' },
+  'Nấu nhanh': { en: 'Quick cook', ja: '時短レシピ' },
+  'Đủ nguyên liệu': { en: 'All ready', ja: '食材揃い' },
+  'Chưa có nguyên liệu': { en: 'Missing ingredients', ja: '食材なし' },
+  'Hay nấu giờ này': { en: 'Often cooked now', ja: 'よく作る時間' },
+  'Chi tiết món': { en: 'Recipe Details', ja: 'レシピ詳細' },
+  'TỪ TỦ LẠNH ĐẾN BÀN ĂN': { en: 'FROM FRIDGE TO TABLE', ja: '冷蔵庫から食卓へ' },
+  'Nguyên liệu': { en: 'Ingredients', ja: '材料' },
+  'Tên nguyên liệu': { en: 'Ingredient', ja: '食材名' },
+  'Cần dùng': { en: 'Needed', ja: '必要量' },
+  'Trong tủ': { en: 'In fridge', ja: '在庫' },
+  'Chưa có': { en: 'Missing', ja: 'なし' },
+  'Đủ': { en: 'Enough', ja: '十分' },
+  '+ Thêm vào danh sách đi chợ': { en: '+ Add to shopping list', ja: '+ 買い物リストに追加' },
+  '✓ Đã thêm vào Danh sách đi chợ': { en: '✓ Added to shopping list', ja: '✓ 買い物リストに追加済み' },
+  'Tìm nơi mua gần nhất': { en: 'Find nearby stores', ja: '近くのスーパーを探す' },
+  'Bắt đầu nấu': { en: 'Start cooking', ja: '料理を始める' },
+  'Hoàn tất nấu': { en: 'Finish cooking', ja: '料理完了' },
+  'Các bước thực hiện': { en: 'Cooking Steps', ja: '作り方' },
+  'Xem hướng dẫn trên YouTube': { en: 'Watch on YouTube', ja: 'YouTubeで見る' },
+  'Thực đơn tuần': { en: 'Weekly Meal Plan', ja: '今週の献立' },
+  'Thực đơn 7 ngày': { en: '7-Day Meal Plan', ja: '7日間の献立' },
+  'CN': { en: 'Sun', ja: '日' },
+  'T2': { en: 'Mon', ja: '月' },
+  'T3': { en: 'Tue', ja: '火' },
+  'T4': { en: 'Wed', ja: '水' },
+  'T5': { en: 'Thu', ja: '木' },
+  'T6': { en: 'Fri', ja: '金' },
+  'T7': { en: 'Sat', ja: '土' },
+  'Năng lượng của bạn:': { en: 'Your calories:', ja: '摂取カロリー：' },
+  'Chưa có món': { en: 'No dish yet', ja: '料理なし' },
+  'Theo ngày': { en: 'Daily', ja: '日別' },
+  'Xem cả tuần': { en: 'Full week', ja: '週間表示' },
+  'Giá sản phẩm mang tính chất tham khảo, có thể sai lệch một chút với nơi bạn sống.': { en: 'Prices are for reference only and may vary by location.', ja: '価格は参考値であり、地域によって異なる場合があります。' },
+  'Không có nguyên liệu nào cho lựa chọn này.': { en: 'No ingredients for this selection.', ja: 'この選択に該当する食材はありません。' },
+  'Lượng đang có sẽ hết hạn trước ngày nấu; mua gần ngày dùng.': { en: 'Current stock will expire before cooking; buy closer to use.', ja: '在庫は調理日前に期限切れになるため、直前に購入してください。' },
+  'Cần': { en: 'Need', ja: '必要' },
+  'Có sẵn': { en: 'Have', ja: '在庫' },
+  'Cần mua': { en: 'To buy', ja: '購入' },
+  'Tuần đạt mục tiêu!': { en: 'Goal achieved!', ja: '目標達成！' },
+  'Tuyệt vời! Bạn đã cứu trên 80% nguyên liệu': { en: 'Awesome! You saved over 80% of ingredients', ja: '素晴らしい！食材の80%以上を救いました' },
+  'Chuỗi giữ nguyên': { en: 'Streak maintained', ja: '連続記録キープ' },
+  'Dưới 3 lô hết hạn trong tuần, chuỗi không đổi': { en: 'Under 3 expiring batches this week, streak unchanged', ja: '今週の期限食材が3件未満のため記録は維持されます' },
+  'Cần cố gắng thêm': { en: 'Keep trying', ja: 'もう少し頑張ろう' },
+  'Tuần này dưới 80% nguyên liệu sắp hết hạn': { en: 'Under 80% of expiring ingredients used this week', ja: '今週は期限近い食材の消費が80%未満でした' },
+  'Chuỗi đang tạm dừng': { en: 'Streak paused', ja: '記録一時停止中' },
+  'Quay lại thêm & nấu ăn để tiếp tục chuỗi': { en: 'Add ingredients & cook to resume your streak', ja: '食材を追加して料理を再開しましょう' },
+  'Ít vận động': { en: 'Sedentary', ja: '運動少なめ' },
+  'Vận động nhẹ': { en: 'Lightly active', ja: '軽い運動' },
+  'Vận động vừa': { en: 'Moderately active', ja: '適度な運動' },
+  'Vận động nhiều': { en: 'Very active', ja: '活発な運動' },
+  'Rất năng động': { en: 'Extra active', ja: '非常に活発' },
+  'Ngồi nhiều': { en: 'Mostly sitting', ja: 'デスクワーク中心' },
+  '1–3 buổi/tuần': { en: '1–3 days/wk', ja: '週1〜3回' },
+  '3–5 buổi/tuần': { en: '3–5 days/wk', ja: '週3〜5回' },
+  '6–7 buổi/tuần': { en: '6–7 days/wk', ja: '週6〜7回' },
+  '2 lần/ngày': { en: '2x/day', ja: '1日2回' },
+  'Vận động nhẹ (1–3 buổi/tuần)': { en: 'Lightly active (1–3 days/wk)', ja: '軽い運動（週1〜3回）' },
+  'Vận động vừa (3–5 buổi/tuần)': { en: 'Moderately active (3–5 days/wk)', ja: '適度な運動（週3〜5回）' },
+  'Vận động nhiều (6–7 buổi/tuần)': { en: 'Very active (6–7 days/wk)', ja: '活発な運動（週6〜7回）' },
+  'Rất năng động (2 lần/ngày)': { en: 'Extra active (2x/day)', ja: '非常に活発（1日2回）' },
+  'Ít vận động (ngồi nhiều)': { en: 'Sedentary (mostly sitting)', ja: '運動少なめ（デスクワーク中心）' },
+  'Gram (g)': { en: 'Gram (g)', ja: 'グラム (g)' },
+  'Kilogram (kg)': { en: 'Kilogram (kg)', ja: 'キログラム (kg)' },
+  'Lít (l)': { en: 'Liter (l)', ja: 'リットル (l)' },
+  'Quả': { en: 'Piece', ja: '個' },
+  'Gói': { en: 'Pack', ja: '袋' },
+  'Hũ': { en: 'Jar', ja: '瓶' },
+  'Nhánh': { en: 'Sprig', ja: '本' },
+  'Củ': { en: 'Bulb', ja: '個' },
+  'Trái': { en: 'Fruit/Piece', ja: '個' },
+  'Miếng': { en: 'Slice', ja: '切れ' },
+  'Bó': { en: 'Bunch', ja: '束' },
+  'Phần': { en: 'Serving', ja: '人分' },
+  'Gợi ý cân bằng dinh dưỡng 7 ngày': { en: '7-day balanced nutrition plan', ja: '7日間の栄養バランス献立' },
+  'Tạo lại': { en: 'Regenerate', ja: '再作成' },
+  'Cập nhật đi chợ': { en: 'Sync shopping', ja: '買い物に反映' },
+  'Đã bỏ bữa': { en: 'Skipped', ja: 'スキップ済み' },
+  'Hoàn tác': { en: 'Undo', ja: '元に戻す' },
+  'Đổi món': { en: 'Swap dish', ja: '料理を変更' },
+  'Bỏ bữa': { en: 'Skip meal', ja: 'スキップ' },
+  'Sáng': { en: 'Breakfast', ja: '朝食' },
+  'Trưa': { en: 'Lunch', ja: '昼食' },
+  'Tối': { en: 'Dinner', ja: '夕食' },
+  'Đi chợ tuần': { en: 'Weekly Shopping', ja: '週間買い物' },
+  'Tổng kết tuần': { en: 'Weekly Summary', ja: '週間まとめ' },
+  'TUẦN ĐẦU': { en: 'FIRST WEEK', ja: '初週' },
+  'TUẦN XANH': { en: 'GREEN WEEK', ja: 'グリーン週' },
+  'TUẦN ĐỎ': { en: 'RED WEEK', ja: 'レッド週' },
+  'TUẦN NGHỈ': { en: 'REST WEEK', ja: 'お休み週' },
+  'TẠM DỪNG': { en: 'PAUSED', ja: '一時停止' },
+  'Chào mừng!': { en: 'Welcome!', ja: 'ようこそ！' },
+  'Thêm nguyên liệu và nấu ăn để bắt đầu chuỗi tuần xanh': { en: 'Add ingredients and cook to start your green streak', ja: '食材を追加して料理を始めよう' },
+  'Nguyên liệu cứu được': { en: 'Ingredients saved', ja: '救った食材' },
+  'Tiền tiết kiệm (ước tính)': { en: 'Money saved (est.)', ja: '節約額（推定）' },
+  'Chưa đủ dữ liệu': { en: 'Not enough data', ja: 'データ不足' },
+  'Cần có lô đến hạn trong tuần để tính %': { en: 'Needs expiring batches this week to calc %', ja: '計算には今週期限の食材が必要です' },
+  'Ước tính theo giá chợ tham khảo': { en: 'Estimated by market reference prices', ja: '参考市場価格に基づく推定' },
+  'Calo trung bình mỗi ngày (đã nấu)': { en: 'Avg daily calories (cooked)', ja: '1日の平均カロリー（調理分）' },
+  'Chưa có nhật ký nấu ăn trong tuần này': { en: 'No cooking logs this week yet', ja: '今週の調理記録はまだありません' },
+  'So với tuần trước': { en: 'Compared to last week', ja: '先週との比較' },
+  'Các tuần trước': { en: 'Past weeks', ja: '過去の週' },
+  'Số liệu tự khai báo (dựa trên dữ liệu do người dùng nhập, chưa được kiểm chứng).': { en: 'Self-reported figures based on user input.', ja: 'ユーザー入力に基づく参考値です。' },
+  'Hồ sơ của bạn': { en: 'Your Profile', ja: 'プロフィール' },
+  'Để MiauCook tính lượng calo phù hợp': { en: 'For MiauCook to calculate your calories', ja: 'MiauCookのカロリー計算用' },
+  'Đổi ảnh đại diện': { en: 'Change avatar', ja: 'アイコンを変更' },
+  'Dùng icon mèo mặc định': { en: 'Use default cat icon', ja: 'デフォルト猫に戻す' },
+  'Tuổi': { en: 'Age', ja: '年齢' },
+  'Giới tính': { en: 'Gender', ja: '性別' },
+  'Nữ': { en: 'Female', ja: '女性' },
+  'Nam': { en: 'Male', ja: '男性' },
+  'Chiều cao': { en: 'Height', ja: '身長' },
+  'Cân nặng': { en: 'Weight', ja: '体重' },
+  'Mức vận động': { en: 'Activity level', ja: '活動レベル' },
+  'Mục tiêu': { en: 'Goal', ja: '目標' },
+  'Giảm cân': { en: 'Lose weight', ja: '減量' },
+  'Giữ cân': { en: 'Maintain', ja: '維持' },
+  'Tăng cân': { en: 'Gain weight', ja: '増量' },
+  'Số người ăn mặc định theo bữa': { en: 'Default servings per meal', ja: '食事ごとのデフォルト人数' },
+  'Khi nấu cho nhiều người, hệ thống chia đều phần ăn để tính đúng kcal cho riêng bạn.': { en: 'When cooking for multiple people, calories are divided evenly for your portion.', ja: '複数人分を作る場合、1人あたりのカロリーを自動で計算します。' },
+  'XEM TRƯỚC': { en: 'PREVIEW', ja: 'プレビュー' },
+  'Mục tiêu calo mỗi ngày của bạn': { en: 'Your daily calorie target', ja: '1日の目標カロリー' },
+  'Lưu hồ sơ': { en: 'Save profile', ja: 'プロフィールを保存' },
+  'Đi ăn ngoài': { en: 'Eat out', ja: '外食する' },
+  'Nấu ăn ở nhà': { en: 'Cook at home', ja: 'おうちで作る' },
+  'Ở lại app': { en: 'Stay in app', ja: 'アプリに残る' },
+  'Thoát app': { en: 'Exit app', ja: 'アプリを閉じる' },
+  'Hôm nay bạn chọn nấu ăn ở nhà hay đi ăn ngoài?': { en: 'Will you cook at home or eat out today?', ja: '今日はおうちで作りますか？外食にしますか？' },
+  'Chúc bạn có một bữa ăn ngon miệng!': { en: 'Enjoy your meal!', ja: 'おいしく召し上がれ！' },
+  'Hẹn gặp lại bạn ở bữa tiếp theo trên MiauCook nhé.': { en: 'See you at your next meal on MiauCook!', ja: '次の食事でまたお会いしましょう！' },
+  'Cài đặt ứng dụng': { en: 'App Settings', ja: 'アプリ設定' },
+  'Tùy chỉnh ngôn ngữ, nhạc nền và thông báo': { en: 'Customize language, music & notifications', ja: '言語・BGM・通知をカスタマイズ' },
+  'Ngôn ngữ hiển thị': { en: 'Display Language', ja: '表示言語' },
+  'Nhạc nền & Âm thanh': { en: 'Background Music & Sound', ja: 'BGM・効果音' },
+  'Bật nhạc nền': { en: 'Background music', ja: 'BGMを再生' },
+  'Âm thanh khi ấn': { en: 'Tap sound effects', ja: 'タップ効果音' },
+  'Chọn nhạc gợi ý': { en: 'Music presets', ja: 'おすすめBGM' },
+  'Link YouTube / ID bài nhạc': { en: 'YouTube Link / Video ID', ja: 'YouTubeリンク / 動画ID' },
+  'Đổi bài': { en: 'Apply', ja: '変更' },
+  'Thông báo & Lời nhắn': { en: 'Notifications & Custom Message', ja: '通知・カスタムメッセージ' },
+  'Bật nhắc nhở hạn dùng': { en: 'Enable expiry reminders', ja: '期限通知を有効にする' },
+  'Báo trước (ngày)': { en: 'Days before', ja: '何日前に通知' },
+  'Giờ (0-23)': { en: 'Hour (0-23)', ja: '時 (0-23)' },
+  'Phút (0-59)': { en: 'Minute (0-59)', ja: '分 (0-59)' },
+  'Tiêu đề thông báo': { en: 'Notification title', ja: '通知タイトル' },
+  'Lời nhắn tùy chỉnh (dùng {name})': { en: 'Custom message (use {name})', ja: 'カスタムメッセージ ({name}で食材名)' },
+  'Gửi thử thông báo': { en: 'Test notification', ja: 'テスト通知を送る' },
+  'Lưu cài đặt': { en: 'Save settings', ja: '設定を保存' },
+  'Tìm mua nguyên liệu': { en: 'Find stores nearby', ja: '近くの店を探す' },
+  'Nhạc nền MiauCook': { en: 'MiauCook Theme', ja: 'MiauCook テーマ' },
+  'Lofi Chill Bếp Ấm': { en: 'Warm Kitchen Lofi', ja: 'ほっこりキッチン Lofi' },
+  'Piano Nhẹ Nhàng': { en: 'Gentle Piano', ja: 'やさしいピアノ' },
+  'Chọn bài nhạc nền': { en: 'Choose background track', ja: 'BGMを選択' },
+  'Âm lượng nhạc nền': { en: 'Background volume', ja: 'BGM音量' },
+  'Ước tính tham khảo, không phải tư vấn y tế. Dữ liệu chỉ lưu trên máy bạn.': { en: 'Reference estimate only, not medical advice. Data stays on your device.', ja: '参考値であり医療助言ではありません。データは端末内にのみ保存されます。' },
+  'Mở bản đồ siêu thị': { en: 'Open store map', ja: 'スーパー地図を開く' },
+  'Tìm siêu thị gần bạn có đủ món cần mua': { en: 'Find nearby stores with your missing items', ja: '不足食材が揃う近くの店を探す' },
+  'Đã mua thì thêm vào tủ': { en: 'Add purchased items to fridge', ja: '購入済みを冷蔵庫に追加' },
+  'Chưa bật vị trí — bấm cửa hàng để tìm trên Maps.': { en: 'Location off — tap a store to search on Maps.', ja: '位置情報オフ — 店をタップして地図で検索' },
+  'Chợ dân sinh': { en: 'Local market', ja: 'ローカル市場' },
+  'Siêu thị tổng hợp': { en: 'Supermarket', ja: '総合スーパー' },
+  'Thay thế:': { en: 'Substitutes:', ja: '代用食材：' },
+  'Cách làm': { en: 'Instructions', ja: '作り方' },
+  'Trời mát mẻ': { en: 'Cool weather', ja: '涼しい天気' },
+  'Trời nắng': { en: 'Sunny', ja: '晴れ' },
+  'Trời mưa': { en: 'Rainy', ja: '雨' },
+  'Trời lạnh': { en: 'Cold', ja: '寒い' },
+  'Trời nóng': { en: 'Hot', ja: '暑い' },
+  'Trời ẩm': { en: 'Humid', ja: '蒸し暑い' },
+  'Đang tải thời tiết...': { en: 'Loading weather...', ja: '天気を取得中...' },
+  'Đóng': { en: 'Close', ja: '閉じる' },
+  'Hủy': { en: 'Cancel', ja: 'キャンセル' },
+  'Tài khoản & Đồng bộ': { en: 'Account & Sync', ja: 'アカウント・同期' },
+  'Đăng nhập để lưu tủ lạnh, hồ sơ & thực đơn sang thiết bị khác': { en: 'Sign in to sync your fridge, profile & meal plan across devices', ja: 'ログインして冷蔵庫・プロフィール・献立を別端末と同期' },
+  'Chế độ Khách (lưu trên máy)': { en: 'Guest Mode (saved locally)', ja: 'ゲストモード（端末内保存）' },
+  'Đăng nhập bên dưới để sao lưu tủ lạnh, hồ sơ & thực đơn sang thiết bị khác.': { en: 'Sign in below to back up your fridge, profile & meal plan to the cloud.', ja: '下からログインして冷蔵庫・プロフィール・献立をクラウドに保存できます。' },
+  'Tiếp tục với Google': { en: 'Continue with Google', ja: 'Googleで続ける' },
+  'hoặc dùng Email': { en: 'or use Email', ja: 'またはメールで' },
+  'Đăng nhập': { en: 'Sign in', ja: 'ログイン' },
+  'Đăng ký': { en: 'Sign up', ja: '新規登録' },
+  'Mật khẩu': { en: 'Password', ja: 'パスワード' },
+  'Tối thiểu 6 ký tự': { en: 'At least 6 characters', ja: '6文字以上' },
+  'Đăng nhập bằng Email': { en: 'Sign in with Email', ja: 'メールでログイン' },
+  'Tạo tài khoản bằng Email': { en: 'Create account with Email', ja: 'メールでアカウント作成' },
+  'Đồng bộ ngay': { en: 'Sync now', ja: '今すぐ同期' },
+  'Đăng xuất': { en: 'Sign out', ja: 'ログアウト' },
+  'Món chính': { en: 'Main dish', ja: '主菜' },
+  'Món mặn': { en: 'Savory dish', ja: 'おかず' },
+  'Món rau': { en: 'Veggie dish', ja: '野菜料理' },
+  'Món xào': { en: 'Stir-fry', ja: '炒め物' },
+  'Món ăn kèm': { en: 'Side dish', ja: '副菜' },
+  'Đồ ăn thừa': { en: 'Leftover', ja: '残り物' },
+  // 78 nguyên liệu
+  'Rau ngót': { en: 'Katuk leaves', ja: 'アマメシバ' },
+  'Thịt nạc': { en: 'Lean pork', ja: '豚赤身肉' },
+  'Hành tím': { en: 'Shallot', ja: 'エシャロット' },
+  'Tỏi': { en: 'Garlic', ja: 'ニンニク' },
+  'Thịt ba chỉ': { en: 'Pork belly', ja: '豚バラ肉' },
+  'Trứng cút': { en: 'Quail eggs', ja: 'うずらの卵' },
+  'Hành lá': { en: 'Scallion', ja: '長ねぎ' },
+  'Ớt sừng': { en: 'Chili pepper', ja: '唐辛子' },
+  'Rau cải thìa': { en: 'Bok choy', ja: 'チンゲンサイ' },
+  'Thịt heo băm': { en: 'Ground pork', ja: '豚ひき肉' },
+  'Gừng': { en: 'Ginger', ja: '生姜' },
+  'Rau muống': { en: 'Water spinach', ja: '空芯菜' },
+  'Dưa leo': { en: 'Cucumber', ja: 'きゅうり' },
+  'Cà rốt': { en: 'Carrot', ja: 'にんじん' },
+  'Cá thu tươi': { en: 'Fresh mackerel', ja: 'サバ' },
+  'Thơm (Dứa)': { en: 'Pineapple', ja: 'パイナップル' },
+  'Cá bông lau': { en: 'Basa fish', ja: 'バサ魚' },
+  'Giá đỗ': { en: 'Bean sprouts', ja: 'もやし' },
+  'Cà chua': { en: 'Tomato', ja: 'トマト' },
+  'Bạc hà (Dọc mùng)': { en: 'Elephant ear stalk', ja: 'ハスイモの茎' },
+  'Ngò om': { en: 'Rice paddy herb', ja: 'コメナズナ' },
+  'Bún tươi': { en: 'Fresh rice vermicelli', ja: '生米麺（ブン）' },
+  'Cà pháo': { en: 'Thai eggplant', ja: '小なす' },
+  'Chanh': { en: 'Lime', ja: 'ライム' },
+  'Trứng vịt/Trứng gà': { en: 'Eggs', ja: '卵' },
+  'Trứng gà': { en: 'Chicken eggs', ja: '鶏卵' },
+  'Nước dừa': { en: 'Coconut water', ja: 'ココナッツウォーター' },
+  'Tôm tươi': { en: 'Fresh shrimp', ja: '生エビ' },
+  'Rau mồng tơi': { en: 'Malabar spinach', ja: 'ツルムラサキ' },
+  'Ngò rí': { en: 'Cilantro', ja: 'パクチー' },
+  'Cá điêu hồng': { en: 'Red tilapia', ja: 'イズミダイ' },
+  'Thịt bò': { en: 'Beef', ja: '牛肉' },
+  'Bông cải trắng': { en: 'Cauliflower', ja: 'カリフラワー' },
+  'Bông cải xanh': { en: 'Broccoli', ja: 'ブロッコリー' },
+  'Nấm rơm': { en: 'Straw mushrooms', ja: 'フクロタケ' },
+  'Bí đỏ': { en: 'Pumpkin', ja: 'かぼちゃ' },
+  'Nấm tuyết khô': { en: 'Dried snow fungus', ja: '白キクラゲ' },
+  'Sườn heo': { en: 'Pork ribs', ja: '豚スペアリブ' },
+  'Khoai tây': { en: 'Potato', ja: 'じゃがいも' },
+  'Đậu hũ': { en: 'Tofu', ja: '豆腐' },
+  'Đậu phụ': { en: 'Tofu', ja: '豆腐' },
+  'Nấm đùi gà': { en: 'King oyster mushroom', ja: 'エリンギ' },
+  'Đậu đũa': { en: 'Yardlong beans', ja: 'ささげ豆' },
+  'Rong biển khô': { en: 'Dried seaweed', ja: '乾燥わかめ' },
+  'Thịt gà': { en: 'Chicken', ja: '鶏肉' },
+  'Lá chanh': { en: 'Kaffir lime leaves', ja: 'こぶみかんの葉' },
+  'Sả': { en: 'Lemongrass', ja: 'レモングラス' },
+  'Hành tây': { en: 'Onion', ja: '玉ねぎ' },
+  'Rau răm': { en: 'Vietnamese coriander', ja: 'タデ' },
+  'Rau húng lủi': { en: 'Mint', ja: 'ミント' },
+  'Chân giò heo': { en: 'Pork hock', ja: '豚足' },
+  'Măng': { en: 'Bamboo shoots', ja: 'たけのこ' },
+  'Cá nục': { en: 'Scad fish', ja: 'ムロアジ' },
+  'Mía cây': { en: 'Sugarcane', ja: 'サトウキビ' },
+  'Bí đao': { en: 'Winter melon', ja: '冬瓜' },
+  'Rau dền': { en: 'Amaranth greens', ja: 'ヒユナ' },
+  'Vè mực': { en: 'Squid fins', ja: 'イカの耳' },
+  'Khoai lang': { en: 'Sweet potato', ja: 'さつまいも' },
+  'Giò sống': { en: 'Pork paste', ja: '豚すり身' },
+  'Đậu phộng rang': { en: 'Roasted peanuts', ja: '煎りピーナッツ' },
+  'Đậu bắp': { en: 'Okra', ja: 'オクラ' },
+  'Đùi gà': { en: 'Chicken drumsticks', ja: '鶏もも肉' },
+  'Ớt chuông': { en: 'Bell pepper', ja: 'パプリカ' },
+  'Nấm đông cô': { en: 'Shiitake mushroom', ja: 'しいたけ' },
+  'Xúc xích': { en: 'Sausage', ja: 'ソーセージ' },
+  'Rong biển cuộn cơm': { en: 'Nori sheets', ja: '焼き海苔' },
+  'Mì ăn liền': { en: 'Instant noodles', ja: 'インスタント麺' },
+  'Sữa chua': { en: 'Yogurt', ja: 'ヨーグルト' },
+  'Cà tím': { en: 'Eggplant', ja: 'なす' },
+  'Nước cốt dừa đóng hộp': { en: 'Canned coconut milk', ja: 'ココナッツミルク缶' },
+  'Sữa tươi không đường': { en: 'Unsweetened milk', ja: '無糖牛乳' },
+  'Bánh mì': { en: 'Bread', ja: 'パン' },
+  'Bò viên': { en: 'Beef balls', ja: '牛肉団子' },
+  'Bắp cải': { en: 'Cabbage', ja: 'キャベツ' },
+  'Nấm kim châm': { en: 'Enoki mushroom', ja: 'えのき茸' },
+  'Thịt hộp': { en: 'Canned meat', ja: 'ランチョンミート' },
+  'Cá mòi đóng hộp': { en: 'Canned sardines', ja: 'イワシ缶' },
+  'Lạp xưởng': { en: 'Chinese sausage', ja: '腸詰め' },
+  'Kimchi đóng hộp': { en: 'Canned kimchi', ja: 'キムチ缶' },
+  'Gạo tẻ': { en: 'Jasmine rice', ja: '白米' },
+  'Cá hồi': { en: 'Salmon', ja: 'サーモン' },
+  // 53 món ăn
+  'Canh rau ngót nấu thịt nạc': { en: 'Katuk Leaf & Lean Pork Soup', ja: 'アマメシバと豚赤身のスープ' },
+  'Thịt ba chỉ kho trứng cút': { en: 'Braised Pork Belly with Quail Eggs', ja: '豚バラとうずら卵の角煮' },
+  'Canh rau cải thìa thịt bằm': { en: 'Bok Choy & Ground Pork Soup', ja: 'チンゲンサイと豚ひき肉のスープ' },
+  'Rau muống xào tỏi': { en: 'Stir-fried Water Spinach with Garlic', ja: '空芯菜のニンニク炒め' },
+  'Dưa leo muối chua ngọt': { en: 'Sweet & Sour Pickled Cucumber', ja: 'きゅうりの甘酢漬け' },
+  'Cá thu kho thơm': { en: 'Braised Mackerel with Pineapple', ja: 'サバとパイナップルの煮込み' },
+  'Canh chua cá bông lau': { en: 'Sweet & Sour Basa Fish Soup', ja: 'バサ魚の酸辣スープ' },
+  'Cà pháo muối xổi': { en: 'Quick Pickled Thai Eggplant', ja: '小なすの浅漬け' },
+  'Thịt kho tàu': { en: 'Vietnamese Caramelized Pork', ja: 'ベトナム風豚の角煮' },
+  'Canh mồng tơi nấu tôm': { en: 'Malabar Spinach & Shrimp Soup', ja: 'ツルムラサキとエビのスープ' },
+  'Cá điêu hồng chiên giòn': { en: 'Crispy Fried Red Tilapia', ja: 'イズミダイのカリカリ揚げ' },
+  'Bông cải xào thịt bò': { en: 'Stir-fried Broccoli & Beef', ja: 'ブロッコリーと牛肉の炒め物' },
+  'Trứng hấp nấm rơm thịt băm': { en: 'Steamed Eggs with Mushrooms & Pork', ja: 'ひき肉ときのこの茶碗蒸し風' },
+  'Canh bí đỏ nấu tôm': { en: 'Pumpkin & Shrimp Soup', ja: 'かぼちゃとエビのスープ' },
+  'Thịt kho tiêu': { en: 'Pepper Caramelized Pork', ja: '豚肉の黒胡椒煮' },
+  'Canh sườn nấu khoai tây cà rốt': { en: 'Pork Rib, Potato & Carrot Soup', ja: 'スペアリブとじゃがいも人参スープ' },
+  'Cải thìa xào dầu hào': { en: 'Bok Choy in Oyster Sauce', ja: 'チンゲンサイのオイスターソース炒め' },
+  'Đậu hũ non sốt cà chua': { en: 'Silken Tofu in Tomato Sauce', ja: '絹ごし豆腐のトマトソース' },
+  'Nấm đùi gà xào rau củ': { en: 'Stir-fried King Oyster Mushrooms & Veggies', ja: 'エリンギと野菜の炒め物' },
+  'Canh rong biển đậu hũ': { en: 'Seaweed & Tofu Soup', ja: 'わかめと豆腐のスープ' },
+  'Gà hấp lá chanh': { en: 'Steamed Chicken with Lime Leaves', ja: '鶏肉のこぶみかんの葉蒸し' },
+  'Gỏi gà rau răm': { en: 'Shredded Chicken Salad', ja: '蒸し鶏のベトナム風サラダ' },
+  'Giò heo hầm măng': { en: 'Braised Pork Hock with Bamboo Shoots', ja: '豚足とたけのこの煮込み' },
+  'Rau muống luộc': { en: 'Boiled Water Spinach', ja: '茹で空芯菜' },
+  'Trứng chiên': { en: 'Pan-fried Omelette', ja: '卵焼き' },
+  'Cá nục kho cà chua': { en: 'Braised Scad Fish in Tomato Sauce', ja: 'ムロアジのトマト煮込み' },
+  'Gà hấp hành': { en: 'Steamed Chicken with Scallions', ja: '鶏肉のねぎ蒸し' },
+  'Canh bí đao nấu tôm': { en: 'Winter Melon & Shrimp Soup', ja: '冬瓜とエビのスープ' },
+  'Thịt nạc kho rim': { en: 'Caramelized Lean Pork', ja: '豚赤身の甘辛煮' },
+  'Canh rau dền nấu tôm': { en: 'Amaranth Greens & Shrimp Soup', ja: 'ヒユナとエビのスープ' },
+  'Đậu hũ chiên sả': { en: 'Crispy Lemongrass Tofu', ja: 'レモングラス風味の揚げ豆腐' },
+  'Tôm chiên sả': { en: 'Crispy Lemongrass Shrimp', ja: 'エビのレモングラス揚げ' },
+  'Trứng luộc': { en: 'Boiled Eggs', ja: 'ゆで卵' },
+  'Thịt heo quay chảo': { en: 'Pan-roasted Crispy Pork', ja: 'フライパン焼きチャーシュー' },
+  'Vè mực nướng sa tế': { en: 'Grilled Satay Squid Fins', ja: 'イカのサテ焼き' },
+  'Cá nục chiên nước mắm': { en: 'Crispy Scad with Fish Sauce', ja: 'ムロアジのヌクマム揚げ' },
+  'Trứng chiên thịt bằm': { en: 'Ground Pork Omelette', ja: '豚ひき肉入り卵焼き' },
+  'Bò xào khoai tây': { en: 'Stir-fried Beef with Potatoes', ja: '牛肉とじゃがいもの炒め物' },
+  'Bắp cải cuộn thịt': { en: 'Stuffed Cabbage Rolls', ja: 'ロールキャベツ' },
+  'Mực nhồi thịt': { en: 'Pork-stuffed Squid', ja: 'イカ飯風肉詰め' },
+  'Tôm rim thịt': { en: 'Caramelized Shrimp & Pork', ja: 'エビと豚肉の甘辛煮' },
+  'Đậu phụ tẩm hành': { en: 'Fried Tofu with Scallion Sauce', ja: '揚げ豆腐のねぎダレ' },
+  'Canh chua cá nục': { en: 'Sweet & Sour Scad Fish Soup', ja: 'ムロアジの酸味スープ' },
+  'Gà chiên mắm tỏi': { en: 'Garlic Fish Sauce Fried Chicken', ja: '鶏肉のニンニクヌクマム揚げ' },
+  'Cơm trộn Hàn Quốc chay': { en: 'Vegetarian Bibimbap', ja: '精進ビビンバ' },
+  'Kimbap': { en: 'Korean Kimbap', ja: 'キンパ' },
+  'Canh cà chua trứng mây': { en: 'Tomato Egg Drop Soup', ja: 'トマトとふわふわ卵のスープ' },
+  'Sườn xào chua ngọt': { en: 'Sweet & Sour Pork Ribs', ja: '酢豚風スペアリブ' },
+  'Thịt bò xào giá đỗ': { en: 'Stir-fried Beef with Bean Sprouts', ja: '牛肉ともやし炒め' },
+  'Canh sườn hầm bí đỏ': { en: 'Pork Rib & Pumpkin Soup', ja: 'スペアリブとかぼちゃのスープ' },
+  'Đậu hũ nhồi thịt sốt cà chua': { en: 'Pork-stuffed Tofu in Tomato Sauce', ja: '肉詰め豆腐のトマト煮' },
+  'Tôm xào bông cải xanh': { en: 'Stir-fried Shrimp with Broccoli', ja: 'エビとブロッコリー炒め' },
+  'Canh thịt bò nấu cà chua': { en: 'Beef & Tomato Soup', ja: '牛肉とトマトのスープ' }
+};
+
+const UNIT_TRANS = {
+  quả: { en: 'pcs', ja: '個' },
+  củ: { en: 'bulb', ja: '個' },
+  tép: { en: 'cloves', ja: '片' },
+  con: { en: 'pcs', ja: '匹' },
+  bó: { en: 'bunch', ja: '束' },
+  bắp: { en: 'head', ja: '株' },
+  gói: { en: 'pack', ja: '袋' },
+  hũ: { en: 'jar', ja: '瓶' },
+  nhánh: { en: 'sprig', ja: '本' },
+  trái: { en: 'pcs', ja: '個' },
+  miếng: { en: 'slice', ja: '切れ' },
+  phần: { en: 'serving', ja: '人分' },
+  cây: { en: 'stalk', ja: '本' },
+  hộp: { en: 'box', ja: '箱' },
+  lon: { en: 'can', ja: '缶' },
+  ổ: { en: 'loaf', ja: '本' },
+  chiếc: { en: 'pcs', ja: '個' },
+  cái: { en: 'pcs', ja: '個' },
+  viên: { en: 'pcs', ja: '個' },
+  bông: { en: 'head', ja: '株' },
+  khúc: { en: 'cut', ja: '切れ' }
+};
+
+const PHRASES_LOWER = new Map(
+  Object.entries(PHRASES).map(([k, v]) => [k.toLowerCase(), v])
+);
+
+const REVERSE_TO_VI = new Map();
+for (const [viKey, trans] of Object.entries(PHRASES)) {
+  if (trans.en) REVERSE_TO_VI.set(trans.en.toLowerCase(), viKey);
+  if (trans.ja) REVERSE_TO_VI.set(trans.ja.toLowerCase(), viKey);
+}
+
+function trName(name, lang) {
+  const clean = String(name || '').trim();
+  if (!clean || lang === 'vi') return clean;
+  if (PHRASES[clean]?.[lang]) return PHRASES[clean][lang];
+  const lower = PHRASES_LOWER.get(clean.toLowerCase());
+  if (lower?.[lang]) return lower[lang];
+  return clean;
+}
+
+function trList(csv, lang) {
+  return String(csv || '')
+    .split(',')
+    .map(part => trName(part, lang))
+    .join(', ');
+}
+
+const PATTERN_RULES = [
+  {
+    re: /^Còn (\d+) ngày$/,
+    en: m => `${m[1]} days left`,
+    ja: m => `あと${m[1]}日`
+  },
+  {
+    re: /^Quá hạn (\d+) ngày$/,
+    en: m => `${m[1]}d overdue`,
+    ja: m => `${m[1]}日超過`
+  },
+  {
+    re: /^(\d+) nguyên liệu · (\d+) sắp hết hạn(?: · (\d+) quá hạn)?$/,
+    en: m => `${m[1]} items · ${m[2]} expiring soon${m[3] ? ` · ${m[3]} expired` : ''}`,
+    ja: m => `食材${m[1]}件 · まもなく期限${m[2]}件${m[3] ? ` · 期限切れ${m[3]}件` : ''}`
+  },
+  {
+    re: /^GỢI Ý (\d+)$/,
+    en: m => `IDEA ${m[1]}`,
+    ja: m => `おすすめ ${m[1]}`
+  },
+  {
+    re: /^GỢI Ý (BỮA \S+)$/,
+    en: m => `MEAL IDEA · ${m[1]}`,
+    ja: () => '今日の食事おすすめ'
+  },
+  {
+    re: /^(\d+)\/(\d+) lô cứu được · Tiết kiệm (.+)$/,
+    en: m => `${m[1]}/${m[2]} batches saved · Saved ${m[3]}`,
+    ja: m => `救った食材 ${m[1]}/${m[2]}件 · 節約 ${m[3]}`
+  },
+  {
+    re: /^(.+) kcal\/ngày$/,
+    en: m => `${m[1]} kcal/day`,
+    ja: m => `${m[1]} kcal/日`
+  },
+  {
+    re: /^(Bữa sáng|Bữa trưa|Bữa tối)\s*·\s*(.+)$/,
+    en: m => `${m[1] === 'Bữa sáng' ? 'Breakfast' : m[1] === 'Bữa trưa' ? 'Lunch' : 'Dinner'} · ${m[2]}`,
+    ja: m => `${m[1] === 'Bữa sáng' ? '朝食' : m[1] === 'Bữa trưa' ? '昼食' : '夕食'} · ${m[2]}`
+  },
+  {
+    re: /^(Trời mát mẻ|Trời nắng|Trời mưa|Trời lạnh|Trời nóng|Trời ẩm)\s*·\s*(.+)$/,
+    en: m => `${trName(m[1], 'en')} · ${m[2]}`,
+    ja: m => `${trName(m[1], 'ja')} · ${m[2]}`
+  },
+  {
+    re: /^Cần mua\s+(\d+)\s+món:\s*(.+?)(\s*\(\+\d+\s+món\))?$/,
+    en: m => `Buy ${m[1]} items: ${trList(m[2], 'en')}${m[3] ? m[3].replace('món', 'more') : ''}`,
+    ja: m => `${m[1]}品を購入：${trList(m[2], 'ja')}${m[3] ? m[3].replace('món', '品') : ''}`
+  },
+  {
+    re: /^(\d+)\s+phút\s*·\s*Phần bạn:\s*(.+?)\s*\(cả món\s+(.+?)\)\s*·\s*(Dễ|Trung bình|Khó)$/i,
+    en: m => {
+      const diff = m[4] === 'Dễ' ? 'Easy' : m[4] === 'Trung bình' ? 'Medium' : 'Hard';
+      return `${m[1]} min · Your share: ${m[2]} (total ${m[3]}) · ${diff}`;
+    },
+    ja: m => {
+      const diff = m[4] === 'Dễ' ? '簡単' : m[4] === 'Trung bình' ? '普通' : '難しい';
+      return `${m[1]}分 · あなたの分: ${m[2]} (全体 ${m[3]}) · ${diff}`;
+    }
+  },
+  {
+    re: /^(\d+)\s+người$/,
+    en: m => `${m[1]} ${Number(m[1]) > 1 ? 'people' : 'person'}`,
+    ja: m => `${m[1]}人`
+  },
+  {
+    re: /^Gia vị:\s*(.+)$/,
+    en: m => `Seasonings: ${m[1]}`,
+    ja: m => `調味料：${m[1]}`
+  },
+  {
+    re: /^Mẹo:\s*(.+)$/,
+    en: m => `Tip: ${m[1]}`,
+    ja: m => `コツ：${m[1]}`
+  },
+  {
+    re: /^Bước (\d+):\s*(.+)$/,
+    en: m => `Step ${m[1]}: ${m[2]}`,
+    ja: m => `ステップ ${m[1]}：${m[2]}`
+  },
+  {
+    re: /^([^\(]+\([^)]+\)(?:,\s*[^\(]+\([^)]+\))*)$/,
+    en: m => m[1].split(',').map(seg => {
+      const p = seg.trim().match(/^(.+?)\s*\(([^)]+)\)$/);
+      return p ? `${trName(p[1], 'en')} (${p[2]})` : seg.trim();
+    }).join(', '),
+    ja: m => m[1].split(',').map(seg => {
+      const p = seg.trim().match(/^(.+?)\s*\(([^)]+)\)$/);
+      return p ? `${trName(p[1], 'ja')} (${p[2]})` : seg.trim();
+    }).join(', ')
+  },
+  {
+    re: /^\/\s*mục tiêu\s+(.+)$/i,
+    en: m => `/ target ${m[1]}`,
+    ja: m => `/ 目標 ${m[1]}`
+  },
+  {
+    re: /^Mục tiêu\s+(.+)$/,
+    en: m => `Target ${m[1]}`,
+    ja: m => `目標 ${m[1]}`
+  },
+  {
+    re: /^(\d+)\s+phút\s*·\s*Nấu\s+(\d+)\s+người\s*·\s*Phần bạn:\s*(.+)$/,
+    en: m => `${m[1]} min · ${m[2]} servings · Your share: ${m[3]}`,
+    ja: m => `${m[1]}分 · ${m[2]}人分 · あなたの分: ${m[3]}`
+  },
+  {
+    re: /^(\d+)\s+phút\s*·\s*(\d+)\s+kcal\/người$/,
+    en: m => `${m[1]} min · ${m[2]} kcal/person`,
+    ja: m => `${m[1]}分 · ${m[2]} kcal/人`
+  },
+  {
+    re: /^Ăn kèm:\s*(.+?)\s*\(([^/]+)\/người\s*·\s*cơm tính cứng\s*(\d+)\s*kcal\)$/,
+    en: m => `Side: ${trName(m[1], 'en')} (${m[2]}/person · rice ${m[3]} kcal)`,
+    ja: m => `付け合わせ：${trName(m[1], 'ja')} (${m[2]}/人 · ご飯固定 ${m[3]} kcal)`
+  },
+  {
+    re: /^Cần mua (\d+) món(.*)$/,
+    en: m => `Buy ${m[1]} items${m[2].replace('· ước tính', '· est.')}`,
+    ja: m => `${m[1]}品を購入${m[2].replace('· ước tính', '· 推定')}`
+  },
+  {
+    re: /^Chuỗi (\d+) tuần liên tiếp$/,
+    en: m => `${m[1]}-week streak`,
+    ja: m => `${m[1]}週間連続達成`
+  },
+  {
+    re: /^Đã bảo lưu chuỗi \((\d+) tuần\)$/,
+    en: m => `Streak saved (${m[1]} weeks)`,
+    ja: m => `記録を保護しました（${m[1]}週）`
+  },
+  {
+    re: /^Thấp hơn mục tiêu (.+) kcal$/,
+    en: m => `${m[1]} kcal below target`,
+    ja: m => `目標より ${m[1]} kcal 下回っています`
+  },
+  {
+    re: /^Cao hơn mục tiêu (.+) kcal$/,
+    en: m => `${m[1]} kcal above target`,
+    ja: m => `目標より ${m[1]} kcal 上回っています`
+  },
+  {
+    re: /^(\d+)\/(\d+) lô · Tiết kiệm (.+)$/,
+    en: m => `${m[1]}/${m[2]} batches · Saved ${m[3]}`,
+    ja: m => `${m[1]}/${m[2]}件 · 節約 ${m[3]}`
+  },
+  {
+    re: /^Chuỗi (\d+) tuần$/,
+    en: m => `${m[1]}-week streak`,
+    ja: m => `${m[1]}週連続`
+  },
+  {
+    re: /^TDEE:\s*(.+?)\s*·\s*(Giảm cân|Giữ cân|Tăng cân)$/,
+    en: m => `TDEE: ${m[1]} · ${trName(m[2], 'en')}`,
+    ja: m => `TDEE: ${m[1]} · ${trName(m[2], 'ja')}`
+  },
+  {
+    re: /^(\d+) phút · (\d+) người ăn(.*)$/,
+    en: m => `${m[1]} min · ${m[2]} servings${m[3].replace('Phần bạn:', 'Your share:').replace('/người', '/person')}`,
+    ja: m => `${m[1]}分 · ${m[2]}人分${m[3].replace('Phần bạn:', 'あなたの分:').replace('/người', '/人')}`
+  },
+  {
+    re: /^Có (\d+)\/(\d+) nguyên liệu$/,
+    en: m => `${m[1]}/${m[2]} ingredients`,
+    ja: m => `食材 ${m[1]}/${m[2]}`
+  },
+  {
+    re: /^Đủ (\d+)\/(\d+) món$/,
+    en: m => `${m[1]}/${m[2]} ready`,
+    ja: m => `${m[1]}/${m[2]} 揃い`
+  },
+  {
+    re: /^(\d+) công thức để tham khảo$/,
+    en: m => `${m[1]} recipes available`,
+    ja: m => `全${m[1]}品のレシピ`
+  },
+  {
+    re: /^Hiển thị (\d+)\/(\d+) công thức$/,
+    en: m => `Showing ${m[1]}/${m[2]} recipes`,
+    ja: m => `${m[1]}/${m[2]}件を表示中`
+  },
+  {
+    re: /^Đến giờ (Bữa sáng|Bữa trưa|Bữa tối) rồi!$/,
+    en: m => `It's ${m[1] === 'Bữa sáng' ? 'Breakfast' : m[1] === 'Bữa trưa' ? 'Lunch' : 'Dinner'} time!`,
+    ja: m => `${m[1] === 'Bữa sáng' ? '朝ごはん' : m[1] === 'Bữa trưa' ? '昼ごはん' : '夜ごはん'}の時間だよ！`
+  },
+  {
+    re: /^Meo! Có (\d+) món quá hạn rồi, nhớ dọn tủ cho thơm tho nha!$/,
+    en: m => `Meow! ${m[1]} expired items found, let's tidy up the fridge!`,
+    ja: m => `ミャオ！期限切れが${m[1]}件あるよ、冷蔵庫を整理しよう！`
+  },
+  {
+    re: /^Meow~ Có (\d+) món sắp hết hạn, nấu sớm cho đỡ lãng phí nhé!$/,
+    en: m => `Meow~ ${m[1]} items expiring soon, cook them to avoid waste!`,
+    ja: m => `ミャオ〜 まもなく期限の食材が${m[1]}件あるよ、早めに使おう！`
+  },
+  {
+    re: /^Tủ đang có (\d+) nguyên liệu tươi ngon, cùng vào bếp với Mèo Méo nhé!$/,
+    en: m => `${m[1]} fresh ingredients in your fridge, let's cook with Meo Meo!`,
+    ja: m => `冷蔵庫に${m[1]}件の新鮮な食材があるよ、ミャオくんと料理しよう！`
+  },
+  {
+    re: /^Đến giờ (bữa sáng|bữa trưa|bữa tối) rồi meo! Hay thử làm "(.+)" xem sao\?$/,
+    en: m => `Time for ${m[1] === 'bữa sáng' ? 'breakfast' : m[1] === 'bữa trưa' ? 'lunch' : 'dinner'}! Try "${trName(m[2], 'en')}"?`,
+    ja: m => `そろそろ食事の時間だよ！「${trName(m[2], 'ja')}」を作ってみない？`
+  },
+  {
+    re: /^Dùng (.+) sắp hết hạn$/,
+    en: m => `Uses expiring ${trName(m[1], 'en')}`,
+    ja: m => `期限近い${trName(m[1], 'ja')}を活用`
+  },
+  {
+    re: /^Hợp (bữa sáng|bữa trưa|bữa tối)$/,
+    en: m => `Great for ${m[1] === 'bữa sáng' ? 'breakfast' : m[1] === 'bữa trưa' ? 'lunch' : 'dinner'}`,
+    ja: m => `${m[1] === 'bữa sáng' ? '朝食' : m[1] === 'bữa trưa' ? '昼食' : '夕食'}にぴったり`
+  },
+  {
+    re: /^Có sẵn \((\d+)%\): (.+)$/,
+    en: m => `In fridge (${m[1]}%): ${trList(m[2], 'en')}`,
+    ja: m => `在庫あり (${m[1]}%): ${trList(m[2], 'ja')}`
+  },
+  {
+    re: /^Cần thêm: (.+)$/,
+    en: m => `Need: ${trList(m[1], 'en')}`,
+    ja: m => `不足: ${trList(m[1], 'ja')}`
+  },
+  {
+    re: /^Nguyên liệu: (.+)$/,
+    en: m => `Ingredients: ${trList(m[1], 'en')}`,
+    ja: m => `材料: ${trList(m[1], 'ja')}`
+  },
+  {
+    re: /^([\d.,]+)\s+(quả|củ|tép|con|bắp|bó|gói|hũ|nhánh|trái|miếng|phần|cây|hộp|lon|ổ|chiếc|cái|viên|bông|khúc)(.*)$/i,
+    en: m => {
+      const u = UNIT_TRANS[m[2].toLowerCase()]?.en || m[2];
+      const tail = m[3].replace('· Đồ ăn thừa', '· Leftover').replace('· Thừa', '· Leftover');
+      return `${m[1]} ${u}${tail}`;
+    },
+    ja: m => {
+      const u = UNIT_TRANS[m[2].toLowerCase()]?.ja || m[2];
+      const tail = m[3].replace('· Đồ ăn thừa', '· 残り物').replace('· Thừa', '· 残り物');
+      return `${m[1]} ${u}${tail}`;
+    }
+  },
+  {
+    re: /^([\d.,]+\s*(?:g|kg|ml|l))\s*·\s*(Đồ ăn thừa|Thừa)$/i,
+    en: m => `${m[1]} · Leftover`,
+    ja: m => `${m[1]} · 残り物`
+  },
+  {
+    re: /^Thiếu (.+)$/,
+    en: m => `Need ${m[1]}`,
+    ja: m => `不足 ${m[1]}`
+  },
+  {
+    re: /^Nguyên liệu còn thiếu \((\d+)\)$/,
+    en: m => `Missing ingredients (${m[1]})`,
+    ja: m => `不足している食材 (${m[1]})`
+  }
+];
+
+export function getLanguage() {
+  try {
+    if (typeof localStorage === 'undefined') return 'vi';
+    const v = localStorage.getItem(LANG_STORAGE_KEY);
+    return SUPPORTED_LANGUAGES.includes(v) ? v : 'vi';
+  } catch {
+    return 'vi';
+  }
+}
+
+export function setLanguage(lang) {
+  const safe = SUPPORTED_LANGUAGES.includes(lang) ? lang : 'vi';
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(LANG_STORAGE_KEY, safe);
+    }
+  } catch {}
+  return safe;
+}
+
+export function t(key, lang = getLanguage()) {
+  const pack = DICT[lang] || DICT.vi;
+  return pack[key] || DICT.vi[key] || key;
+}
+
+function translateString(original, lang) {
+  if (!original || lang === 'vi') return original;
+  const leading = original.match(/^\s*/)?.[0] || '';
+  const trailing = original.match(/\s*$/)?.[0] || '';
+  const trimmed = original.trim();
+  if (!trimmed) return original;
+
+  if (PHRASES[trimmed]?.[lang]) {
+    return `${leading}${PHRASES[trimmed][lang]}${trailing}`;
+  }
+  const lowerHit = PHRASES_LOWER.get(trimmed.toLowerCase());
+  if (lowerHit?.[lang]) {
+    return `${leading}${lowerHit[lang]}${trailing}`;
+  }
+
+  for (const rule of PATTERN_RULES) {
+    const match = trimmed.match(rule.re);
+    if (match && typeof rule[lang] === 'function') {
+      return `${leading}${rule[lang](match)}${trailing}`;
+    }
+  }
+
+  // Hỗ trợ chuỗi món ghép dạng "Món A + Món B" trong Thực đơn tuần
+  if (trimmed.includes(' + ')) {
+    const parts = trimmed.split(' + ').map(p => trName(p, lang));
+    const joined = parts.join(' + ');
+    if (joined !== trimmed) return `${leading}${joined}${trailing}`;
+  }
+  return original;
+}
+
+function translateElementSubtree(rootEl, lang) {
+  if (!rootEl || typeof document === 'undefined' || typeof NodeFilter === 'undefined') return;
+  const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    const parentTag = node.parentElement?.tagName;
+    if (parentTag === 'SCRIPT' || parentTag === 'STYLE') continue;
+    const curVal = node.nodeValue || '';
+    if (!curVal.trim()) continue;
+
+    if (!originalTextMap.has(node)) {
+      const trimmedCur = curVal.trim();
+      const canonical = REVERSE_TO_VI.get(trimmedCur.toLowerCase());
+      originalTextMap.set(node, canonical ? curVal.replace(trimmedCur, canonical) : curVal);
+    } else {
+      const trimmedCur = curVal.trim();
+      const canonical = REVERSE_TO_VI.get(trimmedCur.toLowerCase());
+      if (canonical) {
+        originalTextMap.set(node, curVal.replace(trimmedCur, canonical));
+      } else if (PHRASES[trimmedCur] || PHRASES_LOWER.has(trimmedCur.toLowerCase())) {
+        originalTextMap.set(node, curVal);
+      }
+    }
+    const orig = originalTextMap.get(node);
+    const nextVal = lang === 'vi' ? orig : translateString(orig, lang);
+    if (node.nodeValue !== nextVal) {
+      node.nodeValue = nextVal;
+    }
+  }
+
+  rootEl.querySelectorAll('[placeholder], [title], [aria-label]').forEach(el => {
+    if (!originalAttrMap.has(el)) {
+      originalAttrMap.set(el, {
+        placeholder: el.getAttribute('placeholder'),
+        title: el.getAttribute('title'),
+        'aria-label': el.getAttribute('aria-label')
+      });
+    }
+    const origAttrs = originalAttrMap.get(el);
+    ['placeholder', 'title', 'aria-label'].forEach(attr => {
+      if (!origAttrs[attr]) return;
+      const nextAttr = lang === 'vi' ? origAttrs[attr] : translateString(origAttrs[attr], lang);
+      if (el.getAttribute(attr) !== nextAttr) {
+        el.setAttribute(attr, nextAttr);
+      }
+    });
+  });
+}
+
+export function applyLanguageToDOM(lang = getLanguage()) {
+  if (typeof document === 'undefined') return;
+  const safe = SUPPORTED_LANGUAGES.includes(lang) ? lang : 'vi';
+  document.documentElement.lang = safe;
+
+  isApplyingI18n = true;
+  try {
+    translateElementSubtree(document.body, safe);
+  } finally {
+    isApplyingI18n = false;
+  }
+}
+
+export function startI18nObserver() {
+  if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
+  if (i18nObserver) return;
+  const root = document.querySelector('.mobile-container') || document.body;
+  if (!root) return;
+
+  i18nObserver = new MutationObserver(() => {
+    if (isApplyingI18n) return;
+    const lang = getLanguage();
+    if (lang === 'vi') return;
+    applyLanguageToDOM(lang);
+  });
+
+  i18nObserver.observe(root, {
+    childList: true,
+    subtree: true
+  });
+}

@@ -1,5 +1,14 @@
 {
   "projects": {
     "default": "smartbep-seapp-2026"
+  },
+  "targets": {
+    "smartbep-seapp-2026": {
+      "hosting": {
+        "miaucook": [
+          "miaucook"
+        ]
+      }
+    }
   }
 }

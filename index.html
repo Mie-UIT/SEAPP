@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
   <title>MiauCook - Bếp nhà - Ăn ngon, bớt lãng phí</title>
 
   <link rel="manifest" href="./public/manifest.json">
@@ -132,6 +132,13 @@
           </div>
 
           <div class="header-actions-group">
+            <button type="button" id="btn-bgm-toggle" class="settings-icon-btn bgm-btn is-on" aria-label="Bật hoặc tắt nhạc nền" title="Nhạc nền MiauCook">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18V5l12-2v13"/>
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="18" cy="16" r="3"/>
+              </svg>
+            </button>
             <button type="button" id="btn-open-account" class="settings-icon-btn" aria-label="Tài khoản và đồng bộ" title="Đăng nhập / Đồng bộ">
               <svg width="21" height="21" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M18 10H16.74C15.88 7.09 13.19 5 10 5C6.13 5 3 8.13 3 12C3 15.87 6.13 19 10 19H18C20.21 19 22 17.21 22 15C22 12.79 20.21 11 18 11V10Z" stroke="#2E7D32" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
@@ -245,7 +252,7 @@
               <circle cx="11" cy="11" r="7"/>
               <line x1="20" y1="20" x2="16.65" y2="16.65"/>
             </svg>
-            <input type="search" id="fridge-search-input" class="fridge-search-input" placeholder="Tìm nhanh nguyên liệu trong tủ..." autocomplete="off" />
+            <input type="search" id="fridge-search-input" class="fridge-search-input" placeholder="Tìm nhanh nguyên liệu trong tủ..." autocomplete="off" enterkeyhint="search" />
           </div>
 
           <div id="ingredient-list"></div>
@@ -355,7 +362,7 @@
           <div class="form-group">
             <label class="form-label">Tên nguyên liệu</label>
             <div class="autocomplete-wrapper">
-              <input id="add-name" type="text" class="input-control" placeholder="Gõ để chọn, ví dụ: Cà chua" autocomplete="off" required>
+              <input id="add-name" type="text" class="input-control" placeholder="Gõ để chọn, ví dụ: Cà chua" autocomplete="off" enterkeyhint="done" required>
               <button type="button" id="add-name-arrow" class="autocomplete-arrow" aria-label="Mở danh sách nguyên liệu">▼</button>
               <div id="add-name-list" class="autocomplete-list"></div>
             </div>
@@ -366,7 +373,7 @@
             <div class="form-group" style="flex: 1;">
               <label class="form-label">Số lượng</label>
               <div class="amount-stepper-wrapper">
-                <input id="add-amount" type="number" step="any" min="0.01" class="input-control" placeholder="0" required>
+                <input id="add-amount" type="number" step="any" min="0.01" class="input-control" placeholder="0" enterkeyhint="done" required>
                 <div class="amount-stepper-controls">
                   <button type="button" id="add-amount-up" class="amount-step-btn" aria-label="Tăng số lượng">▲</button>
                   <button type="button" id="add-amount-down" class="amount-step-btn" aria-label="Giảm số lượng">▼</button>
@@ -429,7 +436,7 @@
           <div class="form-group">
             <label class="form-label">Tên nguyên liệu</label>
             <div class="autocomplete-wrapper">
-              <input type="text" id="edit-name" class="input-control" autocomplete="off" required>
+              <input type="text" id="edit-name" class="input-control" autocomplete="off" enterkeyhint="done" required>
               <button type="button" id="edit-name-arrow" class="autocomplete-arrow" aria-label="Mở danh sách nguyên liệu">▼</button>
               <div id="edit-name-list" class="autocomplete-list"></div>
             </div>
@@ -438,7 +445,7 @@
           <div style="display: flex; gap: 10px;">
             <div class="form-group" style="flex: 1;">
               <label class="form-label">Số lượng</label>
-              <input id="edit-amount" type="number" step="any" min="0.01" class="input-control" required>
+              <input id="edit-amount" type="number" step="any" min="0.01" class="input-control" enterkeyhint="done" required>
             </div>
             <div class="form-group" style="flex: 1;">
               <label class="form-label">Đơn vị</label>
@@ -575,7 +582,7 @@
               <circle cx="11" cy="11" r="7"/>
               <line x1="20" y1="20" x2="16.65" y2="16.65"/>
             </svg>
-            <input type="search" id="all-recipes-search" class="all-recipes-search-input" placeholder="Tìm tên món hoặc nguyên liệu..." autocomplete="off" />
+            <input type="search" id="all-recipes-search" class="all-recipes-search-input" placeholder="Tìm tên món hoặc nguyên liệu..." autocomplete="off" enterkeyhint="search" />
           </div>
 
           <div class="all-recipes-filter-row" id="all-recipes-filters">
@@ -775,6 +782,12 @@
               <path d="M15 18L9 12L15 6" stroke="#2E7D32" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </button>
+          <button type="button" id="btn-open-app-settings" class="settings-icon-btn" aria-label="Cài đặt ứng dụng" title="Cài đặt ứng dụng">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </button>
         </div>
 
         <div class="profile-avatar-section">
@@ -801,7 +814,7 @@
           <div class="profile-grid-2">
             <div class="profile-field">
               <label for="prof-age">Tuổi</label>
-              <input type="number" id="prof-age" inputmode="numeric" placeholder="Ví dụ: 28" />
+              <input type="number" id="prof-age" inputmode="numeric" placeholder="Ví dụ: 28" enterkeyhint="done" />
             </div>
 
             <div class="profile-field">
@@ -827,12 +840,12 @@
           <div class="profile-grid-2">
             <div class="profile-field">
               <label for="prof-height">Chiều cao</label>
-              <input type="number" id="prof-height" inputmode="decimal" placeholder="Ví dụ: 165cm" />
+              <input type="number" id="prof-height" inputmode="decimal" placeholder="Ví dụ: 165cm" enterkeyhint="done" />
             </div>
 
             <div class="profile-field">
               <label for="prof-weight">Cân nặng</label>
-              <input type="number" id="prof-weight" inputmode="decimal" placeholder="Ví dụ: 60kg" />
+              <input type="number" id="prof-weight" inputmode="decimal" placeholder="Ví dụ: 60kg" enterkeyhint="done" />
             </div>
           </div>
 
@@ -1168,6 +1181,115 @@
 
   </div>
 
+  <!-- Modal Cài đặt ứng dụng (Ngôn ngữ, Nhạc nền, Thông báo) -->
+  <div id="app-settings-modal" class="map-modal-backdrop" aria-hidden="true">
+    <div class="map-modal-card app-settings-modal-card">
+      <div class="map-modal-header">
+        <div>
+          <h3 data-i18n="settings_title">Cài đặt ứng dụng</h3>
+          <p>Tùy chỉnh ngôn ngữ, nhạc nền và thông báo</p>
+        </div>
+        <button type="button" id="app-settings-close" class="btn-close-modal" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="app-settings-body">
+        <div class="app-set-section">
+          <label class="app-set-title" data-i18n="settings_lang">Ngôn ngữ hiển thị</label>
+          <div class="lang-pills-row" id="app-lang-pills">
+            <button type="button" class="lang-pill active" data-lang="vi">Tiếng Việt</button>
+            <button type="button" class="lang-pill" data-lang="en">English</button>
+            <button type="button" class="lang-pill" data-lang="ja">日本語</button>
+          </div>
+        </div>
+
+        <div class="app-set-section">
+          <label class="app-set-title" data-i18n="settings_music">Nhạc nền &amp; Âm thanh</label>
+
+          <label class="app-toggle-row" for="app-set-bgm-enabled">
+            <span class="app-toggle-label" data-i18n="settings_bgm_on">Bật nhạc nền</span>
+            <span class="app-switch">
+              <input type="checkbox" id="app-set-bgm-enabled" />
+              <span class="app-switch-slider"></span>
+            </span>
+          </label>
+
+          <label class="app-toggle-row" for="app-set-sfx-enabled">
+            <span class="app-toggle-label" data-i18n="settings_sfx_on">Âm thanh khi ấn</span>
+            <span class="app-switch">
+              <input type="checkbox" id="app-set-sfx-enabled" />
+              <span class="app-switch-slider"></span>
+            </span>
+          </label>
+
+          <div class="app-set-field" style="margin-top: 10px;">
+            <label class="form-label" data-i18n="settings_bgm_pick">Chọn bài nhạc nền</label>
+            <div class="bgm-track-list" id="app-bgm-track-list">
+              <button type="button" class="bgm-track-btn active" data-vid="QAUoVdGDplM">
+                <span class="bgm-track-icon">♪</span>
+                <span class="bgm-track-name">Nhạc nền MiauCook</span>
+              </button>
+              <button type="button" class="bgm-track-btn" data-vid="jfKfPfyJRdk">
+                <span class="bgm-track-icon">♪</span>
+                <span class="bgm-track-name">Lofi Chill Bếp Ấm</span>
+              </button>
+              <button type="button" class="bgm-track-btn" data-vid="5qap5aO4i9A">
+                <span class="bgm-track-icon">♪</span>
+                <span class="bgm-track-name">Piano Nhẹ Nhàng</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="app-set-field" style="margin-bottom: 0;">
+            <div class="app-vol-header">
+              <label class="form-label" for="app-set-bgm-volume" style="margin: 0;" data-i18n="settings_bgm_vol">Âm lượng nhạc nền</label>
+              <span id="app-set-bgm-vol-val" class="app-vol-badge">28%</span>
+            </div>
+            <input type="range" id="app-set-bgm-volume" min="0" max="100" value="28" class="app-set-range" />
+          </div>
+        </div>
+
+        <div class="app-set-section">
+          <label class="app-set-title" data-i18n="settings_notif">Thông báo &amp; Lời nhắn</label>
+          <label class="app-toggle-row" for="app-set-notif-enabled" style="margin-bottom: 10px;">
+            <span class="app-toggle-label" data-i18n="settings_notif_on">Bật nhắc nhở hạn dùng</span>
+            <span class="app-switch">
+              <input type="checkbox" id="app-set-notif-enabled" />
+              <span class="app-switch-slider"></span>
+            </span>
+          </label>
+          <div class="app-set-grid-3">
+            <div>
+              <label class="form-label" for="app-set-notif-days" data-i18n="settings_notif_days">Báo trước (ngày)</label>
+              <input type="number" id="app-set-notif-days" min="0" max="14" class="input-control" enterkeyhint="done" />
+            </div>
+            <div>
+              <label class="form-label" for="app-set-notif-hour" data-i18n="settings_notif_hour">Giờ (0-23)</label>
+              <input type="number" id="app-set-notif-hour" min="0" max="23" class="input-control" enterkeyhint="done" />
+            </div>
+            <div>
+              <label class="form-label" for="app-set-notif-minute" data-i18n="settings_notif_min">Phút (0-59)</label>
+              <input type="number" id="app-set-notif-minute" min="0" max="59" class="input-control" enterkeyhint="done" />
+            </div>
+          </div>
+          <div class="app-set-field">
+            <label class="form-label" for="app-set-notif-title" data-i18n="settings_notif_title">Tiêu đề thông báo</label>
+            <input type="text" id="app-set-notif-title" class="input-control" placeholder="MiauCook nhắc hạn dùng" enterkeyhint="done" />
+          </div>
+          <div class="app-set-field">
+            <label class="form-label" for="app-set-notif-msg" data-i18n="settings_notif_msg">Lời nhắn tùy chỉnh (dùng {name})</label>
+            <input type="text" id="app-set-notif-msg" class="input-control" placeholder="Mèo Méo nhắc nè: {name} sắp hết hạn rồi!" enterkeyhint="done" />
+          </div>
+          <button type="button" id="app-set-notif-test" class="btn-meal-tool app-test-notif-btn" data-i18n="settings_notif_test">Gửi thử thông báo</button>
+        </div>
+      </div>
+
+      <button type="button" id="app-settings-save" class="btn-submit" style="margin-top: 10px;" data-i18n="settings_save">Lưu cài đặt</button>
+    </div>
+  </div>
+
+  <!-- Khung phát nhạc nền YouTube ẩn -->
+  <div id="yt-bgm-player" class="yt-bgm-hidden" aria-hidden="true"></div>
+
   <!-- Script điều khiển màn hình SPA và hiệu ứng active cho nav -->
   <script>
     window.showScreen = function (id) {
@@ -1186,7 +1308,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./public/ServiceWorker.js').catch(console.error);
+        navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(console.error);
       });
     }
   </script>

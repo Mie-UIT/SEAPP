@@ -27,7 +27,10 @@ export const DEFAULT_USER_SETTINGS = {
     reminders: {
         enabled: true,
         days_before: 2,
-        hour: 8
+        hour: 8,
+        minute: 0,
+        custom_title: '',
+        custom_message: ''
     }
 };
 
@@ -77,7 +80,10 @@ function normalizeSettings(raw = {}) {
         reminders: {
             enabled: rawReminders.enabled !== undefined ? Boolean(rawReminders.enabled) : defaults.reminders.enabled,
             days_before: Math.round(clampNumber(rawReminders.days_before, 0, 14, defaults.reminders.days_before)),
-            hour: Math.round(clampNumber(rawReminders.hour, 0, 23, defaults.reminders.hour))
+            hour: Math.round(clampNumber(rawReminders.hour, 0, 23, defaults.reminders.hour)),
+            minute: Math.round(clampNumber(rawReminders.minute, 0, 59, defaults.reminders.minute)),
+            custom_title: typeof rawReminders.custom_title === 'string' ? rawReminders.custom_title.trim().slice(0, 80) : '',
+            custom_message: typeof rawReminders.custom_message === 'string' ? rawReminders.custom_message.trim().slice(0, 220) : ''
         }
     };
 }

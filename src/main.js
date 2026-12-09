@@ -8,11 +8,12 @@ import {
     listFridgeItems,
     HALF_STEP_UNITS
 } from './services/fridgeService.js';
-import { getUserSettings } from './services/userSettingsService.js';
+import { getUserSettings, updateUserSettings } from './services/userSettingsService.js';
 import {
     getOrCreateDeviceId,
     syncExpiryReminders,
-    requestExpiryNotificationPermission
+    requestExpiryNotificationPermission,
+    showLocalPopupNotification
 } from './services/notificationService.js';
 import {
     DEFAULT_ALL_UNITS,
@@ -40,9 +41,28 @@ import {
 } from './ui/recipeUI.js';
 import { setupInstallBanner } from './ui/installBannerUI.js';
 import {
+    initBgmPlayer,
+    toggleBgm,
+    ensureBgmStartedOnGesture,
+    playTapSound,
+    playTabSound,
+    playMiauSound,
+    isBgmEnabled,
+    setBgmEnabled,
+    isSfxEnabled,
+    setSfxEnabled,
+    getBgmVideoId,
+    setBgmVideoId,
+    getBgmVolume,
+    setBgmVolume,
+    BGM_PRESETS
+} from './services/soundService.js';
+import { getLanguage, setLanguage, applyLanguageToDOM, startI18nObserver } from './services/i18nService.js';
+import {
     renderMealPlan,
     bindMealPlanEvents,
-    ensureMealPlanState
+    ensureMealPlanState,
+    skipTodayMealSlotInPlan
 } from './ui/mealPlanUI.js';
 import {
     renderShoppingList,
@@ -373,8 +393,83 @@ function refreshFridgeAndNotifications() {
     scheduleCloudSync();
 }
 
+function setupMobileKeyboardUX() {
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        const active = document.activeElement;
+        if (!active || active.tagName !== 'INPUT') return;
+        const type = String(active.type || 'text').toLowerCase();
+        if (['button', 'submit', 'reset', 'checkbox', 'radio'].includes(type)) return;
+
+        e.preventDefault();
+        document.querySelectorAll('.autocomplete-list.open').forEach(el => el.classList.remove('open'));
+        active.blur();
+    });
+
+    document.addEventListener('pointerdown', e => {
+        const active = document.activeElement;
+        if (!active || !['INPUT', 'TEXTAREA'].includes(active.tagName)) return;
+        if (e.target.closest('input, textarea, .autocomplete-list, .amount-stepper-controls')) return;
+        active.blur();
+    }, { passive: true });
+
+    if (window.visualViewport) {
+        const baselineHeight = window.innerHeight;
+        const syncKeyboardState = () => {
+            const diff = Math.max(window.innerHeight, baselineHeight) - window.visualViewport.height;
+            const activeTag = document.activeElement?.tagName;
+            const isInputFocused = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
+            document.body.classList.toggle('keyboard-open', isInputFocused && diff > 140);
+        };
+        window.visualViewport.addEventListener('resize', syncKeyboardState);
+        document.addEventListener('focusout', () => {
+            setTimeout(() => {
+                if (!['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+                    document.body.classList.remove('keyboard-open');
+                }
+            }, 60);
+        });
+    }
+}
+
 function bindEvents() {
+    setupMobileKeyboardUX();
+
+    document.addEventListener('pointerdown', () => {
+        ensureBgmStartedOnGesture();
+    }, { passive: true });
+
+    const bgmBtn = $('btn-bgm-toggle');
+    const syncBgmBtnUI = (enabled) => {
+        if (!bgmBtn) return;
+        bgmBtn.classList.toggle('is-on', enabled);
+        bgmBtn.classList.toggle('is-off', !enabled);
+        bgmBtn.title = enabled ? 'Nhạc nền: Đang bật (bấm để tắt)' : 'Nhạc nền: Đang tắt (bấm để bật)';
+    };
+    initBgmPlayer('yt-bgm-player', syncBgmBtnUI);
+    if (bgmBtn) {
+        bgmBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const enabled = toggleBgm();
+            syncBgmBtnUI(enabled);
+            playTapSound();
+        });
+    }
+
     document.addEventListener('click', e => {
+        ensureBgmStartedOnGesture();
+        if (e.target.closest('.bottom-nav .nav-item')) {
+            playTabSound();
+        } else if (e.target.closest('#miau-companion')) {
+            playMiauSound();
+        } else if (
+            e.target.closest(
+                '.stat-card, .ingredient-tile, .ingredient-card, .recipe-list-card, .dash-summary-widget, .summary-card, .all-recipes-filter-chip, .fridge-group-header, .quick-add-chip, .btn-fav-recipe, .btn-clear-expired, .goal-pill, .prof-serving-btn, .meal-choice-btn, .meal-slot-card, .shopping-item, .settings-icon-btn, button'
+            )
+        ) {
+            playTapSound();
+        }
+
         const favBtn = e.target.closest('.btn-fav-recipe[data-fav-id]');
         if (favBtn) {
             e.stopPropagation();
@@ -526,7 +621,10 @@ function bindEvents() {
             listEl: $('add-name-list'),
             arrowEl: $('add-name-arrow'),
             getCatalog: () => state.catalog,
-            onSelect: () => onAddNameInput(state)
+            onSelect: () => {
+                onAddNameInput(state);
+                if (addNameInput) addNameInput.blur();
+            }
         });
     }
 
@@ -555,7 +653,10 @@ function bindEvents() {
             listEl: $('edit-name-list'),
             arrowEl: $('edit-name-arrow'),
             getCatalog: () => state.catalog,
-            onSelect: () => onEditNameInput(state)
+            onSelect: () => {
+                onEditNameInput(state);
+                if (editNameInput) editNameInput.blur();
+            }
         });
     }
 
@@ -596,10 +697,16 @@ function bindEvents() {
 
     // Khi Thêm / Sửa / Xóa xong -> cập nhật lại Dashboard & đồng bộ lịch nhắc lên Push Server
     const addForm = $('add-form');
-    if (addForm) addForm.addEventListener('submit', e => onAddSubmit(e, state, refreshFridgeAndNotifications));
+    if (addForm) addForm.addEventListener('submit', e => {
+        if (document.activeElement?.blur) document.activeElement.blur();
+        onAddSubmit(e, state, refreshFridgeAndNotifications);
+    });
 
     const editForm = $('edit-form');
-    if (editForm) editForm.addEventListener('submit', e => onEditSubmit(e, state, refreshFridgeAndNotifications));
+    if (editForm) editForm.addEventListener('submit', e => {
+        if (document.activeElement?.blur) document.activeElement.blur();
+        onEditSubmit(e, state, refreshFridgeAndNotifications);
+    });
 
     const btnDelete = $('btn-delete');
     if (btnDelete) btnDelete.addEventListener('click', () => onDelete(state, refreshFridgeAndNotifications));
@@ -654,8 +761,10 @@ function bindEvents() {
     });
 
     $('btn-meal-eat-out')?.addEventListener('click', () => {
+        const slotCtx = getCurrentSlotContext();
         setTodayMealChoice('eat_out');
         markMealSlotCooked();
+        skipTodayMealSlotInPlan(state, slotCtx.slot);
         renderDashboard(state);
         if ($('meal-choice-title')) $('meal-choice-title').textContent = 'Chúc bạn có một bữa ăn ngon miệng!';
         if ($('meal-choice-desc')) $('meal-choice-desc').textContent = 'Hẹn gặp lại bạn ở bữa tiếp theo trên MiauCook nhé.';
@@ -686,6 +795,137 @@ function bindEvents() {
     $('btn-open-settings')?.addEventListener('click', () => {
         const activeScreen = document.querySelector('.screen.active')?.id || 'dashboard-screen';
         openProfileScreen(activeScreen);
+    });
+
+    const appSettingsModal = $('app-settings-modal');
+    const openAppSettingsModal = () => {
+        if (!appSettingsModal) return;
+        const curLang = getLanguage();
+        document.querySelectorAll('#app-lang-pills .lang-pill').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.lang === curLang);
+        });
+
+        const curVid = getBgmVideoId();
+        document.querySelectorAll('#app-bgm-track-list .bgm-track-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.vid === curVid);
+        });
+
+        if ($('app-set-bgm-enabled')) $('app-set-bgm-enabled').checked = isBgmEnabled();
+        if ($('app-set-sfx-enabled')) $('app-set-sfx-enabled').checked = isSfxEnabled();
+        const vol = getBgmVolume();
+        const volRange = $('app-set-bgm-volume');
+        if (volRange) {
+            volRange.value = String(vol);
+            volRange.style.setProperty('--vol-pct', `${vol}%`);
+        }
+        if ($('app-set-bgm-vol-val')) $('app-set-bgm-vol-val').textContent = `${vol}%`;
+
+        const userSettings = getUserSettings();
+        const rem = userSettings.reminders || {};
+        if ($('app-set-notif-enabled')) $('app-set-notif-enabled').checked = rem.enabled !== false;
+        if ($('app-set-notif-days')) $('app-set-notif-days').value = String(rem.days_before ?? 2);
+        if ($('app-set-notif-hour')) $('app-set-notif-hour').value = String(rem.hour ?? 8);
+        if ($('app-set-notif-minute')) $('app-set-notif-minute').value = String(rem.minute ?? 0);
+        if ($('app-set-notif-title')) $('app-set-notif-title').value = rem.custom_title || '';
+        if ($('app-set-notif-msg')) $('app-set-notif-msg').value = rem.custom_message || '';
+
+        appSettingsModal.classList.add('open');
+        appSettingsModal.setAttribute('aria-hidden', 'false');
+    };
+    const closeAppSettingsModal = () => {
+        if (!appSettingsModal) return;
+        appSettingsModal.classList.remove('open');
+        appSettingsModal.setAttribute('aria-hidden', 'true');
+    };
+
+    $('btn-open-app-settings')?.addEventListener('click', openAppSettingsModal);
+    $('app-settings-close')?.addEventListener('click', closeAppSettingsModal);
+    appSettingsModal?.addEventListener('click', e => {
+        if (e.target === appSettingsModal) closeAppSettingsModal();
+    });
+
+    $('app-lang-pills')?.addEventListener('click', e => {
+        const pill = e.target.closest('.lang-pill');
+        if (!pill) return;
+        const lang = setLanguage(pill.dataset.lang || 'vi');
+        document.querySelectorAll('#app-lang-pills .lang-pill').forEach(btn => {
+            btn.classList.toggle('active', btn === pill);
+        });
+        applyLanguageToDOM(lang);
+    });
+
+    $('app-bgm-track-list')?.addEventListener('click', e => {
+        const trackBtn = e.target.closest('.bgm-track-btn');
+        if (!trackBtn) return;
+        const vid = trackBtn.dataset.vid;
+        if (!vid) return;
+        setBgmVideoId(vid);
+        document.querySelectorAll('#app-bgm-track-list .bgm-track-btn').forEach(btn => {
+            btn.classList.toggle('active', btn === trackBtn);
+        });
+        if ($('app-set-bgm-enabled')?.checked) {
+            setBgmEnabled(true);
+            ensureBgmStartedOnGesture();
+        }
+    });
+
+    $('app-set-bgm-volume')?.addEventListener('input', e => {
+        const vol = setBgmVolume(e.target.value);
+        e.target.style.setProperty('--vol-pct', `${vol}%`);
+        if ($('app-set-bgm-vol-val')) $('app-set-bgm-vol-val').textContent = `${vol}%`;
+    });
+
+    $('app-set-bgm-enabled')?.addEventListener('change', e => {
+        const on = Boolean(e.target.checked);
+        setBgmEnabled(on);
+        if (on) {
+            ensureBgmStartedOnGesture();
+        } else {
+            setBgmEnabled(true);
+            toggleBgm();
+        }
+        syncBgmBtnUI(on);
+    });
+
+    $('app-set-sfx-enabled')?.addEventListener('change', e => {
+        setSfxEnabled(Boolean(e.target.checked));
+    });
+
+    $('app-set-notif-test')?.addEventListener('click', async () => {
+        await requestExpiryNotificationPermission();
+        const customTitle = $('app-set-notif-title')?.value?.trim() || 'MiauCook nhắc hạn dùng';
+        const customMsg = $('app-set-notif-msg')?.value?.trim() || 'Mèo Méo nhắc nè: {name} sắp hết hạn rồi, nấu ngay nha!';
+        const ok = await showLocalPopupNotification({
+            title: customTitle.replace(/\{name\}/gi, 'Thịt ba chỉ'),
+            body: customMsg.replace(/\{name\}/gi, 'Thịt ba chỉ'),
+            tag: `test-${Date.now()}`,
+            dedupe: false
+        });
+        if (!ok) {
+            alert(customMsg.replace(/\{name\}/gi, 'Thịt ba chỉ'));
+        }
+    });
+
+    $('app-settings-save')?.addEventListener('click', () => {
+        const bgmOn = Boolean($('app-set-bgm-enabled')?.checked);
+        const sfxOn = Boolean($('app-set-sfx-enabled')?.checked);
+        setBgmEnabled(bgmOn);
+        setSfxEnabled(sfxOn);
+        syncBgmBtnUI(bgmOn);
+        setBgmVolume($('app-set-bgm-volume')?.value || 28);
+
+        updateUserSettings({
+            reminders: {
+                enabled: Boolean($('app-set-notif-enabled')?.checked),
+                days_before: Number($('app-set-notif-days')?.value ?? 2),
+                hour: Number($('app-set-notif-hour')?.value ?? 8),
+                minute: Number($('app-set-notif-minute')?.value ?? 0),
+                custom_title: $('app-set-notif-title')?.value?.trim() || '',
+                custom_message: $('app-set-notif-msg')?.value?.trim() || ''
+            }
+        });
+        setupAndSyncNotifications(false);
+        closeAppSettingsModal();
     });
 
     bindProfileEvents(async () => {
@@ -730,6 +970,8 @@ async function init() {
     hookNavigation();
     bindEvents();
     syncRecipeContextChips(state);
+    applyLanguageToDOM(getLanguage());
+    startI18nObserver();
     renderDashboard(state);
     renderSummary(state);
 
