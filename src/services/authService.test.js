@@ -90,4 +90,5 @@ test('2. Đăng nhập Google, Facebook và đăng xuất cập nhật đúng th
 test('3. Format lỗi Firebase Auth sang tiếng Việt dễ hiểu', () => {
   assert.ok(formatAuthError({ code: 'auth/popup-closed-by-user' }).includes('đóng cửa sổ'));
   assert.ok(formatAuthError({ code: 'auth/account-exists-with-different-credential' }).includes('phương thức khác'));
+  assert.ok(formatAuthError({ code: 'auth/unauthorized-domain' }).includes('Authorized domains'));
 });
