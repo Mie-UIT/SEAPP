@@ -69,7 +69,7 @@ export function setBgmVideoId(input) {
   if (ytPlayer && ytReady) {
     try {
       ytPlayer.loadVideoById({ videoId: vid });
-      ytPlayer.setVolume(getBgmVolume());
+      applyYouTubeVolume(ytPlayer, getBgmVolume());
       if (!isBgmEnabled()) {
         ytPlayer.pauseVideo();
       }
@@ -81,11 +81,23 @@ export function setBgmVideoId(input) {
 export function getBgmVolume() {
   try {
     if (typeof localStorage === 'undefined') return 28;
-    const v = Number(localStorage.getItem(BGM_VOLUME_KEY));
+    const raw = localStorage.getItem(BGM_VOLUME_KEY);
+    if (raw === null || raw.trim() === '') return 28;
+    const v = Number(raw);
     return Number.isFinite(v) ? Math.min(100, Math.max(0, Math.round(v))) : 28;
   } catch {
     return 28;
   }
+}
+
+function applyYouTubeVolume(player, volume) {
+  if (!player) return;
+  try {
+    player.setVolume(volume);
+    if (volume > 0 && typeof player.isMuted === 'function' && player.isMuted()) {
+      if (typeof player.unMute === 'function') player.unMute();
+    }
+  } catch {}
 }
 
 export function setBgmVolume(vol) {
@@ -96,9 +108,7 @@ export function setBgmVolume(vol) {
     }
   } catch {}
   if (ytPlayer && ytReady) {
-    try {
-      ytPlayer.setVolume(safe);
-    } catch {}
+    applyYouTubeVolume(ytPlayer, safe);
   }
   return safe;
 }
@@ -343,7 +353,7 @@ function mountYouTubePlayer(containerId) {
       onReady: (event) => {
         ytReady = true;
         try {
-          event.target.setVolume(getBgmVolume());
+          applyYouTubeVolume(event.target, getBgmVolume());
           if (isBgmEnabled() && ytPendingPlay) {
             ytPendingPlay = false;
             event.target.playVideo();
@@ -395,7 +405,7 @@ export function ensureBgmStartedOnGesture() {
     try {
       const state = typeof ytPlayer.getPlayerState === 'function' ? ytPlayer.getPlayerState() : -1;
       if (state !== 1) {
-        ytPlayer.setVolume(getBgmVolume());
+        applyYouTubeVolume(ytPlayer, getBgmVolume());
         ytPlayer.playVideo();
       }
     } catch {}
@@ -411,7 +421,7 @@ export function toggleBgm() {
     getAudioContext();
     if (ytPlayer && ytReady) {
       try {
-        ytPlayer.setVolume(getBgmVolume());
+        applyYouTubeVolume(ytPlayer, getBgmVolume());
         ytPlayer.playVideo();
       } catch {}
     } else {
