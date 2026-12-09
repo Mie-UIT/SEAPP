@@ -4755,6 +4755,24 @@ body.keyboard-open .cat-peek-toast {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 10px;
+  align-items: stretch;
+}
+
+.app-set-grid-3 > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.app-set-grid-3 .form-label {
+  margin-bottom: 6px;
+  line-height: 1.25;
+}
+
+.app-set-grid-3 .input-control {
+  margin-top: auto;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .app-test-notif-btn {
