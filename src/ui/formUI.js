@@ -19,6 +19,38 @@ const UNIT_LABELS = {
 
 export const DEFAULT_ALL_UNITS = ['g', 'kg', 'ml', 'l', 'quả', 'gói', 'hũ', 'nhánh', 'củ', 'trái', 'miếng', 'bó', 'phần'];
 
+function findIngredientInState(rawLabel, state) {
+    const label = String(rawLabel || '').trim();
+    if (!label || !state) return null;
+
+    if (state.labelToIngredient instanceof Map && state.labelToIngredient.has(label)) {
+        return state.labelToIngredient.get(label);
+    }
+
+    const cleanName = label.split('(')[0].trim();
+    const normClean = normalizeText(cleanName);
+    if (!normClean) return null;
+
+    const catalogList = Array.isArray(state.catalog) ? state.catalog : [];
+    const mapList = state.labelToIngredient instanceof Map ? Array.from(state.labelToIngredient.values()) : [];
+    const all = [...mapList, ...catalogList];
+
+    const exact = all.find(i => {
+        const n = normalizeText(String(i.name || '').split('(')[0]);
+        if (n === normClean) return true;
+        if (Array.isArray(i.aliases)) {
+            return i.aliases.some(a => normalizeText(a) === normClean);
+        }
+        return false;
+    });
+    if (exact) return exact;
+
+    return all.find(i => {
+        const n = normalizeText(String(i.name || '').split('(')[0]);
+        return n.length >= 3 && normClean.length >= 3 && (n.includes(normClean) || normClean.includes(n));
+    }) || null;
+}
+
 export function renderUnitOptions(unitSelect, units, selectedUnit) {
     if (!unitSelect) return;
     const safeUnits = Array.isArray(units) && units.length > 0 ? units : DEFAULT_ALL_UNITS;
@@ -48,16 +80,13 @@ export function resetAddForm() {
 export function onAddNameInput(state) {
     const rawLabel = $('add-name').value.trim();
     const cleanName = rawLabel.split('(')[0].trim();
-    const isLeftover = $('add-leftover').checked;
+    const isLeftover = Boolean($('add-leftover')?.checked);
 
-    let ing = state.labelToIngredient.get(rawLabel) || null;
-    if (!ing && cleanName) {
-        ing = Array.from(state.labelToIngredient.values()).find(
-            i => i.name.toLowerCase() === cleanName.toLowerCase()
-        ) || null;
+    const ing = findIngredientInState(rawLabel, state);
+
+    if (ing && ing.category === 'Đồ ăn thừa' && $('add-leftover')) {
+        $('add-leftover').checked = true;
     }
-
-    if (ing && ing.category === 'Đồ ăn thừa') $('add-leftover').checked = true;
 
     if (!cleanName && !isLeftover) {
         renderUnitOptions($('add-unit'), DEFAULT_ALL_UNITS, 'g');
@@ -67,7 +96,7 @@ export function onAddNameInput(state) {
     const allowed = getAllowedUnitsForIngredient(
         ing ? ing.name : cleanName,
         ing ? ing.category : '',
-        { isLeftover: $('add-leftover').checked, catalogItem: ing }
+        { isLeftover: Boolean($('add-leftover')?.checked), catalogItem: ing }
     );
     renderUnitOptions($('add-unit'), allowed, allowed[0]);
 }
@@ -77,30 +106,26 @@ export function onAddSubmit(e, state, onSaved) {
     try {
         const rawLabel = $('add-name').value.trim();
         const cleanName = rawLabel.split('(')[0].trim();
+        const ing = findIngredientInState(rawLabel, state);
 
-        let ing = state.labelToIngredient.get(rawLabel);
-        if (!ing) {
-            ing = Array.from(state.labelToIngredient.values()).find(
-                i => i.name.toLowerCase() === cleanName.toLowerCase()
-            );
-        }
-
-        const isLeftover = $('add-leftover').checked || (ing && ing.category === 'Đồ ăn thừa');
+        const isLeftover = Boolean($('add-leftover')?.checked) || Boolean(ing && ing.category === 'Đồ ăn thừa');
 
         const payload = {
             amount: Number($('add-amount').value),
             unit: $('add-unit').value.trim(),
             expiry_date: $('add-expiry').value || undefined,
-            is_leftover: Boolean(isLeftover),
+            is_leftover: isLeftover,
             merge_if_exists: !isLeftover
         };
 
         if (ing) {
             payload.ingredient_id = ing.id;
             payload.name = ing.name;
-        } else if (isLeftover || rawLabel) {
+        } else if (rawLabel) {
             payload.name = cleanName || rawLabel;
+            // Nguyên liệu nhập tự do không có trong catalog thì đánh dấu is_leftover để fridgeService lưu hợp lệ
             payload.is_leftover = true;
+            payload.merge_if_exists = false;
         } else {
             throw new Error('Vui lòng chọn hoặc nhập tên nguyên liệu.');
         }
@@ -122,7 +147,7 @@ export function openEdit(itemId, state) {
     delete editNameEl.dataset.prevValue;
     $('edit-amount').value = item.amount;
 
-    const ing = state.catalog.find(c => c.id === item.ingredient_id) || null;
+    const ing = state.catalog.find(c => c.id === item.ingredient_id) || findIngredientInState(item.name, state);
     const allowed = getAllowedUnitsForIngredient(item.name, item.category, {
         isLeftover: item.is_leftover,
         catalogItem: ing
@@ -141,12 +166,7 @@ export function onEditNameInput(state) {
     const rawName = $('edit-name').value.trim();
     if (!rawName) return;
     const existing = listFridgeItems().find(i => i.item_id === state.editingId);
-    let ing = state.labelToIngredient.get(rawName) || null;
-    if (!ing) {
-        ing = Array.from(state.labelToIngredient.values()).find(
-            i => i.name.toLowerCase() === rawName.toLowerCase()
-        ) || null;
-    }
+    const ing = findIngredientInState(rawName, state);
     const allowed = getAllowedUnitsForIngredient(
         ing ? ing.name : rawName,
         ing ? ing.category : (existing?.category || ''),
@@ -160,12 +180,7 @@ export function onEditSubmit(e, state, onSaved) {
     try {
         const existing = listFridgeItems().find(i => i.item_id === state.editingId);
         const rawName = $('edit-name').value.trim();
-        let ing = state.labelToIngredient.get(rawName) || null;
-        if (!ing && rawName) {
-            ing = Array.from(state.labelToIngredient.values()).find(
-                i => i.name.toLowerCase() === rawName.toLowerCase()
-            ) || null;
-        }
+        const ing = findIngredientInState(rawName, state);
         const selectedUnit = $('edit-unit').value;
 
         const updates = {
@@ -180,6 +195,7 @@ export function onEditSubmit(e, state, onSaved) {
             else if (existing?.is_leftover) updates.is_leftover = false;
         } else if (rawName) {
             updates.name = rawName;
+            updates.is_leftover = true;
         }
 
         updateFridgeItem(state.editingId, updates, state.catalog);

@@ -124,28 +124,43 @@ function syncRecipeContextChips(stateRef, now = new Date()) {
 
     if (weatherChip && weatherCtx) {
         const tempPart = weatherCtx.temp_c != null ? ` · ${Math.round(weatherCtx.temp_c)}°C` : '';
-        const labelStr = `${weatherCtx.label || 'Trời mát mẻ'}${tempPart}`;
-        const cat = weatherCtx.weatherCategory || '';
-        const labelLower = (weatherCtx.label || '').toLowerCase();
-
-        let svgKey = 'cloud';
-        let weatherSvg = CHIP_SVGS.cloud;
-        if (cat === 'rainy' || labelLower.includes('mưa') || labelLower.includes('dông')) {
-            svgKey = 'rain';
-            weatherSvg = CHIP_SVGS.rain;
-        } else if (cat === 'hot' || labelLower.includes('nắng')) {
-            svgKey = 'sun';
-            weatherSvg = CHIP_SVGS.sun;
-        }
+        const defaultLabel = `${weatherCtx.label || 'Trời mát mẻ'}${tempPart}`;
 
         let textEl = weatherChip.querySelector('.chip-text');
         let iconEl = weatherChip.querySelector('.chip-icon');
         if (!textEl || !iconEl) {
-            weatherChip.innerHTML = `<span class="chip-text">${labelStr}</span><span class="chip-icon" id="weather-chip-icon"></span>`;
+            weatherChip.innerHTML = `<span class="chip-text">${defaultLabel}</span><span class="chip-icon" id="weather-chip-icon"></span>`;
             textEl = weatherChip.querySelector('.chip-text');
             iconEl = weatherChip.querySelector('.chip-icon');
         }
-        if (textEl) textEl.textContent = labelStr;
+        if (textEl && weatherCtx.label) {
+            textEl.textContent = defaultLabel;
+        }
+
+        const currentText = (textEl ? textEl.textContent : defaultLabel).toLowerCase();
+        const cat = String(weatherCtx.weatherCategory || '').toLowerCase();
+
+        let svgKey = 'cloud';
+        let weatherSvg = CHIP_SVGS.cloud;
+
+        // Ưu tiên kiểm tra chữ đang hiển thị trên chip trước để tránh lệch khi text là "Trời mát mẻ"
+        if (currentText.includes('mưa') || currentText.includes('dông') || currentText.includes('rain')) {
+            svgKey = 'rain';
+            weatherSvg = CHIP_SVGS.rain;
+        } else if (currentText.includes('nắng') || currentText.includes('hot') || currentText.includes('sun')) {
+            svgKey = 'sun';
+            weatherSvg = CHIP_SVGS.sun;
+        } else if (currentText.includes('mát') || currentText.includes('mây') || currentText.includes('cloud')) {
+            svgKey = 'cloud';
+            weatherSvg = CHIP_SVGS.cloud;
+        } else if (cat === 'rainy') {
+            svgKey = 'rain';
+            weatherSvg = CHIP_SVGS.rain;
+        } else if (cat === 'hot') {
+            svgKey = 'sun';
+            weatherSvg = CHIP_SVGS.sun;
+        }
+
         if (iconEl && iconEl.dataset.svgKey !== svgKey) {
             iconEl.innerHTML = weatherSvg;
             iconEl.dataset.svgKey = svgKey;

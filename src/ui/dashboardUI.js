@@ -1,33 +1,120 @@
 import { buildWeeklyReport, getReportHistory, computeStreak } from '../services/weeklyReportService.js';
-import { listFridgeItems, getFridgeGroupedByStatus, toUserFridgeMap, deleteFridgeItem } from '../services/fridgeService.js';
+import { listFridgeItems, getFridgeGroupedByStatus, deleteFridgeItem } from '../services/fridgeService.js';
 import { convertToDefaultUnitApprox } from '../services/unitService.js';
-import { getUserSettings, getServingsForMealSlot } from '../services/userSettingsService.js';
+import { getServingsForMealSlot } from '../services/userSettingsService.js';
 import { getActivityLogs } from '../services/activityLogService.js';
 import { rankWithHabits } from '../services/habitScoring.js';
 import { getRecipeSlots } from '../services/mealPlanService.js';
 import { matchAndRankRecipes } from '../../js/algorithm.js';
 import { getCurrentSlotContext, isMealSlotCookedToday } from './contextHelper.js';
-import { $, esc, expiryText, COLORS } from './domUtils.js';
+import { $, esc, expiryText, normalizeText, COLORS } from './domUtils.js';
+
+function resolveCatalogItem(item, catalog = []) {
+    if (!item || !Array.isArray(catalog)) return null;
+    if (item.ingredient_id && !String(item.ingredient_id).startsWith('leftover_')) {
+        const byId = catalog.find(c => c.id === item.ingredient_id);
+        if (byId) return byId;
+    }
+    const cleanName = normalizeText(String(item.name || '').split('(')[0]);
+    if (!cleanName) return null;
+
+    // 1. Khớp chính xác tên hoặc alias
+    let found = catalog.find(c => {
+        const cName = normalizeText(String(c.name || '').split('(')[0]);
+        if (cName === cleanName) return true;
+        if (Array.isArray(c.aliases)) {
+            return c.aliases.some(a => normalizeText(a) === cleanName);
+        }
+        return false;
+    });
+    if (found) return found;
+
+    // 2. Khớp chứa nhau (ví dụ nhập "Trứng gà", catalog ghi "Trứng" hoặc ngược lại)
+    found = catalog.find(c => {
+        const cName = normalizeText(String(c.name || '').split('(')[0]);
+        return cName.length >= 3 && cleanName.length >= 3 && (cName.includes(cleanName) || cleanName.includes(cName));
+    });
+    return found || null;
+}
+
+function getNormalizedRecipe(rawRecipe, catalog = []) {
+    const id = rawRecipe.id || rawRecipe.recipe_id;
+    const name = rawRecipe.name || rawRecipe.recipe_name || 'Món ngon mỗi ngày';
+
+    // 1. Lấy từ ingredients_required hoặc ingredients nếu data của nhóm có sẵn
+    let reqs = Array.isArray(rawRecipe.ingredients_required)
+        ? rawRecipe.ingredients_required
+        : (Array.isArray(rawRecipe.ingredients) ? rawRecipe.ingredients : []);
+
+    reqs = reqs
+        .map(r => {
+            if (typeof r === 'string') {
+                const found = catalog.find(c => c.id === r || normalizeText(c.name) === normalizeText(r));
+                return found ? { ingredient_id: found.id, amount: 1, unit: found.default_unit || 'g' } : null;
+            }
+            const ingId = r.ingredient_id || r.id;
+            if (ingId) return { ...r, ingredient_id: ingId };
+            const found = r.name
+                ? catalog.find(c => normalizeText(c.name) === normalizeText(r.name))
+                : null;
+            return found ? { ...r, ingredient_id: found.id } : null;
+        })
+        .filter(Boolean);
+
+    // 2. Fallback cho mẫu data kiểu rec_026 (không có ingredients_required): quét tên nguyên liệu trong tên món + các bước nấu
+    if (reqs.length === 0 && Array.isArray(catalog) && catalog.length > 0) {
+        const stepsText = Array.isArray(rawRecipe.steps)
+            ? rawRecipe.steps.map(s => `${s.title || ''} ${s.content || ''}`).join(' ')
+            : '';
+        const haystack = normalizeText(`${name} ${stepsText}`);
+        const matchedIds = new Set();
+
+        catalog.forEach(c => {
+            const cNorm = normalizeText(c.name);
+            if (cNorm && cNorm.length >= 2 && haystack.includes(cNorm) && !matchedIds.has(c.id)) {
+                matchedIds.add(c.id);
+                reqs.push({
+                    ingredient_id: c.id,
+                    amount: 1,
+                    unit: c.default_unit || 'g'
+                });
+            }
+        });
+    }
+
+    return {
+        ...rawRecipe,
+        id,
+        recipe_id: id,
+        name,
+        recipe_name: name,
+        ingredients_required: reqs
+    };
+}
 
 export function buildNormalizedFridgeMap(state) {
     const items = listFridgeItems();
     const fridgeMap = {};
 
     items.forEach(item => {
-        if (item.is_leftover || !item.ingredient_id) return;
-        const catalogItem = state.catalog.find(c => c.id === item.ingredient_id);
+        const catalogItem = resolveCatalogItem(item, state.catalog);
+        // Luôn ưu tiên ID thật từ catalog nếu khớp tên (kể cả khi item.ingredient_id đang là leftover_...)
+        const isFakeLeftoverId = String(item.ingredient_id || '').startsWith('leftover_');
+        const ingId = catalogItem?.id || (!isFakeLeftoverId ? item.ingredient_id : null);
+        if (!ingId) return;
+
         const convertedAmount = catalogItem
             ? convertToDefaultUnitApprox(catalogItem, item.amount, item.unit)
-            : (Number(item.amount) || 0);
+            : (Number(item.amount) || 1);
 
-        if (!fridgeMap[item.ingredient_id]) {
-            fridgeMap[item.ingredient_id] = {
+        if (!fridgeMap[ingId]) {
+            fridgeMap[ingId] = {
                 amount: convertedAmount,
-                remaining_days: item.remaining_days
+                remaining_days: Number(item.remaining_days)
             };
         } else {
-            fridgeMap[item.ingredient_id].amount = Math.round((fridgeMap[item.ingredient_id].amount + convertedAmount) * 100) / 100;
-            fridgeMap[item.ingredient_id].remaining_days = Math.min(fridgeMap[item.ingredient_id].remaining_days, item.remaining_days);
+            fridgeMap[ingId].amount = Math.round((fridgeMap[ingId].amount + convertedAmount) * 100) / 100;
+            fridgeMap[ingId].remaining_days = Math.min(fridgeMap[ingId].remaining_days, Number(item.remaining_days));
         }
     });
 
@@ -46,17 +133,21 @@ export function computeSuggestions(state) {
         const servings = getServingsForMealSlot(slotCtx.slot);
         const weatherTag = state.weather?.tag || null;
 
+        const normalizedRecipes = (state.recipes || [])
+            .map(r => getNormalizedRecipe(r, state.catalog))
+            .filter(r => Boolean(r.id));
+
         let results = [];
         if (typeof matchAndRankRecipes === 'function') {
             try {
-                results = matchAndRankRecipes(fridgeMap, state.recipes, { servings }) || [];
+                results = matchAndRankRecipes(fridgeMap, normalizedRecipes, { servings }) || [];
             } catch (err) {
                 console.warn('Thuật toán algorithm.js gặp lỗi, dùng fallback nội bộ:', err);
             }
         }
 
         if (!results || results.length === 0) {
-            results = state.recipes.map(recipe => {
+            results = normalizedRecipes.map(recipe => {
                 const reqs = recipe.ingredients_required || [];
                 let matchedCount = 0;
                 reqs.forEach(req => {
@@ -98,26 +189,39 @@ export function computeSuggestions(state) {
         }
 
         const enriched = habitRanked.map(item => {
-            const recipe = state.recipes.find(r => r.id === item.recipe_id) || item.recipe || null;
+            const targetId = item.recipe_id || item.id;
+            const recipe = normalizedRecipes.find(r => r.id === targetId) || item.recipe || null;
             const urgentIds = [];
+            const matchedIds = [];
+
             (recipe?.ingredients_required || []).forEach(req => {
                 const lot = fridgeMap[req.ingredient_id];
-                if (lot && lot.remaining_days >= 0 && lot.remaining_days <= 2) {
-                    urgentIds.push(req.ingredient_id);
+                if (lot && lot.remaining_days >= 0) {
+                    matchedIds.push(req.ingredient_id);
+                    if (lot.remaining_days <= 2) {
+                        urgentIds.push(req.ingredient_id);
+                    }
                 }
             });
+
             const matchesSlot = recipe ? getRecipeSlots(recipe).includes(slotCtx.slot) : false;
             const matchesWeather = Boolean(
                 weatherTag && Array.isArray(recipe?.weather_tags) && recipe.weather_tags.includes(weatherTag)
             );
             return {
                 ...item,
+                recipe_id: targetId,
+                recipe_name: recipe?.name || item.recipe_name,
                 recipe,
+                matched_ingredient_ids: matchedIds,
                 urgent_ingredient_ids: urgentIds,
                 matches_slot: matchesSlot,
                 matches_weather: matchesWeather
             };
         });
+
+        // Ưu tiên món dùng nguyên liệu sắp hết hạn (<= 2 ngày) lên trước
+        enriched.sort((a, b) => b.urgent_ingredient_ids.length - a.urgent_ingredient_ids.length);
 
         state.lastSuggestions = enriched;
         return enriched;
@@ -153,7 +257,8 @@ export function renderBanner(state) {
     }
 
     const recipeId = top.recipe_id || top.id || (top.recipe && top.recipe.id);
-    const recipe = state.recipes.find(r => r.id === recipeId) || top.recipe || top;
+    const rawRecipe = (state.recipes || []).find(r => (r.id || r.recipe_id) === recipeId);
+    const recipe = top.recipe || (rawRecipe ? getNormalizedRecipe(rawRecipe, state.catalog) : null);
 
     if (!recipe || !recipe.id) {
         banner.style.display = 'none';
@@ -162,22 +267,31 @@ export function renderBanner(state) {
 
     banner.style.display = 'flex';
     state.topRecipeId = recipe.id;
-    if ($('banner-title')) $('banner-title').textContent = recipe.name || 'Món ngon mỗi ngày';
+    if ($('banner-title')) {
+        $('banner-title').textContent = recipe.name || recipe.recipe_name || 'Món ngon mỗi ngày';
+    }
 
-    const urgentCount = Array.isArray(top.urgent_ingredient_ids) ? top.urgent_ingredient_ids.length : 0;
-    const fridgeMap = toUserFridgeMap(undefined, state.catalog);
+    const fridgeMap = buildNormalizedFridgeMap(state);
+    const urgentNames = [];
     const matchedNames = [];
+
     (recipe.ingredients_required || []).forEach(req => {
+        const lot = fridgeMap[req.ingredient_id];
+        if (!lot || lot.remaining_days < 0) return;
+
         const ingInfo = state.catalog.find(i => i.id === req.ingredient_id);
         const ingName = ingInfo ? ingInfo.name : req.ingredient_id;
-        if (fridgeMap[req.ingredient_id] && !matchedNames.includes(ingName)) {
+        if (!matchedNames.includes(ingName)) {
             matchedNames.push(ingName);
+        }
+        if (lot.remaining_days <= 2 && !urgentNames.includes(ingName)) {
+            urgentNames.push(ingName);
         }
     });
 
     if ($('banner-desc')) {
-        if (urgentCount > 0) {
-            $('banner-desc').textContent = `Dùng ${urgentCount} nguyên liệu sắp hết hạn`;
+        if (urgentNames.length > 0) {
+            $('banner-desc').textContent = `Dùng ngay nguyên liệu sắp hết hạn: ${urgentNames.join(', ')}`;
         } else if (matchedNames.length > 0) {
             $('banner-desc').textContent = `Dùng ngay nguyên liệu: ${matchedNames.join(', ')}`;
         } else {
@@ -451,7 +565,6 @@ function updateFabVisibilityByBounds() {
     const btnRect = bottomBtn.getBoundingClientRect();
     if (containerRect.height <= 0 || btnRect.height <= 0) return;
 
-    // Khi nút Thêm nguyên liệu dưới cùng nằm trong vùng nhìn thấy (cách đáy khung cuộn <= 4px) -> ẩn nút dấu +
     const isBottomVisible = btnRect.top < containerRect.bottom - 10 && btnRect.bottom > containerRect.top;
     fab.classList.toggle('is-hidden', isBottomVisible);
 }
@@ -486,6 +599,7 @@ function syncDashboardAddFab() {
         updateFabVisibilityByBounds();
     }
 }
+
 const MINI_OWL_WIDE = `
   <svg width="38" height="38" viewBox="0 0 56 56" fill="none">
     <rect width="56" height="56" rx="28" fill="white"/>
