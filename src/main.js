@@ -746,6 +746,9 @@ function bindEvents() {
         if (volRange) {
             volRange.value = String(vol);
             volRange.style.setProperty('--vol-pct', `${vol}%`);
+            const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            volRange.disabled = isAppleMobile;
         }
         if ($('app-set-bgm-vol-val')) $('app-set-bgm-vol-val').textContent = `${vol}%`;
 

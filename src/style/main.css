@@ -4466,15 +4466,27 @@ body.keyboard-open .cat-peek-toast {
 
 
 /* ================= NHẠC NỀN YOUTUBE & NÚT BẬT/TẮT ================= */
-.yt-bgm-hidden {
-  position: fixed;
-  width: 1px;
-  height: 1px;
-  left: -9999px;
-  top: -9999px;
-  opacity: 0;
-  pointer-events: none;
+.yt-bgm-player {
+  width: 100%;
+  max-width: 480px;
+  height: 225px;
+  min-height: 200px;
+  margin: 10px auto 0;
   overflow: hidden;
+  border-radius: 12px;
+  background: #111;
+}
+
+.yt-bgm-player iframe {
+  width: 100%;
+  height: 100%;
+}
+
+.bgm-mobile-hint {
+  margin: 6px 0 0;
+  color: #64746A;
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 .bgm-btn.is-on {
@@ -4709,6 +4721,11 @@ body.keyboard-open .cat-peek-toast {
   background: linear-gradient(90deg, #1B6B3A var(--vol-pct, 28%), #DCE7DE var(--vol-pct, 28%));
   outline: none;
   cursor: pointer;
+}
+
+.app-set-range:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .app-set-range::-webkit-slider-thumb {
