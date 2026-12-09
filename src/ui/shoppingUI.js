@@ -12,7 +12,7 @@ import { ensureMealPlanState, getActiveMealPlanForShopping } from './mealPlanUI.
 import { openLocationModal } from './recipeUI.js';
 import { renderDashboard } from './dashboardUI.js';
 import { $, esc } from './domUtils.js';
-import { roundForShoppingAmount } from '../services/unitService.js';
+import { isCountableUnit, roundForShoppingAmount } from '../services/unitService.js';
 
 const DOW_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const COMPACT_UNITS = new Set(['g', 'kg', 'ml', 'l']);
@@ -32,9 +32,12 @@ function formatRangeLabel(startDate, daysCount = 7) {
   return `${pad2(startDate.getDate())}/${pad2(startDate.getMonth() + 1)} – ${pad2(endDate.getDate())}/${pad2(endDate.getMonth() + 1)}/${endDate.getFullYear()}`;
 }
 
-function formatQty(amount, unit) {
-  const num = Math.round(Number(amount || 0) * 100) / 100;
+function formatQty(amount, unit, roundDown = false) {
   const u = String(unit || '').trim();
+  const value = Number(amount || 0);
+  const num = isCountableUnit(u)
+    ? (roundDown ? Math.floor(value + 1e-9) : roundForShoppingAmount(value, u))
+    : Math.round(value * 100) / 100;
   if (!u) return String(num);
   return COMPACT_UNITS.has(u.toLowerCase()) ? `${num}${u}` : `${num} ${u}`;
 }
@@ -244,7 +247,7 @@ export function renderShoppingList(state) {
               </div>
             </div>
             <span class="shop-col-num">${esc(formatQty(r.needed_amount, r.unit))}</span>
-            <span class="shop-col-num">${esc(formatQty(r.from_fridge_amount, r.unit))}</span>
+            <span class="shop-col-num">${esc(formatQty(r.from_fridge_amount, r.unit, true))}</span>
             <span class="shop-col-buy">${buyHtml}</span>
           </div>
         `;
