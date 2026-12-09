@@ -10,6 +10,7 @@ import {
   formatForShopping,
   fromDefaultUnit,
   getSupportedUnits,
+  roundForShoppingAmount,
   toDefaultUnit,
 } from "./unitService.js";
 
@@ -175,6 +176,12 @@ test("formatForShopping: đơn vị không đếm được làm tròn GẦN NH�
   assert.equal(formatForShopping(gaoTe, 250, "g"), 250);
   assert.equal(formatForShopping(gaoTe, 150.4, "g"), 150); // làm tròn gần nhất, không làm tròn lên
   assert.equal(formatForShopping(gaoTe, 150.6, "g"), 151);
+});
+
+test("roundForShoppingAmount: làm tròn lượng mua lên cho đơn vị đếm được", () => {
+  assert.equal(roundForShoppingAmount(2.5, "quả"), 3);
+  assert.equal(roundForShoppingAmount(0.25, "quả"), 1);
+  assert.equal(roundForShoppingAmount(150.6, "g"), 151);
 });
 
 // ---------------------------------------------------------------------------

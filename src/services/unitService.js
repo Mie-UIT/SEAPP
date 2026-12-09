@@ -153,6 +153,16 @@ export function convertFromDefaultUnitApprox(ing, amountInDefault, toUnit) {
  */
 export function formatForShopping(ing, amountInDefault, unit = ing.default_unit) {
     const value = fromDefaultUnit(ing, amountInDefault, unit);
+    return roundForShoppingAmount(value, unit);
+}
+
+/**
+ * Làm tròn lượng mua theo đơn vị đang hiển thị: đơn vị đếm được làm tròn lên,
+ * đơn vị cân đong làm tròn đến số nguyên gần nhất.
+ */
+export function roundForShoppingAmount(amount, unit) {
+    const value = assertAmount(amount);
+    assertUnit(unit);
     return COUNTABLE_UNITS.includes(normalizeUnit(unit)) ? Math.ceil(value) : Math.round(value);
 }
 

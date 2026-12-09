@@ -12,6 +12,7 @@ import { ensureMealPlanState, getActiveMealPlanForShopping } from './mealPlanUI.
 import { openLocationModal } from './recipeUI.js';
 import { renderDashboard } from './dashboardUI.js';
 import { $, esc } from './domUtils.js';
+import { roundForShoppingAmount } from '../services/unitService.js';
 
 const DOW_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const COMPACT_UNITS = new Set(['g', 'kg', 'ml', 'l']);
@@ -36,6 +37,10 @@ function formatQty(amount, unit) {
   const u = String(unit || '').trim();
   if (!u) return String(num);
   return COMPACT_UNITS.has(u.toLowerCase()) ? `${num}${u}` : `${num} ${u}`;
+}
+
+function getPurchaseAmount(row) {
+  return roundForShoppingAmount(Number(row.missing_amount), row.unit);
 }
 
 function formatVND(amount) {
@@ -177,7 +182,7 @@ export function renderShoppingList(state) {
   let totalEst = 0;
   let hasPrice = false;
   missingRows.forEach(r => {
-    const val = estimateValue(r.ingredient_id, r.missing_amount, r.unit, state.catalog || []);
+    const val = estimateValue(r.ingredient_id, getPurchaseAmount(r), r.unit, state.catalog || []);
     if (val !== null) {
       totalEst += val;
       hasPrice = true;
@@ -227,7 +232,7 @@ export function renderShoppingList(state) {
 
         const buyHtml = isCovered
           ? `<span class="shop-buy-dash">-</span>`
-          : `<span class="shop-buy-val">${esc(formatQty(r.missing_amount, r.unit))}</span>`;
+          : `<span class="shop-buy-val">${esc(formatQty(getPurchaseAmount(r), r.unit))}</span>`;
 
         return `
           <div class="shop-table-row">
@@ -326,7 +331,7 @@ export function bindShoppingEvents(state, onFridgeUpdated) {
       const { rows } = computeShoppingRows(state);
       const missing = rows.filter(r => r.missing_amount > 0);
       const text = missing.length > 0
-        ? missing.map(m => `${m.name} (${formatQty(m.missing_amount, m.unit)})`).join(', ')
+        ? missing.map(m => `${m.name} (${formatQty(getPurchaseAmount(m), m.unit)})`).join(', ')
         : 'Bạn đã có đủ nguyên liệu trong tủ!';
       openLocationModal(text);
       return;
@@ -356,13 +361,13 @@ export function bindShoppingEvents(state, onFridgeUpdated) {
             addFridgeItem({
               ingredient_id: row.ingredient_id,
               name: row.name,
-              amount: row.missing_amount,
+              amount: getPurchaseAmount(row),
               unit: row.unit
             }, state.catalog || []);
           } else {
             addFridgeItem({
               name: row.name,
-              amount: row.missing_amount,
+              amount: getPurchaseAmount(row),
               unit: row.unit,
               is_leftover: false
             }, state.catalog || []);
