@@ -13,7 +13,9 @@ import {
     getOrCreateDeviceId,
     syncExpiryReminders,
     requestExpiryNotificationPermission,
-    showLocalPopupNotification
+    showLocalPopupNotification,
+    setInAppNotifier,
+    getNotificationStatusInfo
 } from './services/notificationService.js';
 import {
     DEFAULT_ALL_UNITS,
@@ -81,9 +83,30 @@ import {
 import { bindAuthEvents, openAccountScreen } from './ui/authUI.js';
 import { scheduleCloudSync } from './services/cloudSyncService.js';
 
-// Cấu hình kết nối Push Server (server/index.js)
-const PUSH_SERVER_URL = 'http://localhost:3001';
+// Cấu hình kết nối Push Server (server/index.js) - cấu hình nội bộ, không hiển thị trên UI người dùng
+const PRODUCTION_PUSH_SERVER_URL = '';
 const FALLBACK_VAPID_PUBLIC_KEY = 'THAY_VAPID_PUBLIC_KEY_TRONG_SERVER_ENV_EXAMPLE';
+
+function getPushServerUrl() {
+    if (PRODUCTION_PUSH_SERVER_URL) return PRODUCTION_PUSH_SERVER_URL.replace(/\/$/, '');
+    if (typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        return 'http://localhost:3001';
+    }
+    return '';
+}
+
+let inAppToastTimer = null;
+function showInAppToast({ title, body } = {}) {
+    const banner = $('in-app-notif-banner');
+    if (!banner) return;
+    if ($('in-app-notif-title')) $('in-app-notif-title').textContent = title || 'MiauCook';
+    if ($('in-app-notif-body')) $('in-app-notif-body').textContent = body || '';
+    banner.classList.add('show');
+    if (inAppToastTimer) clearTimeout(inAppToastTimer);
+    inAppToastTimer = setTimeout(() => {
+        banner.classList.remove('show');
+    }, 6000);
+}
 
 function urlBase64ToUint8Array(base64String) {
     const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -93,13 +116,18 @@ function urlBase64ToUint8Array(base64String) {
 }
 
 async function resolvePushConfig() {
+    const pushUrl = getPushServerUrl();
     let vapidKey = FALLBACK_VAPID_PUBLIC_KEY;
     let serverReachable = false;
+
+    if (!pushUrl) {
+        return { pushUrl: '', serverReachable: false, vapidKey: null };
+    }
 
     try {
         const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const timer = controller ? setTimeout(() => controller.abort(), 1500) : null;
-        const res = await fetch(`${PUSH_SERVER_URL}/health`, {
+        const res = await fetch(`${pushUrl}/health`, {
             signal: controller ? controller.signal : undefined
         });
         if (timer) clearTimeout(timer);
@@ -115,23 +143,15 @@ async function resolvePushConfig() {
     }
 
     const hasValidVapid = Boolean(vapidKey) && !vapidKey.startsWith('THAY_') && vapidKey !== 'your_vapid_public_key_here';
-    return { serverReachable, vapidKey: hasValidVapid ? vapidKey : null };
+    return { pushUrl, serverReachable, vapidKey: hasValidVapid ? vapidKey : null };
 }
 
 export async function setupAndSyncNotifications(interactive = false) {
     const statusEl = $('set-push-status');
     try {
         let permission = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
-        if (interactive || permission === 'default') {
+        if (interactive) {
             permission = await requestExpiryNotificationPermission();
-        }
-        if (permission !== 'granted') {
-            if (statusEl) {
-                statusEl.textContent = permission === 'denied'
-                    ? 'Trình duyệt đang chặn quyền thông báo.'
-                    : 'Chưa bật quyền thông báo trình duyệt.';
-            }
-            return { syncedToServer: false, permission };
         }
 
         const items = listFridgeItems();
@@ -142,10 +162,12 @@ export async function setupAndSyncNotifications(interactive = false) {
             hour: 8
         };
 
-        const { serverReachable, vapidKey } = await resolvePushConfig();
+        const { pushUrl, serverReachable, vapidKey } = await resolvePushConfig();
 
         // Đăng ký PushSubscription với server/index.js nếu server có VAPID_PUBLIC_KEY hợp lệ
         if (
+            permission === 'granted' &&
+            pushUrl &&
             serverReachable &&
             vapidKey &&
             'serviceWorker' in navigator &&
@@ -160,7 +182,7 @@ export async function setupAndSyncNotifications(interactive = false) {
                         applicationServerKey: urlBase64ToUint8Array(vapidKey)
                     });
                 }
-                await fetch(`${PUSH_SERVER_URL}/api/push/register`, {
+                await fetch(`${pushUrl}/api/push/register`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -173,11 +195,11 @@ export async function setupAndSyncNotifications(interactive = false) {
             }
         }
 
-        // Hiện popup nếu đến hạn ngay lúc mở app & đồng bộ lịch lên Push Server
+        // Luôn lập bộ hẹn giờ trong app (kể cả khi trình duyệt chưa bật popup hệ thống)
         const syncResult = await syncExpiryReminders({
             fridgeItems: items,
             settings: reminderSettings,
-            serverUrl: serverReachable ? PUSH_SERVER_URL : ''
+            serverUrl: (permission === 'granted' && serverReachable) ? pushUrl : ''
         });
 
         if (statusEl) {
@@ -726,6 +748,29 @@ function bindEvents() {
         openProfileScreen(activeScreen);
     });
 
+    setInAppNotifier(showInAppToast);
+    $('in-app-notif-close')?.addEventListener('click', () => {
+        $('in-app-notif-banner')?.classList.remove('show');
+    });
+
+    const syncNotifStatusNote = () => {
+        const noteEl = $('app-set-notif-status');
+        if (!noteEl) return;
+        const info = getNotificationStatusInfo();
+        noteEl.classList.remove('warn');
+        if (info.isIOSNeedsInstall) {
+            noteEl.textContent = 'Trên iPhone: bấm Chia sẻ → Thêm vào Màn hình chính rồi mở app từ icon để bật thông báo hệ thống (thông báo trong app vẫn chạy).';
+            noteEl.classList.add('warn');
+        } else if (info.permission === 'granted') {
+            noteEl.textContent = 'Đã bật thông báo hệ thống & hẹn giờ nhắc hạn.';
+        } else if (info.permission === 'denied') {
+            noteEl.textContent = 'Trình duyệt đang chặn thông báo hệ thống — hãy mở khóa quyền trong Cài đặt trang web (banner trong app vẫn hoạt động).';
+            noteEl.classList.add('warn');
+        } else {
+            noteEl.textContent = 'Bấm bật nhắc nhở hoặc Gửi thử thông báo để cấp quyền hiển thị thông báo trên máy.';
+        }
+    };
+
     const appSettingsModal = $('app-settings-modal');
     const openAppSettingsModal = () => {
         if (!appSettingsModal) return;
@@ -760,6 +805,7 @@ function bindEvents() {
         if ($('app-set-notif-minute')) $('app-set-notif-minute').value = String(rem.minute ?? 0);
         if ($('app-set-notif-title')) $('app-set-notif-title').value = rem.custom_title || '';
         if ($('app-set-notif-msg')) $('app-set-notif-msg').value = rem.custom_message || '';
+        syncNotifStatusNote();
 
         appSettingsModal.classList.add('open');
         appSettingsModal.setAttribute('aria-hidden', 'false');
@@ -823,18 +869,28 @@ function bindEvents() {
         setSfxEnabled(Boolean(e.target.checked));
     });
 
+    $('app-set-notif-enabled')?.addEventListener('change', async e => {
+        if (e.target.checked) {
+            await requestExpiryNotificationPermission();
+        }
+        syncNotifStatusNote();
+    });
+
     $('app-set-notif-test')?.addEventListener('click', async () => {
         await requestExpiryNotificationPermission();
+        syncNotifStatusNote();
         const customTitle = $('app-set-notif-title')?.value?.trim() || 'MiauCook nhắc hạn dùng';
         const customMsg = $('app-set-notif-msg')?.value?.trim() || 'Mèo Méo nhắc nè: {name} sắp hết hạn rồi, nấu ngay nha!';
+        const title = customTitle.replace(/\{name\}/gi, 'Thịt ba chỉ');
+        const body = customMsg.replace(/\{name\}/gi, 'Thịt ba chỉ');
         const ok = await showLocalPopupNotification({
-            title: customTitle.replace(/\{name\}/gi, 'Thịt ba chỉ'),
-            body: customMsg.replace(/\{name\}/gi, 'Thịt ba chỉ'),
+            title,
+            body,
             tag: `test-${Date.now()}`,
             dedupe: false
         });
         if (!ok) {
-            alert(customMsg.replace(/\{name\}/gi, 'Thịt ba chỉ'));
+            showInAppToast({ title, body });
         }
     });
 
@@ -856,7 +912,7 @@ function bindEvents() {
                 custom_message: $('app-set-notif-msg')?.value?.trim() || ''
             }
         });
-        setupAndSyncNotifications(false);
+        setupAndSyncNotifications(Boolean($('app-set-notif-enabled')?.checked));
         closeAppSettingsModal();
     });
 

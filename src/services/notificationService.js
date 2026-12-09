@@ -77,6 +77,33 @@ export function clearShownNotificationTags() {
   }
 }
 
+let inAppNotifier = null;
+const activeInAppTimers = [];
+
+export function setInAppNotifier(fn) {
+  inAppNotifier = typeof fn === 'function' ? fn : null;
+}
+
+export function clearInAppReminderTimers() {
+  while (activeInAppTimers.length > 0) {
+    clearTimeout(activeInAppTimers.pop());
+  }
+}
+
+export function getNotificationStatusInfo() {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') {
+    return { permission: 'unsupported', isIOSNeedsInstall: false };
+  }
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/.test(ua);
+  const isStandalone = window.matchMedia?.('(display-mode: standalone)')?.matches || navigator.standalone === true;
+  if (isIOS && !isStandalone) {
+    return { permission: 'unsupported', isIOSNeedsInstall: true };
+  }
+  const perm = typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
+  return { permission: perm, isIOSNeedsInstall: false };
+}
+
 /**
  * Xin quyền hiển thị thông báo trên điện thoại / trình duyệt.
  * @returns {Promise<'granted'|'denied'|'default'|'unsupported'>}
@@ -142,6 +169,11 @@ export async function showLocalPopupNotification({ title, body, tag = '', dedupe
   if (displayed && tag) {
     markTagShown(tag);
   }
+  if (inAppNotifier) {
+    try {
+      inAppNotifier({ title: title || 'MiauCook', body: body || '' });
+    } catch {}
+  }
   return displayed;
 }
 
@@ -197,15 +229,27 @@ export async function syncExpiryReminders({
   });
 
   let shownCount = 0;
+  clearInAppReminderTimers();
 
   for (const item of schedule) {
-    if (item.fire_at.getTime() <= nowDate.getTime() + 5000) {
+    const delayMs = item.fire_at.getTime() - nowDate.getTime();
+    if (delayMs <= 5000) {
       const ok = await showLocalPopupNotification({
         title: item.title,
         body: item.body,
         tag: item.tag
       });
       if (ok) shownCount += 1;
+    } else if (delayMs <= 86400000 && typeof window !== 'undefined') {
+      const tId = setTimeout(() => {
+        showLocalPopupNotification({
+          title: item.title,
+          body: item.body,
+          tag: item.tag
+        }).catch(() => {});
+      }, delayMs);
+      if (typeof tId?.unref === 'function') tId.unref();
+      activeInAppTimers.push(tId);
     }
   }
 

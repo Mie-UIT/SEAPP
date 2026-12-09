@@ -18,6 +18,16 @@
 <body>
 
   <div class="mobile-container">
+    <!-- Banner thông báo nổi ngay trong app -->
+    <div id="in-app-notif-banner" class="in-app-notif-banner" role="alert" aria-live="polite">
+      <img src="./public/icon/cat_icon.png" alt="MiauCook" class="in-app-notif-icon" />
+      <div class="in-app-notif-copy">
+        <strong id="in-app-notif-title">MiauCook</strong>
+        <p id="in-app-notif-body"></p>
+      </div>
+      <button type="button" id="in-app-notif-close" class="in-app-notif-close" aria-label="Đóng">✕</button>
+    </div>
+
     <div id="app-splash" class="splash-overlay">
       <div class="splash-content">
         <div class="splash-icon-box">
@@ -1293,6 +1303,7 @@
             <label class="form-label" for="app-set-notif-msg" data-i18n="settings_notif_msg">Lời nhắn tùy chỉnh (dùng {name})</label>
             <input type="text" id="app-set-notif-msg" class="input-control" placeholder="Mèo Méo nhắc nè: {name} sắp hết hạn rồi!" enterkeyhint="done" />
           </div>
+          <div id="app-set-notif-status" class="app-notif-status-note">Đang kiểm tra quyền thông báo...</div>
           <button type="button" id="app-set-notif-test" class="btn-meal-tool app-test-notif-btn" data-i18n="settings_notif_test">Gửi thử thông báo</button>
         </div>
       </div>
