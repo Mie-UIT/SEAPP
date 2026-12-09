@@ -302,7 +302,48 @@ function refreshFridgeAndNotifications() {
     scheduleCloudSync();
 }
 
+function setupMobileKeyboardUX() {
+    document.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        const active = document.activeElement;
+        if (!active || active.tagName !== 'INPUT') return;
+        const type = String(active.type || 'text').toLowerCase();
+        if (['button', 'submit', 'reset', 'checkbox', 'radio'].includes(type)) return;
+
+        e.preventDefault();
+        document.querySelectorAll('.autocomplete-list.open').forEach(el => el.classList.remove('open'));
+        active.blur();
+    });
+
+    document.addEventListener('pointerdown', e => {
+        const active = document.activeElement;
+        if (!active || !['INPUT', 'TEXTAREA'].includes(active.tagName)) return;
+        if (e.target.closest('input, textarea, .autocomplete-list, .amount-stepper-controls')) return;
+        active.blur();
+    }, { passive: true });
+
+    if (window.visualViewport) {
+        const baselineHeight = window.innerHeight;
+        const syncKeyboardState = () => {
+            const diff = Math.max(window.innerHeight, baselineHeight) - window.visualViewport.height;
+            const activeTag = document.activeElement?.tagName;
+            const isInputFocused = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
+            document.body.classList.toggle('keyboard-open', isInputFocused && diff > 140);
+        };
+        window.visualViewport.addEventListener('resize', syncKeyboardState);
+        document.addEventListener('focusout', () => {
+            setTimeout(() => {
+                if (!['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+                    document.body.classList.remove('keyboard-open');
+                }
+            }, 60);
+        });
+    }
+}
+
 function bindEvents() {
+    setupMobileKeyboardUX();
+
     document.addEventListener('click', e => {
         const favBtn = e.target.closest('.btn-fav-recipe[data-fav-id]');
         if (favBtn) {
@@ -455,7 +496,10 @@ function bindEvents() {
             listEl: $('add-name-list'),
             arrowEl: $('add-name-arrow'),
             getCatalog: () => state.catalog,
-            onSelect: () => onAddNameInput(state)
+            onSelect: () => {
+                onAddNameInput(state);
+                if (addNameInput) addNameInput.blur();
+            }
         });
     }
 
@@ -484,7 +528,10 @@ function bindEvents() {
             listEl: $('edit-name-list'),
             arrowEl: $('edit-name-arrow'),
             getCatalog: () => state.catalog,
-            onSelect: () => onEditNameInput(state)
+            onSelect: () => {
+                onEditNameInput(state);
+                if (editNameInput) editNameInput.blur();
+            }
         });
     }
 
@@ -525,10 +572,16 @@ function bindEvents() {
 
     // Khi Thêm / Sửa / Xóa xong -> cập nhật lại Dashboard & đồng bộ lịch nhắc lên Push Server
     const addForm = $('add-form');
-    if (addForm) addForm.addEventListener('submit', e => onAddSubmit(e, state, refreshFridgeAndNotifications));
+    if (addForm) addForm.addEventListener('submit', e => {
+        if (document.activeElement?.blur) document.activeElement.blur();
+        onAddSubmit(e, state, refreshFridgeAndNotifications);
+    });
 
     const editForm = $('edit-form');
-    if (editForm) editForm.addEventListener('submit', e => onEditSubmit(e, state, refreshFridgeAndNotifications));
+    if (editForm) editForm.addEventListener('submit', e => {
+        if (document.activeElement?.blur) document.activeElement.blur();
+        onEditSubmit(e, state, refreshFridgeAndNotifications);
+    });
 
     const btnDelete = $('btn-delete');
     if (btnDelete) btnDelete.addEventListener('click', () => onDelete(state, refreshFridgeAndNotifications));

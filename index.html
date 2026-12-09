@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
   <title>MiauCook - Bếp nhà - Ăn ngon, bớt lãng phí</title>
 
   <link rel="manifest" href="./public/manifest.json">
@@ -245,7 +245,7 @@
               <circle cx="11" cy="11" r="7"/>
               <line x1="20" y1="20" x2="16.65" y2="16.65"/>
             </svg>
-            <input type="search" id="fridge-search-input" class="fridge-search-input" placeholder="Tìm nhanh nguyên liệu trong tủ..." autocomplete="off" />
+            <input type="search" id="fridge-search-input" class="fridge-search-input" placeholder="Tìm nhanh nguyên liệu trong tủ..." autocomplete="off" enterkeyhint="search" />
           </div>
 
           <div id="ingredient-list"></div>
@@ -355,7 +355,7 @@
           <div class="form-group">
             <label class="form-label">Tên nguyên liệu</label>
             <div class="autocomplete-wrapper">
-              <input id="add-name" type="text" class="input-control" placeholder="Gõ để chọn, ví dụ: Cà chua" autocomplete="off" required>
+              <input id="add-name" type="text" class="input-control" placeholder="Gõ để chọn, ví dụ: Cà chua" autocomplete="off" enterkeyhint="done" required>
               <button type="button" id="add-name-arrow" class="autocomplete-arrow" aria-label="Mở danh sách nguyên liệu">▼</button>
               <div id="add-name-list" class="autocomplete-list"></div>
             </div>
@@ -366,7 +366,7 @@
             <div class="form-group" style="flex: 1;">
               <label class="form-label">Số lượng</label>
               <div class="amount-stepper-wrapper">
-                <input id="add-amount" type="number" step="any" min="0.01" class="input-control" placeholder="0" required>
+                <input id="add-amount" type="number" step="any" min="0.01" class="input-control" placeholder="0" enterkeyhint="done" required>
                 <div class="amount-stepper-controls">
                   <button type="button" id="add-amount-up" class="amount-step-btn" aria-label="Tăng số lượng">▲</button>
                   <button type="button" id="add-amount-down" class="amount-step-btn" aria-label="Giảm số lượng">▼</button>
@@ -429,7 +429,7 @@
           <div class="form-group">
             <label class="form-label">Tên nguyên liệu</label>
             <div class="autocomplete-wrapper">
-              <input type="text" id="edit-name" class="input-control" autocomplete="off" required>
+              <input type="text" id="edit-name" class="input-control" autocomplete="off" enterkeyhint="done" required>
               <button type="button" id="edit-name-arrow" class="autocomplete-arrow" aria-label="Mở danh sách nguyên liệu">▼</button>
               <div id="edit-name-list" class="autocomplete-list"></div>
             </div>
@@ -438,7 +438,7 @@
           <div style="display: flex; gap: 10px;">
             <div class="form-group" style="flex: 1;">
               <label class="form-label">Số lượng</label>
-              <input id="edit-amount" type="number" step="any" min="0.01" class="input-control" required>
+              <input id="edit-amount" type="number" step="any" min="0.01" class="input-control" enterkeyhint="done" required>
             </div>
             <div class="form-group" style="flex: 1;">
               <label class="form-label">Đơn vị</label>
@@ -586,7 +586,7 @@
               <circle cx="11" cy="11" r="7"/>
               <line x1="20" y1="20" x2="16.65" y2="16.65"/>
             </svg>
-            <input type="search" id="all-recipes-search" class="all-recipes-search-input" placeholder="Tìm tên món hoặc nguyên liệu..." autocomplete="off" />
+            <input type="search" id="all-recipes-search" class="all-recipes-search-input" placeholder="Tìm tên món hoặc nguyên liệu..." autocomplete="off" enterkeyhint="search" />
           </div>
 
           <div class="all-recipes-filter-row" id="all-recipes-filters">
@@ -812,7 +812,7 @@
           <div class="profile-grid-2">
             <div class="profile-field">
               <label for="prof-age">Tuổi</label>
-              <input type="number" id="prof-age" inputmode="numeric" placeholder="Ví dụ: 28" />
+              <input type="number" id="prof-age" inputmode="numeric" placeholder="Ví dụ: 28" enterkeyhint="done" />
             </div>
 
             <div class="profile-field">
@@ -838,12 +838,12 @@
           <div class="profile-grid-2">
             <div class="profile-field">
               <label for="prof-height">Chiều cao</label>
-              <input type="number" id="prof-height" inputmode="decimal" placeholder="Ví dụ: 165cm" />
+              <input type="number" id="prof-height" inputmode="decimal" placeholder="Ví dụ: 165cm" enterkeyhint="done" />
             </div>
 
             <div class="profile-field">
               <label for="prof-weight">Cân nặng</label>
-              <input type="number" id="prof-weight" inputmode="decimal" placeholder="Ví dụ: 60kg" />
+              <input type="number" id="prof-weight" inputmode="decimal" placeholder="Ví dụ: 60kg" enterkeyhint="done" />
             </div>
           </div>
 

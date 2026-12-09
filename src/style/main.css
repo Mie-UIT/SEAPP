@@ -22,6 +22,15 @@
   font-family: 'Inter', sans-serif;
 }
 
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
 body {
   background-color: var(--nen);
   color: var(--chu);
@@ -29,6 +38,7 @@ body {
   justify-content: center;
   align-items: center;
   min-height: 100vh;
+  min-height: 100dvh;
   caret-color: transparent;
   user-select: none;
   -webkit-user-select: none;
@@ -48,6 +58,7 @@ textarea,
   width: 100%;
   max-width: 420px;       /* Khung giả lập di động chuẩn */
   height: 100vh;
+  height: 100dvh;
   max-height: 844px;
   background: #ffffff;
   display: flex;
@@ -62,8 +73,10 @@ textarea,
 .content-scroll {
   flex: 1;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
   padding: 20px;
-  padding-bottom: 90px;
+  padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
 }
 
 /* Header */
@@ -192,13 +205,14 @@ textarea,
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 70px;
+  height: calc(70px + env(safe-area-inset-bottom, 0px));
   background: var(--trang);
   border-top: 1px solid var(--vien);
   display: flex;
   justify-content: space-around;
   align-items: center;
-  padding-bottom: 10px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  z-index: 24;
 }
 .nav-item {
   display: flex;
@@ -4409,4 +4423,43 @@ textarea,
   28% { opacity: 1; transform: translateY(-2px) scale(1.04) rotate(2deg); }
   62% { opacity: 1; transform: translateY(0) scale(1) rotate(-2deg); }
   100% { opacity: 0; transform: translateY(30px) scale(0.85) rotate(4deg); }
+}
+
+
+/* ================= TỐI ƯU HIỂN THỊ & BÀN PHÍM TRÊN ĐIỆN THOẠI ================= */
+@media (max-width: 600px) {
+  body {
+    align-items: stretch;
+    background: #ffffff;
+  }
+
+  .mobile-container {
+    max-width: 100%;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+
+  .fab-add-btn {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .cat-peek-toast {
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+body.keyboard-open .bottom-nav,
+body.keyboard-open .fab-add-btn,
+body.keyboard-open .cat-peek-toast {
+  display: none !important;
 }
