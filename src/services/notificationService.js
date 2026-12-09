@@ -175,7 +175,27 @@ export async function syncExpiryReminders({
     remaining_days: Number(it.remaining_days)
   }));
 
-  const schedule = buildReminderSchedule(normalizedItems, settings, nowDate);
+  const rawSchedule = buildReminderSchedule(normalizedItems, settings, nowDate);
+  const customMinute = Number.isFinite(Number(settings.minute)) ? Math.min(59, Math.max(0, Math.round(Number(settings.minute)))) : null;
+  const customTitleTpl = String(settings.custom_title || '').trim();
+  const customBodyTpl = String(settings.custom_message || '').trim();
+
+  const schedule = rawSchedule.map(item => {
+    const fireAt = new Date(item.fire_at);
+    if (customMinute !== null && fireAt.getTime() > nowDate.getTime() + 5000) {
+      fireAt.setMinutes(customMinute, 0, 0);
+    }
+    const ingName = item.name || 'Nguyên liệu';
+    const title = customTitleTpl ? customTitleTpl.replace(/\{name\}/gi, ingName) : item.title;
+    const body = customBodyTpl ? customBodyTpl.replace(/\{name\}/gi, ingName) : item.body;
+    return {
+      ...item,
+      fire_at: fireAt,
+      title,
+      body
+    };
+  });
+
   let shownCount = 0;
 
   for (const item of schedule) {
