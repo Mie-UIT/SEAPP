@@ -82,6 +82,7 @@ import {
 } from './ui/contextHelper.js';
 import { bindAuthEvents, openAccountScreen } from './ui/authUI.js';
 import { scheduleCloudSync } from './services/cloudSyncService.js';
+import { createNavigationController } from './utils/navigationHistory.js';
 
 // Cấu hình kết nối Push Server (server/index.js) - cấu hình nội bộ, không hiển thị trên UI người dùng
 const PRODUCTION_PUSH_SERVER_URL = '';
@@ -378,10 +379,61 @@ function triggerCatPeek(screenId) {
 
 function hookNavigation() {
     const baseShowScreen = window.showScreen;
-    window.showScreen = function (screenId) {
+    const modalIds = [
+        'app-settings-modal',
+        'settings-modal',
+        'location-modal',
+        'profile-avatar-modal',
+        'swap-meal-modal',
+        'meal-choice-modal',
+        'cook-complete-modal'
+    ];
+
+    const getOpenModalEls = () =>
+        modalIds.map(id => $(id)).filter(el => el && el.classList.contains('open'));
+
+    const navController = createNavigationController({
+        initialScreen: 'dashboard-screen',
+        onShowScreen: (screenId, opts) => {
+            window.showScreen(screenId, opts);
+        },
+        hasOpenModal: () => getOpenModalEls().length > 0,
+        closeOpenModals: () => {
+            getOpenModalEls().forEach(el => {
+                el.classList.remove('open');
+                el.setAttribute('aria-hidden', 'true');
+            });
+        }
+    });
+
+    navController.init();
+    window.addEventListener('popstate', e => navController.handlePopState(e));
+
+    // Theo dõi trạng thái mở/đóng modal để nút Back trên điện thoại đóng modal trước khi lùi màn hình
+    if (typeof MutationObserver !== 'undefined') {
+        modalIds.forEach(id => {
+            const modalEl = $(id);
+            if (!modalEl) return;
+            let wasOpen = modalEl.classList.contains('open');
+            const observer = new MutationObserver(() => {
+                const isOpen = modalEl.classList.contains('open');
+                if (isOpen && !wasOpen) {
+                    navController.notifyModalOpened();
+                } else if (!isOpen && wasOpen && getOpenModalEls().length === 0) {
+                    navController.notifyModalClosed();
+                }
+                wasOpen = isOpen;
+            });
+            observer.observe(modalEl, { attributes: true, attributeFilter: ['class'] });
+        });
+    }
+
+    window.showScreen = function (screenId, options = {}) {
         if (typeof baseShowScreen === 'function') {
             baseShowScreen(screenId);
         }
+
+        navController.navigateTo(screenId, options);
 
         const screenEl = $(screenId);
         if (screenEl) {
@@ -870,12 +922,83 @@ function bindEvents() {
         }
         if ($('app-set-bgm-vol-val')) $('app-set-bgm-vol-val').textContent = `${vol}%`;
 
+        const formatTimeStr = (h, m) =>
+            `${String(Math.max(0, Math.min(23, Number(h) || 0))).padStart(2, '0')}:${String(Math.max(0, Math.min(59, Number(m) || 0))).padStart(2, '0')}`;
+
+        const syncNotifTimeUI = (daysVal, hourVal, minuteVal, forceCustom = false) => {
+            const dNum = Number(daysVal ?? 2);
+            const hNum = Number(hourVal ?? 8);
+            const mNum = Number(minuteVal ?? 0);
+            if ($('app-set-notif-days')) $('app-set-notif-days').value = String(dNum);
+            if ($('app-set-notif-hour')) $('app-set-notif-hour').value = String(hNum);
+            if ($('app-set-notif-minute')) $('app-set-notif-minute').value = String(mNum);
+
+            document.querySelectorAll('#app-set-notif-day-pills .notif-preset-pill').forEach(btn => {
+                btn.classList.toggle('active', Number(btn.dataset.days) === dNum);
+            });
+
+            const timeStr = formatTimeStr(hNum, mNum);
+            if ($('app-set-notif-time-input')) $('app-set-notif-time-input').value = timeStr;
+            if ($('app-set-notif-custom-preview')) $('app-set-notif-custom-preview').textContent = timeStr;
+
+            let matchedPreset = false;
+            document.querySelectorAll('#app-set-notif-time-pills .notif-rhythm-btn').forEach(btn => {
+                if (btn.dataset.custom === 'true') return;
+                const isMatch = !forceCustom && Number(btn.dataset.hour) === hNum && Number(btn.dataset.minute) === mNum;
+                btn.classList.toggle('active', isMatch);
+                if (isMatch) matchedPreset = true;
+            });
+
+            const customBtn = document.querySelector('#app-set-notif-time-pills .notif-rhythm-btn[data-custom="true"]');
+            const customRow = $('app-set-notif-custom-row');
+            const showCustom = forceCustom || !matchedPreset;
+            if (customBtn) customBtn.classList.toggle('active', showCustom);
+            if (customRow) customRow.style.display = showCustom ? 'block' : 'none';
+        };
+
+        document.querySelectorAll('#app-set-notif-day-pills .notif-preset-pill').forEach(btn => {
+            btn.onclick = () => {
+                syncNotifTimeUI(
+                    Number(btn.dataset.days),
+                    $('app-set-notif-hour')?.value ?? 8,
+                    $('app-set-notif-minute')?.value ?? 0
+                );
+            };
+        });
+
+        document.querySelectorAll('#app-set-notif-time-pills .notif-rhythm-btn').forEach(btn => {
+            btn.onclick = () => {
+                const days = Number($('app-set-notif-days')?.value ?? 2);
+                if (btn.dataset.custom === 'true') {
+                    syncNotifTimeUI(
+                        days,
+                        $('app-set-notif-hour')?.value ?? 8,
+                        $('app-set-notif-minute')?.value ?? 0,
+                        true
+                    );
+                } else {
+                    syncNotifTimeUI(days, Number(btn.dataset.hour), Number(btn.dataset.minute), false);
+                }
+            };
+        });
+
+        const timeInput = $('app-set-notif-time-input');
+        if (timeInput) {
+            timeInput.onchange = e => {
+                const [hh, mm] = String(e.target.value || '08:00').split(':').map(Number);
+                syncNotifTimeUI(
+                    Number($('app-set-notif-days')?.value ?? 2),
+                    Number.isFinite(hh) ? hh : 8,
+                    Number.isFinite(mm) ? mm : 0,
+                    true
+                );
+            };
+        }
+
         const userSettings = getUserSettings();
         const rem = userSettings.reminders || {};
         if ($('app-set-notif-enabled')) $('app-set-notif-enabled').checked = rem.enabled !== false;
-        if ($('app-set-notif-days')) $('app-set-notif-days').value = String(rem.days_before ?? 2);
-        if ($('app-set-notif-hour')) $('app-set-notif-hour').value = String(rem.hour ?? 8);
-        if ($('app-set-notif-minute')) $('app-set-notif-minute').value = String(rem.minute ?? 0);
+        syncNotifTimeUI(rem.days_before ?? 2, rem.hour ?? 8, rem.minute ?? 0);
         if ($('app-set-notif-title')) $('app-set-notif-title').value = rem.custom_title || '';
         if ($('app-set-notif-msg')) $('app-set-notif-msg').value = rem.custom_message || '';
         syncNotifStatusNote();

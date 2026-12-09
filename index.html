@@ -1197,7 +1197,6 @@
       <div class="map-modal-header">
         <div>
           <h3 data-i18n="settings_title">Cài đặt ứng dụng</h3>
-          <p>Tùy chỉnh ngôn ngữ, nhạc nền và thông báo</p>
         </div>
         <button type="button" id="app-settings-close" class="btn-close-modal" aria-label="Đóng">✕</button>
       </div>
@@ -1278,19 +1277,42 @@
               <span class="app-switch-slider"></span>
             </span>
           </label>
-          <div class="app-set-grid-3">
-            <div class="app-set-col">
-              <label class="form-label" for="app-set-notif-days" data-i18n="settings_notif_days">Báo trước (ngày)</label>
-              <input type="number" id="app-set-notif-days" min="0" max="14" class="input-control" enterkeyhint="done" />
+          <div class="app-set-field">
+            <label class="form-label" data-i18n="settings_notif_days_label">Nhắc trước hạn</label>
+            <div class="notif-preset-pills" id="app-set-notif-day-pills">
+              <button type="button" class="notif-preset-pill" data-days="0" data-i18n="notif_day_0">Đúng ngày</button>
+              <button type="button" class="notif-preset-pill" data-days="1" data-i18n="notif_day_1">1 ngày</button>
+              <button type="button" class="notif-preset-pill" data-days="2" data-i18n="notif_day_2">2 ngày</button>
+              <button type="button" class="notif-preset-pill" data-days="3" data-i18n="notif_day_3">3 ngày</button>
+              <button type="button" class="notif-preset-pill" data-days="5" data-i18n="notif_day_5">5 ngày</button>
             </div>
-            <div class="app-set-col">
-              <label class="form-label" for="app-set-notif-hour" data-i18n="settings_notif_hour">Giờ (0-23)</label>
-              <input type="number" id="app-set-notif-hour" min="0" max="23" class="input-control" enterkeyhint="done" />
+          </div>
+          <div class="app-set-field">
+            <label class="form-label" data-i18n="settings_notif_time_label">Nhắc theo nhịp sinh hoạt</label>
+            <div class="notif-rhythm-grid" id="app-set-notif-time-pills">
+              <button type="button" class="notif-rhythm-btn" data-hour="7" data-minute="30">
+                <span class="rhythm-name" data-i18n="notif_rhythm_morning">Đi chợ sáng</span>
+                <span class="rhythm-time">07:30</span>
+              </button>
+              <button type="button" class="notif-rhythm-btn" data-hour="10" data-minute="30">
+                <span class="rhythm-name" data-i18n="notif_rhythm_noon">Chuẩn bị trưa</span>
+                <span class="rhythm-time">10:30</span>
+              </button>
+              <button type="button" class="notif-rhythm-btn" data-hour="17" data-minute="30">
+                <span class="rhythm-name" data-i18n="notif_rhythm_evening">Nấu tối</span>
+                <span class="rhythm-time">17:30</span>
+              </button>
+              <button type="button" class="notif-rhythm-btn" data-custom="true">
+                <span class="rhythm-name" data-i18n="notif_rhythm_custom">Tùy chỉnh</span>
+                <span class="rhythm-time" id="app-set-notif-custom-preview">08:00</span>
+              </button>
             </div>
-            <div class="app-set-col">
-              <label class="form-label" for="app-set-notif-minute" data-i18n="settings_notif_min">Phút (0-59)</label>
-              <input type="number" id="app-set-notif-minute" min="0" max="59" class="input-control" enterkeyhint="done" />
+            <div class="notif-custom-time-row" id="app-set-notif-custom-row" style="display: none;">
+              <input type="time" id="app-set-notif-time-input" class="input-control" value="08:00" />
             </div>
+            <input type="hidden" id="app-set-notif-days" value="2" />
+            <input type="hidden" id="app-set-notif-hour" value="8" />
+            <input type="hidden" id="app-set-notif-minute" value="0" />
           </div>
           <div class="app-set-field">
             <label class="form-label" for="app-set-notif-title" data-i18n="settings_notif_title">Tiêu đề thông báo</label>
