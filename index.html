@@ -1235,27 +1235,54 @@
             <div class="bgm-track-list" id="app-bgm-track-list">
               <button type="button" class="bgm-track-btn active" data-vid="QAUoVdGDplM">
                 <span class="bgm-track-icon">♪</span>
-                <span class="bgm-track-name">Nhạc nền MiauCook</span>
+                <span class="bgm-track-name">Nhạc nền MiauCook (UIT)</span>
               </button>
-              <button type="button" class="bgm-track-btn" data-vid="jfKfPfyJRdk">
+              <button type="button" class="bgm-track-btn" data-vid="ofN9sVINKPI">
                 <span class="bgm-track-icon">♪</span>
-                <span class="bgm-track-name">Lofi Chill Bếp Ấm</span>
+              <span class="bgm-track-name">Lofi Chill Bếp Ấm</span>
               </button>
-              <button type="button" class="bgm-track-btn" data-vid="5qap5aO4i9A">
+              <button type="button" class="bgm-track-btn" data-vid="rLGN9xGuy_s">
                 <span class="bgm-track-icon">♪</span>
-                <span class="bgm-track-name">Piano Nhẹ Nhàng</span>
+                <span class="bgm-track-name">Piano Nấu Ăn Nhẹ Nhàng</span>
               </button>
-              <button type="button" class="bgm-track-btn" data-vid="I4fxYapxu5M">
+              <button type="button" class="bgm-track-btn" data-vid="RcaTK8m4re8">
+                <span class="bgm-track-icon">♪</span>
+                <span class="bgm-track-name">Piano Thư Giãn</span>
+              </button>
+              <button type="button" class="bgm-track-btn" data-vid="JJagA9utgmA">
               <span class="bgm-track-icon">♪</span>
-              <span class="bgm-track-name">Piano Ghibli Thư Giãn</span>
-            </button>
-              <button type="button" class="bgm-track-btn" data-vid="whcQoFvDsyc">
-              <span class="bgm-track-icon">♪</span>
-              <span class="bgm-track-name">Nhạc Việt Chill Nấu Ăn</span>
-            </button>
+              <span class="bgm-track-name">Cafe Jazz Ấm Cúng</span>
+              </button>
             </div>
           </div>
-
+          
+        <div class="app-bgm-credits" style="margin-top: 10px; font-size: 12px; line-height: 1.5; opacity: 0.85;">
+          <strong>Nguồn nhạc nền:</strong>
+          <ul style="margin: 4px 0 0 18px; padding: 0;">
+            <li>Nhạc nền MiauCook — Bài hát kỷ niệm 20 năm UIT (UIT Channel).</li>
+            <li>
+              Lofi Chill Bếp Ấm —
+              <a href="https://www.youtube.com/watch?v=ofN9sVINKPI" target="_blank" rel="noopener noreferrer">
+                  Cute Melo - Warm Light in the Kitchen
+              </a>
+                (No Copyright).
+            </li>
+            <li>
+              Piano Thư Giãn —
+              <a href="https://www.youtube.com/watch?v=RcaTK8m4re8" target="_blank" rel="noopener noreferrer">
+                Millennials Melody Originals
+              </a>
+                (No Copyright).
+            </li>
+            <li>
+              Cafe Jazz Ấm Cúng —
+              <a href="https://www.youtube.com/watch?v=JJagA9utgmA" target="_blank" rel="noopener noreferrer">
+                  Long Hour Cafe Music (Mary Goolooloo)
+              </a>
+              (Royalty Free).
+            </li>
+          </ul>
+        </div>
           <div id="yt-bgm-player" class="yt-bgm-player" aria-label="YouTube music player"></div>
           <p class="bgm-mobile-hint">Trên điện thoại, nếu nhạc chưa phát, hãy chạm nút phát trên video. iPhone/iPad cần chỉnh âm lượng bằng nút của thiết bị.</p>
 
@@ -1331,26 +1358,64 @@
     </div>
   </div>
 
-  <!-- Script điều khiển màn hình SPA và hiệu ứng active cho nav -->
+<!-- Script điều khiển màn hình SPA và hiệu ứng active cho nav -->
   <script>
     window.showScreen = function (id) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.screen').forEach((s) => s.classList.remove('active'));
       const t = document.getElementById(id);
       if (t) t.classList.add('active');
     };
+
     window.setActiveNav = function (el) {
-      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach((i) => i.classList.remove('active'));
       el.classList.add('active');
     };
   </script>
+
   <script type="module" src="./src/main.js"></script>
 
-  <!-- Đăng ký Service Worker -->
+<!-- Đăng ký Service Worker -->
   <script>
-    if ('serviceWorker' in navigator) {
+  if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(console.error);
       });
+    }
+
+    let ytBgmPlayer = null;
+    let isBgmActive = false;
+
+    /**
+     * Dừng nhạc dứt điểm và dọn sạch khung nhúng #yt-bgm-player
+     */
+    function stopAndClearBgmPlayer() {
+      isBgmActive = false;
+
+      const playerContainer = document.getElementById('yt-bgm-player');
+
+      try {
+        if (ytBgmPlayer) {
+          if (typeof ytBgmPlayer.stopVideo === 'function') {
+            ytBgmPlayer.stopVideo();
+          }
+          if (typeof ytBgmPlayer.mute === 'function') {
+            ytBgmPlayer.mute();
+          }
+          if (typeof ytBgmPlayer.destroy === 'function') {
+            ytBgmPlayer.destroy();
+          }
+        }
+      } catch (err) {
+        // Bỏ qua nếu player chưa khởi tạo xong hoặc đã bị gỡ
+      }
+
+      ytBgmPlayer = null;
+
+      // Dọn sạch iframe/nội dung bên trong #yt-bgm-player để không phát ngầm
+      if (playerContainer) {
+        playerContainer.innerHTML = '';
+        playerContainer.style.display = 'none';
+      }
     }
   </script>
 </body>
