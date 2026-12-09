@@ -472,7 +472,7 @@ export function bindMealPlanEvents(state) {
 
     if (act === 'open-recipe') {
       const recipeId = btn.dataset.recipeId;
-      if (recipeId) openRecipe(recipeId, state);
+      if (recipeId) openRecipe(recipeId, state, 'meal-plan-screen');
       return;
     }
 

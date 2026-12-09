@@ -1025,6 +1025,29 @@ textarea,
   font-size: 14px;
   cursor: pointer;
 }
+
+.btn-close-modal {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid #cfe2d1;
+  background: #eff7f0;
+  color: #1b5e20;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.btn-close-modal:active {
+  transform: scale(0.92);
+  background: #dcf0de;
+}
 .map-gps-status {
   font-size: 12px;
   color: #4f5f53;
@@ -4865,4 +4888,81 @@ body.keyboard-open .cat-peek-toast {
   font-size: 12px;
   cursor: pointer;
   flex-shrink: 0;
+}
+
+.notif-preset-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.notif-preset-pill {
+  flex: 1 1 auto;
+  min-width: 64px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid #dce8dd;
+  background: #f8fbf8;
+  color: #2c4330;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.16s ease;
+}
+
+.notif-preset-pill.active {
+  background: #2e7d32;
+  border-color: #2e7d32;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(46, 125, 50, 0.22);
+}
+
+.notif-rhythm-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.notif-rhythm-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid #dce8dd;
+  background: #f8fbf8;
+  color: #1f3322;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.16s ease;
+}
+
+.notif-rhythm-btn .rhythm-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.notif-rhythm-btn .rhythm-time {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4a6b4f;
+}
+
+.notif-rhythm-btn.active {
+  background: #e9f5ea;
+  border-color: #2e7d32;
+  color: #1b5e20;
+  box-shadow: 0 3px 10px rgba(46, 125, 50, 0.14);
+}
+
+.notif-rhythm-btn.active .rhythm-time {
+  color: #2e7d32;
+}
+
+.notif-custom-time-row {
+  margin-top: 8px;
 }
