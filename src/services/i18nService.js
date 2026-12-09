@@ -485,7 +485,9 @@ const UNIT_TRANS = {
   quả: { en: 'pcs', ja: '個' },
   củ: { en: 'bulb', ja: '個' },
   tép: { en: 'cloves', ja: '片' },
+  con: { en: 'pcs', ja: '匹' },
   bó: { en: 'bunch', ja: '束' },
+  bắp: { en: 'head', ja: '株' },
   gói: { en: 'pack', ja: '袋' },
   hũ: { en: 'jar', ja: '瓶' },
   nhánh: { en: 'sprig', ja: '本' },
@@ -763,7 +765,7 @@ const PATTERN_RULES = [
     ja: m => `材料: ${trList(m[1], 'ja')}`
   },
   {
-    re: /^([\d.,]+)\s+(quả|củ|tép|bó|gói|hũ|nhánh|trái|miếng|phần|cây|hộp|lon|ổ|chiếc|cái|viên|bông|khúc)(.*)$/i,
+    re: /^([\d.,]+)\s+(quả|củ|tép|con|bắp|bó|gói|hũ|nhánh|trái|miếng|phần|cây|hộp|lon|ổ|chiếc|cái|viên|bông|khúc)(.*)$/i,
     en: m => {
       const u = UNIT_TRANS[m[2].toLowerCase()]?.en || m[2];
       const tail = m[3].replace('· Đồ ăn thừa', '· Leftover').replace('· Thừa', '· Leftover');
