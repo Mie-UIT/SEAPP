@@ -4,7 +4,7 @@ const BGM_VIDEO_KEY = 'miaucook_bgm_video_id';
 const BGM_VOLUME_KEY = 'miaucook_bgm_volume';
 export const DEFAULT_BGM_VIDEO_ID = 'QAUoVdGDplM';
 export const BGM_PRESETS = [
-  { id: 'QAUoVdGDplM', label: 'Nhạc nền MiauCook (mặc định)' },
+  { id: 'QAUoVdGDplM', label: 'Khát vọng 20 - UIT (mặc định)' },
   { id: 'jfKfPfyJRdk', label: 'Lofi Chill Bếp Ấm' },
   { id: '5qap5aO4i9A', label: 'Piano Nhẹ Nhàng' }
 ];

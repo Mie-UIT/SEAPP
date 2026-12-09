@@ -333,7 +333,7 @@ const PHRASES = {
   'Gửi thử thông báo': { en: 'Test notification', ja: 'テスト通知を送る' },
   'Lưu cài đặt': { en: 'Save settings', ja: '設定を保存' },
   'Tìm mua nguyên liệu': { en: 'Find stores nearby', ja: '近くの店を探す' },
-  'Nhạc nền MiauCook': { en: 'MiauCook Theme', ja: 'MiauCook テーマ' },
+  'Khát vọng 20 - UIT': { en: 'Khát vọng 20 - UIT', ja: 'Khát vọng 20 - UIT' },
   'Lofi Chill Bếp Ấm': { en: 'Warm Kitchen Lofi', ja: 'ほっこりキッチン Lofi' },
   'Piano Nhẹ Nhàng': { en: 'Gentle Piano', ja: 'やさしいピアノ' },
   'Chọn bài nhạc nền': { en: 'Choose background track', ja: 'BGMを選択' },
