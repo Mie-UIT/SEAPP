@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: miaucook-push-server
+    env: node
+    plan: free
+    buildCommand: "echo 'MiauCook Push Server ready'"
+    startCommand: "node server/index.js"
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "3001"
+      - key: REMINDER_CHECK_INTERVAL_MS
+        value: "60000"
+      - key: VAPID_SUBJECT
+        value: "mailto:admin@miaucook.web.app"
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+

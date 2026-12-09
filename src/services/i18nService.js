@@ -305,6 +305,10 @@ const PHRASES = {
   'Piano Nhẹ Nhàng': { en: 'Gentle Piano', ja: 'やさしいピアノ' },
   'Chọn bài nhạc nền': { en: 'Choose background track', ja: 'BGMを選択' },
   'Âm lượng nhạc nền': { en: 'Background volume', ja: 'BGM音量' },
+  'Trên điện thoại, nếu nhạc chưa phát, hãy chạm nút phát trên video. iPhone/iPad cần chỉnh âm lượng bằng nút của thiết bị.': {
+    en: 'On phones, tap the video play button if music does not start. On iPhone/iPad, use the device buttons to adjust volume.',
+    ja: 'スマートフォンで再生されない場合は、動画の再生ボタンをタップしてください。iPhone/iPadでは本体の音量ボタンを使ってください。'
+  },
   'Ước tính tham khảo, không phải tư vấn y tế. Dữ liệu chỉ lưu trên máy bạn.': { en: 'Reference estimate only, not medical advice. Data stays on your device.', ja: '参考値であり医療助言ではありません。データは端末内にのみ保存されます。' },
   'Mở bản đồ siêu thị': { en: 'Open store map', ja: 'スーパー地図を開く' },
   'Tìm siêu thị gần bạn có đủ món cần mua': { en: 'Find nearby stores with your missing items', ja: '不足食材が揃う近くの店を探す' },

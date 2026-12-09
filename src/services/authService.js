@@ -54,6 +54,8 @@ export function formatAuthError(err) {
       return 'Địa chỉ email không hợp lệ.';
     case 'auth/popup-blocked':
       return 'Trình duyệt đang chặn cửa sổ bật lên (popup). Hãy cho phép popup cho trang này.';
+    case 'auth/unauthorized-domain':
+      return 'Tên miền hiện tại chưa được cấp quyền đăng nhập trên Firebase (Authorized domains). Hãy thêm tên miền này trong Firebase Console → Authentication → Settings.';
     default:
       return err?.message || 'Đăng nhập thất bại. Vui lòng thử lại.';
   }

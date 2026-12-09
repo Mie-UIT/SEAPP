@@ -12,7 +12,6 @@ export const BGM_PRESETS = [
 let audioCtx = null;
 let ytPlayer = null;
 let ytReady = false;
-let ytPendingPlay = false;
 let ytApiLoading = false;
 let bgmStateListener = null;
 
@@ -337,27 +336,24 @@ function mountYouTubePlayer(containerId) {
 
   const activeVid = getBgmVideoId();
   ytPlayer = new window.YT.Player(containerId, {
-    height: '1',
-    width: '1',
+    height: '225',
+    width: '480',
     videoId: activeVid,
     playerVars: {
       autoplay: 0,
-      controls: 0,
+      controls: 1,
       loop: 1,
       playlist: activeVid,
       playsinline: 1,
       modestbranding: 1,
-      rel: 0
+      rel: 0,
+      origin: window.location.origin
     },
     events: {
       onReady: (event) => {
         ytReady = true;
         try {
           applyYouTubeVolume(event.target, getBgmVolume());
-          if (isBgmEnabled() && ytPendingPlay) {
-            ytPendingPlay = false;
-            event.target.playVideo();
-          }
         } catch {}
         notifyBgmState();
       },
@@ -409,8 +405,6 @@ export function ensureBgmStartedOnGesture() {
         ytPlayer.playVideo();
       }
     } catch {}
-  } else {
-    ytPendingPlay = true;
   }
 }
 
@@ -424,11 +418,8 @@ export function toggleBgm() {
         applyYouTubeVolume(ytPlayer, getBgmVolume());
         ytPlayer.playVideo();
       } catch {}
-    } else {
-      ytPendingPlay = true;
     }
   } else if (ytPlayer && ytReady) {
-    ytPendingPlay = false;
     try {
       ytPlayer.pauseVideo();
     } catch {}
