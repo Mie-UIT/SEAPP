@@ -10,7 +10,7 @@ const PROFILE_AVATAR_STORAGE_KEY = 'miaucook_profile_avatar';
  * Thêm các icon mặc định mới vào mảng này (cùng thư mục ./public/icon/).
  */
 export const PROFILE_AVATAR_OPTIONS = [
-  { id: 'cat_default', src: './public/icon/cat_icon.png', label: 'Mèo' },
+  { id: 'cat_default', src: './public/icon/cat_icon.png', label: 'Miau' },
   { id: 'cat_chef', src: './public/icon/icon_01_meo.png', label: 'Mèo đầu bếp' },
   { id: 'avatar_dog', src: './public/icon/icon_02_cho.png', label: 'Cún' },
   { id: 'avatar_bird', src: './public/icon/icon_03_chim-con.png', label: 'Chim' },

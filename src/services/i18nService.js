@@ -808,7 +808,27 @@ const PHRASES = {
   'Đây là đồ ăn thừa (chỉ cảnh báo hạn dùng)': {
     en: 'This is a leftover (expiry alert only)',
     ja: '残り物（期限通知のみ）'
-  }
+  },
+  'Chọn ảnh đại diện': { en: 'Choose Avatar', ja: 'アバターを選択' },
+  'Chọn một biểu tượng mặc định của MiauCook': {
+    en: 'Pick a default MiauCook icon',
+    ja: 'MiauCookのデフォルトアイコンを選択'
+  },
+  'Miau': { en: 'Miau', ja: 'ミャオ' },
+  'Mèo': { en: 'Cat', ja: '猫' },
+  'Bird': { en: 'Bird', ja: 'ことり' },
+  'Panda': { en: 'Panda', ja: 'パンダ' },
+  'Bunny': { en: 'Bunny', ja: 'うさぎ' },
+  'Dino': { en: 'Dino', ja: 'きょうりゅう' },
+  'Shiba': { en: 'Shiba', ja: '柴犬' },
+  'Hamster': { en: 'Hamster', ja: 'ハムスター' },
+  'Mèo ngại ngùng': { en: 'Shy cat', ja: '照れ猫' },
+  'Mèo cà rốt': { en: 'Carrot cat', ja: 'にんじん猫' },
+  'Mèo gà con': { en: 'Chick cat', ja: 'ひよこ猫' },
+  'Mèo trong hộp': { en: 'Box cat', ja: '箱入り猫' },
+  'Mèo cài hoa': { en: 'Flower cat', ja: 'お花猫' },
+  'Mèo nằm lười': { en: 'Lazy cat', ja: 'ごろ寝猫' },
+  'Mèo mầm cây': { en: 'Sprout cat', ja: 'ふたば猫' }
 };
 
 const UNIT_TRANS = {
@@ -956,23 +976,6 @@ const PATTERN_RULES = [
     re: /^Nguyên liệu còn thiếu \((\d+)\)$/,
     en: m => `Missing ingredients (${m[1]})`,
     ja: m => `不足している食材 (${m[1]})`
-  },
-  {
-    re: /^([^\(]+\([^)]+\)(?:,\s*[^\(]+\([^)]+\))*)$/,
-    en: m => m[1].split(',').map(seg => {
-      const p = seg.trim().match(/^(.+?)\s*\(([^)]+)\)$/);
-      if (!p) return seg.trim();
-      const amtMatch = p[2].trim().match(/^([\d.,]+)\s+([^\d\s]+)$/);
-      const amtText = amtMatch ? `${amtMatch[1]} ${UNIT_TRANS[amtMatch[2].toLowerCase()]?.en || amtMatch[2]}` : p[2];
-      return `${trName(p[1], 'en')} (${amtText})`;
-    }).join(', '),
-    ja: m => m[1].split(',').map(seg => {
-      const p = seg.trim().match(/^(.+?)\s*\(([^)]+)\)$/);
-      if (!p) return seg.trim();
-      const amtMatch = p[2].trim().match(/^([\d.,]+)\s+([^\d\s]+)$/);
-      const amtText = amtMatch ? `${amtMatch[1]} ${UNIT_TRANS[amtMatch[2].toLowerCase()]?.ja || amtMatch[2]}` : p[2];
-      return `${trName(p[1], 'ja')} (${amtText})`;
-    }).join(', ')
   },
   {
     re: /^\/\s*mục tiêu\s+(.+)$/i,
@@ -1351,6 +1354,23 @@ const PATTERN_RULES = [
     re: /^Thiếu (.+)$/,
     en: m => `Need ${m[1]}`,
     ja: m => `不足 ${m[1]}`
+  },
+  {
+    re: /^([^\(]+\([^)]+\)(?:,\s*[^\(]+\([^)]+\))*)$/,
+    en: m => m[1].split(',').map(seg => {
+      const p = seg.trim().match(/^(.+?)\s*\(([^)]+)\)$/);
+      if (!p) return seg.trim();
+      const amtMatch = p[2].trim().match(/^([\d.,]+)\s+([^\d\s]+)$/);
+      const amtText = amtMatch ? `${amtMatch[1]} ${UNIT_TRANS[amtMatch[2].toLowerCase()]?.en || amtMatch[2]}` : p[2];
+      return `${trName(p[1], 'en')} (${amtText})`;
+    }).join(', '),
+    ja: m => m[1].split(',').map(seg => {
+      const p = seg.trim().match(/^(.+?)\s*\(([^)]+)\)$/);
+      if (!p) return seg.trim();
+      const amtMatch = p[2].trim().match(/^([\d.,]+)\s+([^\d\s]+)$/);
+      const amtText = amtMatch ? `${amtMatch[1]} ${UNIT_TRANS[amtMatch[2].toLowerCase()]?.ja || amtMatch[2]}` : p[2];
+      return `${trName(p[1], 'ja')} (${amtText})`;
+    }).join(', ')
   }
 ];
 
@@ -1397,7 +1417,10 @@ function translateString(original, lang) {
   for (const rule of PATTERN_RULES) {
     const match = trimmed.match(rule.re);
     if (match && typeof rule[lang] === 'function') {
-      return `${leading}${rule[lang](match)}${trailing}`;
+      const translated = rule[lang](match);
+      if (translated && translated !== trimmed) {
+        return `${leading}${translated}${trailing}`;
+      }
     }
   }
 

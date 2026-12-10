@@ -1,4 +1,4 @@
-const CACHE_NAME = 'miaucook-v6';
+const CACHE_NAME = 'miaucook-v7';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -42,7 +42,7 @@ self.addEventListener('fetch', (event) => {
   // Network-First cho HTML/JS/CSS/JSON để luôn nhận bản cập nhật mới nhất khi có mạng
   if (isSameOrigin && isCodeAsset) {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: 'no-cache' })
         .then((response) => {
           if (response && response.status === 200 && response.type === 'basic') {
             const clone = response.clone();
