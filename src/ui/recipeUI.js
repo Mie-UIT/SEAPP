@@ -436,14 +436,16 @@ function updateCircularTimerVisual(totalSeconds, remainingSeconds, maxDragMin = 
 
   const r = 88;
   const circumference = 2 * Math.PI * r;
-  const modSec = remainingSeconds % (maxDragMin * 60);
+  const maxTurnSec = maxDragMin * 60;
+  const modSec = remainingSeconds % maxTurnSec;
   const minsRatio =
     remainingSeconds > 0 && modSec === 0
       ? 1
-      : Math.min(1, Math.max(0, modSec / (maxDragMin * 60)));
+      : Math.min(1, Math.max(0, modSec / maxTurnSec));
+  const arcRatio = remainingSeconds >= maxTurnSec ? 1 : minsRatio;
   if (progressEl) {
     progressEl.style.strokeDasharray = `${circumference}`;
-    progressEl.style.strokeDashoffset = `${circumference * (1 - minsRatio)}`;
+    progressEl.style.strokeDashoffset = `${circumference * (1 - arcRatio)}`;
   }
 
   if (knobEl && wrapEl) {
@@ -883,33 +885,6 @@ export function renderRecipeDetail(state) {
     })
     .join("");
 
-  const timerState = state.activeTimer ? state.activeTimer.getState() : null;
-  const timerBoxHtml = state.cookMode
-    ? `
-        <div id="cook-timer-box" class="timer-box">
-          <div id="cook-timer-label" class="timer-label">${state.activeTimer ? esc(state.timerLabel) : "Đồng hồ bấm giờ nấu ăn"}</div>
-          <div id="cook-timer-clock" class="timer-clock">${timerState ? timerState.formattedTime : "05:00"}</div>
-          <div class="timer-controls">
-            ${
-              state.activeTimer
-                ? `
-              <button type="button" id="cook-timer-toggle" class="timer-ctrl-btn primary" data-act="timer-toggle">
-                ${timerState.isRunning ? "Tạm dừng" : timerState.isPaused ? "Tiếp tục" : "Chạy lại"}
-              </button>
-              <button type="button" class="timer-ctrl-btn" data-act="timer-reset">Đặt lại</button>
-            `
-                : `
-              <button type="button" class="timer-ctrl-btn" data-act="step-timer" data-min="2" data-label="Bấm giờ nhanh 2 phút">2 phút</button>
-              <button type="button" class="timer-ctrl-btn" data-act="step-timer" data-min="5" data-label="Bấm giờ nhanh 5 phút">5 phút</button>
-              <button type="button" class="timer-ctrl-btn" data-act="step-timer" data-min="10" data-label="Bấm giờ nhanh 10 phút">10 phút</button>
-              <button type="button" class="timer-ctrl-btn" data-act="step-timer" data-min="15" data-label="Bấm giờ nhanh 15 phút">15 phút</button>
-            `
-            }
-          </div>
-        </div>
-    `
-    : "";
-
   const steps =
     guide && guide.steps
       ? guide.steps
@@ -1012,16 +987,8 @@ export function renderRecipeDetail(state) {
           ${usageRowsHtml}
         </div>
 
-        ${
-          !state.cookMode
-            ? `
-          <button type="button" class="btn-start-cook" data-act="start-cook" ${canStartCook ? "" : "disabled"}>Bắt đầu nấu</button>
-          ${!canStartCook ? `<div class="cook-lock-note">Cần tối thiểu 50% nguyên liệu trong tủ để bắt đầu nấu (hiện tại: ${matchPct}%). Hãy tìm mua thêm hoặc chọn nguyên liệu thay thế.</div>` : ""}
-        `
-            : ""
-        }
-
-        ${timerBoxHtml}
+        <button type="button" class="btn-start-cook" data-act="start-cook" ${canStartCook ? "" : "disabled"}>Bắt đầu nấu</button>
+        ${!canStartCook ? `<div class="cook-lock-note">Cần tối thiểu 50% nguyên liệu trong tủ để bắt đầu nấu (hiện tại: ${matchPct}%). Hãy tìm mua thêm hoặc chọn nguyên liệu thay thế.</div>` : ""}
 
         ${guide && guide.seasonings && guide.seasonings.length > 0 ? `<div class="spice-note" style="margin-bottom: 12px; font-size: 13px; color: #555;"><strong>Gia vị:</strong> ${guide.seasonings.map(esc).join(", ")}</div>` : ""}
 

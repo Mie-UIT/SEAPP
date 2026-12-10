@@ -51,7 +51,7 @@ const DICT = {
     welcome_name_desc: 'Mèo Méo sẽ xưng hô thật thân thiện và lưu tên vào hồ sơ của bạn nhé!',
     welcome_name_next: 'Tiếp tục',
     cook_popup_tag: 'CHẾ ĐỘ NẤU ĂN',
-    cook_timer_drag_hint: 'Kéo vòng tròn để chọn phút',
+    cook_timer_drag_hint: 'Kéo vòng tròn để điều chỉnh thời gian',
     cook_timer_manual_label: 'Hoặc nhập phút:',
     cook_timer_apply: 'Đặt',
     settings_save: 'Lưu cài đặt'
@@ -100,7 +100,7 @@ const DICT = {
     welcome_name_desc: 'MiauCook will greet you warmly and save your name to your profile!',
     welcome_name_next: 'Continue',
     cook_popup_tag: 'COOKING MODE',
-    cook_timer_drag_hint: 'Drag ring to set minutes',
+    cook_timer_drag_hint: 'Drag ring to adjust time',
     cook_timer_manual_label: 'Or enter min:',
     cook_timer_apply: 'Set',
     settings_save: 'Save settings'
@@ -149,7 +149,7 @@ const DICT = {
     welcome_name_desc: 'プロフィールに保存して、ミャウクックが親しみを込めて呼びかけます！',
     welcome_name_next: '次へ',
     cook_popup_tag: 'クッキングモード',
-    cook_timer_drag_hint: '円をドラッグして分を設定',
+    cook_timer_drag_hint: '円をドラッグして時間を調整',
     cook_timer_manual_label: '手入力（分）:',
     cook_timer_apply: '設定',
     settings_save: '設定を保存'
