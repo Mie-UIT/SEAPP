@@ -22,11 +22,10 @@ export const DEFAULT_ALL_UNITS = ['g', 'kg', 'ml', 'l', 'quả', 'gói', 'hũ', 
 const INGREDIENT_SYNONYMS = {
     'dau phu': ['dau hu', 'dau hu non', 'dau hu trang'],
     'dau hu': ['dau phu', 'dau hu non', 'dau hu trang'],
-    'trung ga': ['trung', 'trung vit', 'hot ga'],
-    'trung vit': ['trung', 'trung ga', 'hot vit'],
-    'trung': ['trung ga', 'trung vit'],
-    'thit heo': ['thit lon', 'thit ba chi', 'thit nac', 'thit bam'],
-    'thit lon': ['thit heo', 'thit ba chi', 'thit nac'],
+    'trung ga': ['trung vit/trung ga', 'hot ga', 'trung ga ta', 'trung ga cong nghiep'],
+    'trung vit': ['trung vit/trung ga', 'hot vit'],
+    'thit heo': ['thit lon'],
+    'thit lon': ['thit heo'],
     'thom': ['dua', 'trai thom'],
     'dua': ['thom', 'trai thom'],
     'ngo ri': ['rau mui'],
@@ -47,6 +46,14 @@ function expandSearchTerms(normText) {
     return Array.from(terms);
 }
 
+function getCatalogVariants(rawName) {
+    // Tách cả dấu ngoặc "(" và dấu gạch chéo "/" (vd: "Trứng vịt/Trứng gà" -> ["trung vit/trung ga", "trung vit", "trung ga"])
+    const base = String(rawName || '').split('(')[0].trim();
+    const parts = base.split('/').map(p => normalizeText(p)).filter(Boolean);
+    const full = normalizeText(base);
+    return Array.from(new Set([full, ...parts].filter(Boolean)));
+}
+
 function findIngredientInState(rawLabel, state) {
     const label = String(rawLabel || '').trim();
     if (!label || !state) return null;
@@ -64,10 +71,10 @@ function findIngredientInState(rawLabel, state) {
     const all = [...mapList, ...catalogList];
     const searchTerms = expandSearchTerms(normClean);
 
-    // 1. Khớp chính xác tên, alias hoặc từ đồng nghĩa
+    // 1. Khớp CHÍNH XÁC tên gốc, các vế sau dấu "/" (như "Trứng vịt/Trứng gà"), alias hoặc từ đồng nghĩa
     const exact = all.find(i => {
-        const n = normalizeText(String(i.name || '').split('(')[0]);
-        if (searchTerms.includes(n)) return true;
+        const variants = getCatalogVariants(i.name);
+        if (variants.some(v => searchTerms.includes(v))) return true;
         if (Array.isArray(i.aliases)) {
             return i.aliases.some(a => searchTerms.includes(normalizeText(a)));
         }
@@ -75,15 +82,17 @@ function findIngredientInState(rawLabel, state) {
     });
     if (exact) return exact;
 
-    // 2. Khớp chứa nhau (ví dụ nhập "Trứng gà", catalog ghi "Trứng" hoặc ngược lại)
-    return all.find(i => {
-        const n = normalizeText(String(i.name || '').split('(')[0]);
-        return n.length >= 3 && searchTerms.some(term =>
-            term.length >= 3 && (n.includes(term) || term.includes(n))
+    // 2. Khớp tiền tố bắt đầu bằng cụm từ đã nhập
+    const startsWithMatch = all.find(i => {
+        const variants = getCatalogVariants(i.name);
+        return variants.some(v =>
+            searchTerms.some(term => v.startsWith(`${term} `) || term.startsWith(`${v} `))
         );
-    }) || null;
-}
+    });
+    if (startsWithMatch) return startsWithMatch;
 
+    return null;
+}
 export function renderUnitOptions(unitSelect, units, selectedUnit) {
     if (!unitSelect) return;
     const safeUnits = Array.isArray(units) && units.length > 0 ? units : DEFAULT_ALL_UNITS;
@@ -141,8 +150,11 @@ export function onAddSubmit(e, state, onSaved) {
         const cleanName = rawLabel.split('(')[0].trim();
         const ing = findIngredientInState(rawLabel, state);
 
-        // Chỉ đánh dấu đồ thừa khi người dùng chủ động tích ô "Đồ ăn thừa" hoặc chọn mục thuộc nhóm "Đồ ăn thừa"
-        const isLeftover = Boolean($('add-leftover')?.checked) || Boolean(ing && ing.category === 'Đồ ăn thừa');
+        const userCheckedLeftover = Boolean($('add-leftover')?.checked);
+        const isCatalogLeftover = Boolean(ing && ing.category === 'Đồ ăn thừa');
+        // Nếu người dùng nhập món hoàn toàn không có trong data.json (không có ing.id),
+        // fridgeService bắt buộc phải đánh dấu is_leftover = true mới cho phép lưu.
+        const isLeftover = userCheckedLeftover || isCatalogLeftover || !ing;
 
         const payload = {
             amount: Number($('add-amount').value),
@@ -154,11 +166,11 @@ export function onAddSubmit(e, state, onSaved) {
 
         if (ing) {
             payload.ingredient_id = ing.id;
-            // Giữ tên hiển thị thân thiện nếu người dùng chọn từ catalog, hoặc giữ tên sạch
-            payload.name = ing.name;
+            // Giữ đúng tên bạn vừa nhập (vd: "Trứng gà") nếu catalog lưu tên chung ("Trứng")
+            payload.name = cleanName || ing.name;
         } else if (rawLabel) {
             payload.name = cleanName || rawLabel;
-            payload.merge_if_exists = true;
+            payload.merge_if_exists = false;
         } else {
             throw new Error('Vui lòng chọn hoặc nhập tên nguyên liệu.');
         }
