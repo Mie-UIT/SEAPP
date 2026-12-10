@@ -167,7 +167,7 @@
             </g>
           </svg>
         </div>
-        <h1 class="splash-brand">MiauCook</h1>
+        <h1 id="splash-brand-text" class="splash-brand">MiauCook</h1>
       </div>
     </div>
     <!-- ================= 1. DASHBOARD TỦ LẠNH ================= -->
@@ -682,12 +682,13 @@
     <!-- ================= 4B. KHO TẤT CẢ CÔNG THỨC ================= -->
     <div id="all-recipes-screen" class="screen">
       <div class="content-scroll">
-        <div class="detail-top-bar">
-          <button type="button" class="btn-back" onclick="showScreen('recipes-screen')">❮</button>
+        <div class="detail-top-bar all-recipes-top-bar">
+          <button type="button" class="btn-back all-recipes-back-btn" onclick="showScreen('recipes-screen')">❮</button>
           <div class="all-recipes-title-group">
             <h2>Kho công thức</h2>
             <p id="all-recipes-count-text">Tất cả món ăn để tham khảo</p>
           </div>
+          <button type="button" id="btn-open-custom-recipe" class="btn-add-custom-recipe" data-i18n="custom_recipe_add_btn">+ Món của tôi</button>
         </div>
 
         <div class="all-recipes-toolbar">
@@ -978,7 +979,7 @@
           <!-- Tên hiển thị -->
           <div class="profile-field" style="margin-bottom: 12px;">
             <label for="prof-display-name">Tên của bạn</label>
-            <input type="text" id="prof-display-name" maxlength="40" placeholder="Ví dụ: My, Mèo Con..."
+            <input type="text" id="prof-display-name" maxlength="40" placeholder="Ví dụ: MeoMeo, MiauCook..."
               enterkeyhint="done" />
           </div>
 
@@ -1013,13 +1014,13 @@
           <!-- Hàng 2: Chiều cao & Cân nặng -->
           <div class="profile-grid-2">
             <div class="profile-field">
-              <label for="prof-height">Chiều cao</label>
+              <label for="prof-height">Chiều cao (cm)</label>
               <input type="number" id="prof-height" inputmode="decimal" placeholder="Ví dụ: 165cm"
                 enterkeyhint="done" />
             </div>
 
             <div class="profile-field">
-              <label for="prof-weight">Cân nặng</label>
+              <label for="prof-weight">Cân nặng (kg)</label>
               <input type="number" id="prof-weight" inputmode="decimal" placeholder="Ví dụ: 60kg" enterkeyhint="done" />
             </div>
           </div>
@@ -1064,7 +1065,7 @@
           <!-- Số người ăn theo bữa (chỉ hỏi 1 lần khi thiết lập hồ sơ) -->
           <div class="profile-field">
             <label>Số người ăn mặc định theo bữa</label>
-           s <div class="profile-meal-servings-grid" id="prof-meal-servings-grid">
+            <div class="profile-meal-servings-grid" id="prof-meal-servings-grid">
               <div class="profile-meal-serving-box" data-meal-slot="sang">
                 <span class="profile-meal-serving-label">Bữa sáng</span>
                 <input id="prof-servings-sang" type="hidden" value="2" />
@@ -1285,9 +1286,6 @@
     <!-- Popup hỏi tên lần đầu mở app -->
     <div id="welcome-name-modal" class="map-modal-backdrop" aria-hidden="true">
       <div class="map-modal-card celebrate-card welcome-name-card">
-        <div class="celebrate-paw-badge welcome-cat-bounce" aria-hidden="true">
-          <img src="./public/icon/miaucook-logo.png" alt="MiauCook" class="celebrate-cat-img" />
-        </div>
         <h3 data-i18n="welcome_name_title" style="margin: 0 0 6px; color: #1b5e20; font-size: 20px;">Bạn muốn được gọi
           là gì?</h3>
         <p data-i18n="welcome_name_desc" style="font-size: 13.5px; color: #4f5f53; margin: 0 0 14px; line-height: 1.5;">
@@ -1307,6 +1305,50 @@
           <img src="./public/icon/avatar_cat_01_fork-spoon.png" alt="Mèo Méo" class="cat-run-img" />
           <span class="cat-run-bubble" id="cat-run-greeting">Meo~ Chào bạn!</span>
         </div>
+      </div>
+    </div>
+
+    <!-- Popup Thêm công thức riêng (Món của tôi) -->
+    <div id="custom-recipe-modal" class="map-modal-backdrop" aria-hidden="true">
+      <div class="map-modal-card app-settings-modal-card">
+        <div class="map-modal-header">
+          <div>
+            <h3 data-i18n="custom_recipe_modal_title">Thêm món của tôi</h3>
+          </div>
+          <button type="button" id="custom-recipe-close" class="btn-close-modal" aria-label="Đóng">✕</button>
+        </div>
+        <form id="custom-recipe-form" class="app-settings-body" style="gap:10px;">
+          <div class="app-set-field">
+            <label class="form-label" for="custom-rec-name">Tên món ăn</label>
+            <input type="text" id="custom-rec-name" class="input-control" placeholder="Ví dụ: Trứng chiên hành" required enterkeyhint="done" />
+          </div>
+          <div style="display:flex; gap:10px;">
+            <div class="app-set-field" style="flex:1;">
+              <label class="form-label" for="custom-rec-type">Loại món</label>
+              <select id="custom-rec-type" class="input-control">
+                <option value="Món mặn">Món mặn</option>
+                <option value="Món canh">Món canh</option>
+                <option value="Món xào">Món xào</option>
+                <option value="Món rau">Món rau</option>
+                <option value="Món chính">Món chính</option>
+              </select>
+            </div>
+            <div class="app-set-field" style="width:92px;">
+              <label class="form-label" for="custom-rec-time">Phút nấu</label>
+              <input type="number" id="custom-rec-time" class="input-control" min="1" max="240" value="15" enterkeyhint="done" />
+            </div>
+          </div>
+          <div class="app-set-field">
+            <label class="form-label">Nguyên liệu cần</label>
+            <div id="custom-rec-ing-rows" style="display:flex; flex-direction:column; gap:6px;"></div>
+            <button type="button" id="custom-rec-add-ing" class="btn-meal-tool" style="margin-top:6px; width:100%;">+ Thêm nguyên liệu</button>
+          </div>
+          <div class="app-set-field">
+            <label class="form-label" for="custom-rec-steps">Cách làm (mỗi dòng 1 bước)</label>
+            <textarea id="custom-rec-steps" class="input-control" rows="3" placeholder="Bước 1: Sơ chế nguyên liệu...&#10;Bước 2: Chế biến và thưởng thức."></textarea>
+          </div>
+          <button type="submit" class="btn-submit" style="margin-top:4px;">Lưu món của tôi</button>
+        </form>
       </div>
     </div>
 
@@ -1661,13 +1703,6 @@
             data-i18n="settings_notif_test">Gửi thử thông báo</button>
         </div>
 
-        <div class="app-set-section">
-          <label class="app-set-title" data-i18n="settings_install_title">Cài đặt lên điện thoại</label>
-          <div id="app-install-note" class="app-notif-status-note">Tải MiauCook về màn hình chính để dùng như ứng dụng
-            trên Android &amp; iOS.</div>
-          <button type="button" id="btn-install-pwa" class="btn-meal-tool app-test-notif-btn" style="display: none;"
-            data-i18n="settings_install_btn">Cài đặt MiauCook về máy</button>
-        </div>
       </div>
 
       <button type="button" id="app-settings-save" class="btn-submit" style="margin-top: 10px;"

@@ -1331,7 +1331,7 @@
         },
         {
           "ingredient_id": "ing_006",
-          "amount": 20
+          "amount": 15
         },
         {
           "ingredient_id": "ing_007",
@@ -1462,7 +1462,7 @@
         },
         {
           "ingredient_id": "ing_004",
-          "amount": 25
+          "amount": 15
         },
         {
           "ingredient_id": "ing_008",
@@ -2918,7 +2918,7 @@
         },
         {
           "ingredient_id": "ing_011",
-          "amount": 5
+          "amount": 15
         }
       ],
       "is_vegetarian": false,
@@ -3188,7 +3188,7 @@
         },
         {
           "ingredient_id": "ing_007",
-          "amount": 20
+          "amount": 10
         },
         {
           "ingredient_id": "ing_008",

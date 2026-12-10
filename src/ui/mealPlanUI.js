@@ -76,7 +76,7 @@ function saveMealPlanState(mealPlan) {
   }
 }
 
-function buildPlanFromServices(state, { seed = 1, locked = {}, mealServings = {}, previousPlan = null, avoidByMeal = {} } = {}) {
+function buildPlanFromServices(state, { seed = 1, locked = {}, mealServings = {}, previousPlan = null, avoidByMeal = {}, expandBreakfastPool = false } = {}) {
   const settings = getUserSettings();
   const fridgeMap = toUserFridgeMap(undefined, state.catalog || []);
   const dailyTarget = getSafeDailyTarget();
@@ -89,8 +89,18 @@ function buildPlanFromServices(state, { seed = 1, locked = {}, mealServings = {}
   }
   Object.assign(mergedMealServings, mealServings);
 
+  const sourceRecipes = (state.recipes || []).map(r => {
+    if (!expandBreakfastPool) return r;
+    const slots = getRecipeSlots(r);
+    const isQuick = Number(r.cook_time_minutes) <= 20 || r.is_quick_cook === true;
+    if (!slots.includes('sang') && isQuick) {
+      return { ...r, meal_type: [...slots, 'sang'] };
+    }
+    return r;
+  });
+
   const plan = generateWeeklyPlan({
-    recipes: state.recipes || [],
+    recipes: sourceRecipes,
     fridge: fridgeMap,
     servings: Number(settings.default_servings) || 2,
     mealServings: mergedMealServings,
@@ -143,6 +153,7 @@ export function ensureMealPlanState(state, forceRegenerate = false) {
   // Nếu tạo lại từ kế hoạch hiện tại: giữ các bữa đã khóa & khẩu phần tùy chỉnh
   const locked = {};
   const mealServings = {};
+  const avoidHistory = state.mealPlan?.avoidHistory || {};
   const avoidByMeal = {};
   const settings = getUserSettings();
   const prevPlan = state.mealPlan?.plan || null;
@@ -153,7 +164,10 @@ export function ensureMealPlanState(state, forceRegenerate = false) {
         const key = mealKey(dayObj.day, meal.slot);
         const ids = Array.isArray(meal.recipes) ? meal.recipes.map(r => r.recipe_id).filter(Boolean) : [];
         if (ids.length > 0) {
-          avoidByMeal[key] = ids;
+          const prevHist = Array.isArray(avoidHistory[key]) ? avoidHistory[key] : [];
+          const mergedHist = [...new Set([...prevHist, ...ids])].slice(-6);
+          avoidHistory[key] = mergedHist;
+          avoidByMeal[key] = mergedHist;
         }
         const slotDefault = settings.meal_servings?.[meal.slot] ?? settings.default_servings;
         if (meal.servings !== slotDefault) {
@@ -168,7 +182,14 @@ export function ensureMealPlanState(state, forceRegenerate = false) {
 
   const nextSeed = forceRegenerate ? ((state.mealPlan?.seed || 1) + 1) : 1;
   const generated = state.recipes && state.recipes.length > 0
-    ? buildPlanFromServices(state, { seed: nextSeed, locked, mealServings, previousPlan: forceRegenerate ? prevPlan : null, avoidByMeal })
+    ? buildPlanFromServices(state, {
+      seed: nextSeed,
+      locked,
+      mealServings,
+      previousPlan: forceRegenerate ? prevPlan : null,
+      avoidByMeal,
+      expandBreakfastPool: forceRegenerate
+    })
     : { days: [], summary: { unused_expiring: [] }, warnings: [] };
 
   state.mealPlan = {
@@ -176,6 +197,7 @@ export function ensureMealPlanState(state, forceRegenerate = false) {
     seed: nextSeed,
     selectedDay: state.mealPlan?.selectedDay ?? 0,
     swappingSlot: null,
+    avoidHistory,
     plan: generated
   };
   saveMealPlanState(state.mealPlan);
