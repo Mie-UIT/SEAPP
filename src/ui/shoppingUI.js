@@ -225,11 +225,22 @@ export function renderShoppingList(state) {
     <p class="ui-disclaimer-note" style="margin: 4px 0 10px;">Giá sản phẩm mang tính chất tham khảo, có thể sai lệch một chút với nơi bạn sống.</p>
   `;
 
-  const tableRowsHtml = rows.length > 0
+ const tableRowsHtml = rows.length > 0
     ? rows.map(r => {
         const purchaseAmt = getPurchaseAmount(r);
         const isCovered = purchaseAmt <= 0;
         const isChecked = !isCovered && shopState.checkedKeys.has(r.key);
+
+        // Đồng bộ số hiển thị giữa 3 cột Cần - Đang có - Cần mua để không bị lệch phép trừ do làm tròn 2 chiều
+        let displayNeeded = r.needed_amount;
+        let displayFridge = r.from_fridge_amount;
+        if (isCountableUnit(r.unit)) {
+          const neededInt = roundForShoppingAmount(Number(r.needed_amount || 0), r.unit);
+          displayNeeded = neededInt;
+          displayFridge = isCovered
+            ? Math.max(neededInt, Math.round(Number(r.from_fridge_amount || 0)))
+            : Math.max(0, neededInt - purchaseAmt);
+        }
 
         const leadingHtml = isCovered
           ? `<span class="shop-covered-icon" aria-label="Đã đủ">${CHECK_GREEN_SVG}</span>`
@@ -251,8 +262,8 @@ export function renderShoppingList(state) {
                 ${expiryNote}
               </div>
             </div>
-            <span class="shop-col-num">${esc(formatQty(r.needed_amount, r.unit))}</span>
-            <span class="shop-col-num">${esc(formatQty(r.from_fridge_amount, r.unit, true))}</span>
+            <span class="shop-col-num">${esc(formatQty(displayNeeded, r.unit))}</span>
+            <span class="shop-col-num">${esc(formatQty(displayFridge, r.unit))}</span>
             <span class="shop-col-buy">${buyHtml}</span>
           </div>
         `;
