@@ -9,6 +9,34 @@ import { matchAndRankRecipes } from '../../js/algorithm.js';
 import { getCurrentSlotContext, isMealSlotCookedToday } from './contextHelper.js';
 import { $, esc, expiryText, normalizeText, COLORS } from './domUtils.js';
 
+const DASHBOARD_SYNONYMS = {
+    'dau phu': ['dau hu', 'dau hu non', 'dau hu trang'],
+    'dau hu': ['dau phu', 'dau hu non', 'dau hu trang'],
+    'trung ga': ['trung', 'trung vit', 'hot ga'],
+    'trung vit': ['trung', 'trung ga', 'hot vit'],
+    'trung': ['trung ga', 'trung vit'],
+    'thit heo': ['thit lon', 'thit ba chi', 'thit nac', 'thit bam'],
+    'thit lon': ['thit heo', 'thit ba chi', 'thit nac'],
+    'thom': ['dua', 'trai thom'],
+    'dua': ['thom', 'trai thom'],
+    'ngo ri': ['rau mui'],
+    'ngo gai': ['mui tau']
+};
+
+function getSynonymTerms(normText) {
+    const terms = new Set([normText]);
+    if (DASHBOARD_SYNONYMS[normText]) {
+        DASHBOARD_SYNONYMS[normText].forEach(t => terms.add(t));
+    }
+    Object.entries(DASHBOARD_SYNONYMS).forEach(([key, list]) => {
+        if (list.includes(normText)) {
+            terms.add(key);
+            list.forEach(t => terms.add(t));
+        }
+    });
+    return Array.from(terms);
+}
+
 function resolveCatalogItem(item, catalog = []) {
     if (!item || !Array.isArray(catalog)) return null;
     if (item.ingredient_id && !String(item.ingredient_id).startsWith('leftover_')) {
@@ -18,12 +46,14 @@ function resolveCatalogItem(item, catalog = []) {
     const cleanName = normalizeText(String(item.name || '').split('(')[0]);
     if (!cleanName) return null;
 
-    // 1. Khớp chính xác tên hoặc alias
+    const searchTerms = getSynonymTerms(cleanName);
+
+    // 1. Khớp chính xác tên, alias hoặc từ đồng nghĩa
     let found = catalog.find(c => {
         const cName = normalizeText(String(c.name || '').split('(')[0]);
-        if (cName === cleanName) return true;
+        if (searchTerms.includes(cName)) return true;
         if (Array.isArray(c.aliases)) {
-            return c.aliases.some(a => normalizeText(a) === cleanName);
+            return c.aliases.some(a => searchTerms.includes(normalizeText(a)));
         }
         return false;
     });
@@ -32,7 +62,9 @@ function resolveCatalogItem(item, catalog = []) {
     // 2. Khớp chứa nhau (ví dụ nhập "Trứng gà", catalog ghi "Trứng" hoặc ngược lại)
     found = catalog.find(c => {
         const cName = normalizeText(String(c.name || '').split('(')[0]);
-        return cName.length >= 3 && cleanName.length >= 3 && (cName.includes(cleanName) || cleanName.includes(cName));
+        return cName.length >= 3 && searchTerms.some(term =>
+            term.length >= 3 && (cName.includes(term) || term.includes(cName))
+        );
     });
     return found || null;
 }
@@ -41,7 +73,6 @@ function getNormalizedRecipe(rawRecipe, catalog = []) {
     const id = rawRecipe.id || rawRecipe.recipe_id;
     const name = rawRecipe.name || rawRecipe.recipe_name || 'Món ngon mỗi ngày';
 
-    // 1. Lấy từ ingredients_required hoặc ingredients nếu data của nhóm có sẵn
     let reqs = Array.isArray(rawRecipe.ingredients_required)
         ? rawRecipe.ingredients_required
         : (Array.isArray(rawRecipe.ingredients) ? rawRecipe.ingredients : []);
@@ -49,29 +80,36 @@ function getNormalizedRecipe(rawRecipe, catalog = []) {
     reqs = reqs
         .map(r => {
             if (typeof r === 'string') {
-                const found = catalog.find(c => c.id === r || normalizeText(c.name) === normalizeText(r));
+                const found = resolveCatalogItem({ name: r, ingredient_id: r }, catalog);
                 return found ? { ingredient_id: found.id, amount: 1, unit: found.default_unit || 'g' } : null;
             }
-            const ingId = r.ingredient_id || r.id;
-            if (ingId) return { ...r, ingredient_id: ingId };
-            const found = r.name
-                ? catalog.find(c => normalizeText(c.name) === normalizeText(r.name))
-                : null;
-            return found ? { ...r, ingredient_id: found.id } : null;
+            const rawId = r.ingredient_id || r.id;
+            const found = resolveCatalogItem({ ingredient_id: rawId, name: r.name || rawId }, catalog);
+            if (found) return { ...r, ingredient_id: found.id };
+            if (rawId) return { ...r, ingredient_id: rawId };
+            return null;
         })
         .filter(Boolean);
 
-    // 2. Fallback cho mẫu data kiểu rec_026 (không có ingredients_required): quét tên nguyên liệu trong tên món + các bước nấu
+    // Fallback cho mẫu data kiểu rec_026 (không có ingredients_required): quét tên + từ đồng nghĩa trong tên món & các bước nấu
     if (reqs.length === 0 && Array.isArray(catalog) && catalog.length > 0) {
         const stepsText = Array.isArray(rawRecipe.steps)
             ? rawRecipe.steps.map(s => `${s.title || ''} ${s.content || ''}`).join(' ')
             : '';
-        const haystack = normalizeText(`${name} ${stepsText}`);
+        const haystack = ` ${normalizeText(`${name} ${stepsText}`)} `;
         const matchedIds = new Set();
 
         catalog.forEach(c => {
-            const cNorm = normalizeText(c.name);
-            if (cNorm && cNorm.length >= 2 && haystack.includes(cNorm) && !matchedIds.has(c.id)) {
+            const cNorm = normalizeText(String(c.name || '').split('(')[0]);
+            if (!cNorm || cNorm.length < 2 || matchedIds.has(c.id)) return;
+
+            const terms = getSynonymTerms(cNorm);
+            if (Array.isArray(c.aliases)) {
+                c.aliases.forEach(a => terms.push(normalizeText(a)));
+            }
+
+            const isMatched = terms.some(t => t.length >= 2 && haystack.includes(` ${t} `));
+            if (isMatched) {
                 matchedIds.add(c.id);
                 reqs.push({
                     ingredient_id: c.id,
@@ -123,12 +161,7 @@ export function buildNormalizedFridgeMap(state) {
 
 export function computeSuggestions(state) {
     try {
-        const fridgeMap = buildNormalizedFridgeMap(state);
-        if (!fridgeMap || Object.keys(fridgeMap).length === 0) {
-            state.lastSuggestions = [];
-            return [];
-        }
-
+        const fridgeMap = buildNormalizedFridgeMap(state) || {};
         const slotCtx = getCurrentSlotContext();
         const servings = getServingsForMealSlot(slotCtx.slot);
         const weatherTag = state.weather?.tag || null;
@@ -138,7 +171,7 @@ export function computeSuggestions(state) {
             .filter(r => Boolean(r.id));
 
         let results = [];
-        if (typeof matchAndRankRecipes === 'function') {
+        if (typeof matchAndRankRecipes === 'function' && Object.keys(fridgeMap).length > 0) {
             try {
                 results = matchAndRankRecipes(fridgeMap, normalizedRecipes, { servings }) || [];
             } catch (err) {
@@ -169,23 +202,20 @@ export function computeSuggestions(state) {
             });
         }
 
+        // Nếu tủ có đồ khớp thì ưu tiên đồ khớp; nếu tủ rỗng (hoặc chưa khớp món nào) thì lấy toàn bộ để gợi ý theo buổi + thời tiết
         const matchedOnly = results.filter(r => (r.match_ratio || 0) > 0);
-        if (matchedOnly.length === 0) {
-            state.lastSuggestions = [];
-            return [];
-        }
+        const candidatePool = matchedOnly.length > 0 ? matchedOnly : results;
 
-        // Kết hợp chấm điểm hành vi người dùng (khung giờ, độ gần đây, thời tiết)
-        let habitRanked = matchedOnly;
+        let habitRanked = candidatePool;
         try {
             const cookLogs = getActivityLogs({ type: 'cook' });
-            habitRanked = rankWithHabits(matchedOnly, {
+            habitRanked = rankWithHabits(candidatePool, {
                 now: new Date(),
                 weatherCategory: weatherTag,
                 log: cookLogs
             });
         } catch (err) {
-            console.warn('Không thể chạy rankWithHabits, giữ thứ tự algorithm.js:', err);
+            console.warn('Không thể chạy rankWithHabits, giữ thứ tự mặc định:', err);
         }
 
         const enriched = habitRanked.map(item => {
@@ -220,11 +250,19 @@ export function computeSuggestions(state) {
             };
         });
 
-        // Ưu tiên món dùng nguyên liệu sắp hết hạn (<= 2 ngày) lên trước
-        enriched.sort((a, b) => b.urgent_ingredient_ids.length - a.urgent_ingredient_ids.length);
+        // Ưu tiên món dùng nguyên liệu sắp hết hạn, sau đó đến món hợp buổi & thời tiết (đặc biệt khi tủ rỗng)
+        enriched.sort((a, b) => {
+            if (b.urgent_ingredient_ids.length !== a.urgent_ingredient_ids.length) {
+                return b.urgent_ingredient_ids.length - a.urgent_ingredient_ids.length;
+            }
+            const ctxScoreA = (a.matches_slot ? 2 : 0) + (a.matches_weather ? 1 : 0);
+            const ctxScoreB = (b.matches_slot ? 2 : 0) + (b.matches_weather ? 1 : 0);
+            return ctxScoreB - ctxScoreA;
+        });
 
-        state.lastSuggestions = enriched;
-        return enriched;
+        const finalList = matchedOnly.length > 0 ? enriched : enriched.slice(0, 4);
+        state.lastSuggestions = finalList;
+        return finalList;
     } catch (err) {
         console.warn('Lỗi tính toán gợi ý:', err);
         state.lastSuggestions = [];

@@ -10,7 +10,36 @@ const PROFILE_AVATAR_STORAGE_KEY = 'miaucook_profile_avatar';
  * Thêm các icon mặc định mới vào mảng này (cùng thư mục ./public/icon/).
  */
 export const PROFILE_AVATAR_OPTIONS = [
-  { id: 'cat_default', src: './public/icon/cat_icon.png', label: 'Mèo' }
+  { id: 'cat_default', src: './public/icon/cat_icon.png', label: 'Mèo' },
+  { id: 'cat_chef', src: './public/icon/icon_01_meo.png', label: 'Mèo' },
+  { id: 'avatar_dog', src: './public/icon/icon_02_cho.png', label: 'Cún' },
+  { id: 'avatar_bird', src: './public/icon/icon_03_chim-con.png', label: 'Bird' },
+  { id: 'avatar_panda', src: './public/icon/icon_04_gau-truc.png', label: 'Panda' },
+  { id: 'avatar_bunny', src: './public/icon/icon_05_tho.png', label: 'Bunny' },
+  { id: 'avatar_dino', src: './public/icon/icon_07_khung-long.png', label: 'Dino' },
+  { id: 'avatar_cuu', src: './public/icon/icon_08_cuu.png', label: 'Cừu' },
+  { id: 'avatar_shiba', src: './public/icon/icon_09_shiba.png', label: 'Shiba' },
+  { id: 'avatar_hamster', src: './public/icon/icon_10_chuot-hamster.png', label: 'Hamster' },
+  { id: 'avatar_cat_01', src: './public/icon/avatar_cat_01_fork-spoon.png', label: 'Mèo nĩa thìa' },
+  { id: 'avatar_cat_02', src: './public/icon/avatar_cat_02_heart.png', label: 'Mèo thả tim' },
+  { id: 'avatar_cat_03', src: './public/icon/avatar_cat_03_peek.png', label: 'Mèo ló đầu' },
+  { id: 'avatar_cat_04', src: './public/icon/avatar_cat_04_sleep.png', label: 'Mèo ngủ gật' },
+  { id: 'avatar_cat_05', src: './public/icon/avatar_cat_05_sunglasses.png', label: 'Mèo kính râm' },
+  { id: 'avatar_cat_06', src: './public/icon/avatar_cat_06_frog-hood.png', label: 'Mèo mũ ếch' },
+  { id: 'avatar_cat_07', src: './public/icon/avatar_cat_07_boba.png', label: 'Mèo trà sữa' },
+  { id: 'avatar_cat_08', src: './public/icon/avatar_cat_08_witch.png', label: 'Mèo phù thủy' },
+  { id: 'avatar_cat_09', src: './public/icon/avatar_cat_09_in-cup.png', label: 'Mèo trong cốc' },
+  { id: 'avatar_cat_10', src: './public/icon/avatar_cat_10_fish.png', label: 'Mèo ôm cá' },
+  { id: 'avatar_cat_11', src: './public/icon/avatar_cat_11_crown.png', label: 'Mèo vương miện' },
+  { id: 'avatar_cat_12', src: './public/icon/avatar_cat_12_headphones.png', label: 'Mèo nghe nhạc' },
+  { id: 'avatar_cat_13', src: './public/icon/avatar_cat_13_hoodie.png', label: 'Mèo áo hoodie' },
+  { id: 'avatar_cat_14', src: './public/icon/avatar_cat_14_shy.png', label: 'Mèo ngại ngùng' },
+  { id: 'avatar_cat_15', src: './public/icon/avatar_cat_15_carrot.png', label: 'Mèo cà rốt' },
+  { id: 'avatar_cat_16', src: './public/icon/avatar_cat_16_chick.png', label: 'Mèo gà con' },
+  { id: 'avatar_cat_17', src: './public/icon/avatar_cat_17_in-box.png', label: 'Mèo trong hộp' },
+  { id: 'avatar_cat_18', src: './public/icon/avatar_cat_18_flowers.png', label: 'Mèo cài hoa' },
+  { id: 'avatar_cat_19', src: './public/icon/avatar_cat_19_lying.png', label: 'Mèo nằm lười' },
+  { id: 'avatar_cat_20', src: './public/icon/avatar_cat_20_happy-sprout.png', label: 'Mèo mầm cây' }
 ];
 
 function isAllowedAvatarSrc(src) {
@@ -311,6 +340,12 @@ export function openProfileScreen(fromScreen = 'dashboard-screen', options = {})
   const settings = getUserSettings();
   const p = settings.profile || {};
   const ms = settings.meal_servings || {};
+  const displayName = String(settings.display_name || '').trim();
+
+  if ($('prof-display-name')) $('prof-display-name').value = displayName;
+  if ($('prof-screen-title')) {
+    $('prof-screen-title').textContent = displayName ? `Hồ sơ của ${displayName}` : 'Hồ sơ của bạn';
+  }
 
   if ($('prof-age')) $('prof-age').value = p.age ? String(p.age) : '';
   syncProfileCustomDropdown('prof-sex', 'prof-sex-display', 'prof-sex-list', p.sex || 'female');
@@ -406,11 +441,15 @@ export function bindProfileEvents(onSaved) {
     }
   });
 
-  ['prof-age', 'prof-height', 'prof-weight'].forEach(id => {
+  ['prof-display-name', 'prof-age', 'prof-height', 'prof-weight'].forEach(id => {
     const el = $(id);
     if (!el) return;
     const handleEdit = () => {
       hasUserEdited = true;
+      if (id === 'prof-display-name' && $('prof-screen-title')) {
+        const nm = String(el.value || '').trim();
+        $('prof-screen-title').textContent = nm ? `Hồ sơ của ${nm}` : 'Hồ sơ của bạn';
+      }
       evaluateAndRenderProfile();
       if (!el.classList.contains('input-error') && el.tagName === 'INPUT') {
         el.classList.add('input-updated');
@@ -455,7 +494,9 @@ export function bindProfileEvents(onSaved) {
       trua: readServing('prof-servings-trua', currentSettings.meal_servings?.trua || 2),
       toi: readServing('prof-servings-toi', currentSettings.meal_servings?.toi || 2)
     };
+    const displayName = String($('prof-display-name')?.value || currentSettings.display_name || '').trim().slice(0, 40);
     const updated = updateUserSettings({
+      display_name: displayName,
       profile: res.profile,
       default_servings: mealServings.trua,
       meal_servings: mealServings,

@@ -4966,3 +4966,344 @@ body.keyboard-open .cat-peek-toast {
 .notif-custom-time-row {
   margin-top: 8px;
 }
+
+/* ================= WELCOME INTRO & CAT RUN TRANSITION ================= */
+.welcome-cat-bounce {
+  animation: welcomeCatBounce 2.2s ease-in-out infinite;
+}
+
+@keyframes welcomeCatBounce {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-6px) rotate(-2deg); }
+}
+
+.cat-run-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(242, 249, 243, 0.94);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.cat-run-transition.active {
+  display: flex;
+}
+
+.cat-run-track {
+  position: relative;
+  width: 100%;
+  height: 160px;
+  display: flex;
+  align-items: center;
+}
+
+.cat-run-runner {
+  position: absolute;
+  left: -160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: catRunAcross 1.25s cubic-bezier(0.35, 0.05, 0.25, 1) forwards;
+}
+
+.cat-run-img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 14px rgba(46, 125, 50, 0.22));
+  animation: catHopSteps 0.28s ease-in-out infinite alternate;
+}
+
+.cat-run-bubble {
+  background: #ffffff;
+  color: #1b5e20;
+  border: 1.5px solid #bfe0c3;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+@keyframes catRunAcross {
+  0% { transform: translateX(0); opacity: 0.9; }
+  35% { transform: translateX(calc(50vw - 40px)); opacity: 1; }
+  65% { transform: translateX(calc(55vw - 20px)); opacity: 1; }
+  100% { transform: translateX(calc(100vw + 220px)); opacity: 0.95; }
+}
+
+@keyframes catHopSteps {
+  from { transform: translateY(0) rotate(-3deg); }
+  to { transform: translateY(-10px) rotate(4deg); }
+}
+
+/* ================= COOKING MODE POPUP + SURROUNDING CATS + CIRCULAR TIMER ================= */
+.cooking-mode-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 410px;
+  max-height: 90dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: cookPopupZoomIn 0.34s cubic-bezier(0.22, 1.15, 0.36, 1);
+}
+
+@keyframes cookPopupZoomIn {
+  from { opacity: 0; transform: scale(0.88) translateY(24px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.cooking-mode-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-height: 86dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+}
+
+.cook-modal-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #2e7d32;
+}
+
+.cook-popup-scroll {
+  overflow-y: auto;
+  flex: 1 1 auto;
+  padding-right: 2px;
+  margin-top: 8px;
+}
+
+.cook-cat-deco {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.16));
+}
+
+.cook-cat-deco.cat-top-left {
+  top: -26px;
+  left: -8px;
+  animation: catDecoFloatA 2.8s ease-in-out infinite;
+}
+
+.cook-cat-deco.cat-top-right {
+  top: -24px;
+  right: -8px;
+  animation: catDecoFloatB 3.1s ease-in-out infinite;
+}
+
+.cook-cat-deco.cat-bottom-left {
+  bottom: -22px;
+  left: -10px;
+  animation: catDecoFloatB 2.6s ease-in-out infinite;
+}
+
+.cook-cat-deco.cat-bottom-right {
+  bottom: -22px;
+  right: -10px;
+  animation: catDecoFloatA 2.9s ease-in-out infinite;
+}
+
+@keyframes catDecoFloatA {
+  0%, 100% { transform: translateY(0) rotate(-6deg); }
+  50% { transform: translateY(-7px) rotate(4deg); }
+}
+
+@keyframes catDecoFloatB {
+  0%, 100% { transform: translateY(0) rotate(6deg); }
+  50% { transform: translateY(-7px) rotate(-4deg); }
+}
+
+.circular-timer-card {
+  background: linear-gradient(180deg, #f3faf4 0%, #ffffff 100%);
+  border: 1.5px solid #d2ebd5;
+  border-radius: 20px;
+  padding: 14px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.circular-timer-wrap {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  touch-action: none;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.circular-timer-svg {
+  transform: rotate(-90deg);
+}
+
+.ct-track {
+  fill: none;
+  stroke: #e0efe2;
+  stroke-width: 14;
+}
+
+.ct-progress {
+  fill: none;
+  stroke: #43a047;
+  stroke-width: 14;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.12s linear, stroke 0.2s ease;
+}
+
+.ct-progress-lap {
+  fill: none;
+  stroke: #1b5e20;
+  stroke-width: 14;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.12s linear, stroke 0.2s ease;
+}
+
+.ct-knob {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 4px solid #2e7d32;
+  box-shadow: 0 3px 10px rgba(27, 94, 32, 0.35);
+  cursor: grab;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+  z-index: 4;
+}
+
+.ct-knob:active {
+  cursor: grabbing;
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+.ct-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+}
+
+.ct-clock {
+  font-size: 34px;
+  font-weight: 800;
+  color: #1b5e20;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.ct-hint {
+  font-size: 11px;
+  color: #5c7560;
+  margin-top: 4px;
+  max-width: 148px;
+  line-height: 1.3;
+}
+
+.ct-manual-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: #2c4330;
+  font-weight: 600;
+}
+
+.ct-manual-input {
+  width: 68px !important;
+  padding: 6px 8px !important;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.ct-apply-btn {
+  padding: 6px 12px !important;
+  min-height: 34px !important;
+}
+
+.ct-controls {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.ct-controls button {
+  flex: 1;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.ct-controls button:active {
+  transform: scale(0.97);
+}
+
+.ct-controls .btn-timer-primary {
+  background: #2e7d32;
+  color: #ffffff;
+  border: 1.5px solid #2e7d32;
+  box-shadow: 0 3px 10px rgba(46, 125, 50, 0.22);
+}
+
+.ct-controls .btn-timer-ghost {
+  background: #eff7f0;
+  color: #1b5e20;
+  border: 1.5px solid #cfe2d1;
+}
+
+.btn-stop-alarm {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: none;
+  background: #d32f2f;
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(211, 47, 47, 0.34);
+  animation: alarmBtnPulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes alarmBtnPulse {
+  from { transform: scale(1); background: #d32f2f; }
+  to { transform: scale(1.02); background: #b71c1c; }
+}
+
+.cook-popup-steps-box {
+  background: #ffffff;
+  border: 1px solid #e4efe5;
+  border-radius: 14px;
+  padding: 12px;
+  margin-top: 10px;
+}

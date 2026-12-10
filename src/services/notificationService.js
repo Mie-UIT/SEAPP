@@ -125,9 +125,18 @@ export async function requestExpiryNotificationPermission() {
  * @param {string} payload.body
  * @param {string} [payload.tag]
  * @param {boolean} [payload.dedupe=true]
+ * @param {boolean} [payload.requireInteraction=false]
+ * @param {Array<number>} [payload.vibrate]
  * @returns {Promise<boolean>}
  */
-export async function showLocalPopupNotification({ title, body, tag = '', dedupe = true } = {}) {
+export async function showLocalPopupNotification({
+  title,
+  body,
+  tag = '',
+  dedupe = true,
+  requireInteraction = false,
+  vibrate = null
+} = {}) {
   if (!title && !body) return false;
   if (typeof window === 'undefined' || typeof Notification === 'undefined') {
     return false;
@@ -144,8 +153,10 @@ export async function showLocalPopupNotification({ title, body, tag = '', dedupe
   const options = {
     body: body || '',
     tag: tag || undefined,
-    icon: './public/icon/cat_icon.png',
-    badge: './public/icon/cat_icon.png'
+    icon: './public/icon/icon-192.png',
+    badge: './public/icon/badge-cat.png',
+    requireInteraction: Boolean(requireInteraction),
+    ...(Array.isArray(vibrate) ? { vibrate } : {})
   };
 
   let displayed = false;

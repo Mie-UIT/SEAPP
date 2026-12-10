@@ -21,8 +21,14 @@ import {
 import {
   createCookingTimer,
   triggerCookingAlarm,
+  triggerVibration,
   unlockAlarmAudio,
 } from "../services/timerService.js";
+import { playMiauSound, playTimerTickSound } from "../services/soundService.js";
+import {
+  showLocalPopupNotification,
+  requestExpiryNotificationPermission,
+} from "../services/notificationService.js";
 import {
   getCurrentSlotContext,
   refreshWeatherContext,
@@ -397,7 +403,54 @@ function triggerPawStampAnimation() {
   }, 950);
 }
 
+let continuousAlarmTimer = null;
+
+function stopContinuousCookingAlarm() {
+  if (continuousAlarmTimer) {
+    clearInterval(continuousAlarmTimer);
+    continuousAlarmTimer = null;
+  }
+  if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+    try {
+      navigator.vibrate(0);
+    } catch {}
+  }
+  const stopBtn = $("cook-alarm-stop-btn");
+  if (stopBtn) stopBtn.style.display = "none";
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("miaucook:stop-alarm", stopContinuousCookingAlarm);
+}
+
+function startContinuousCookingAlarm(recipeName, label) {
+  stopContinuousCookingAlarm();
+  const stopBtn = $("cook-alarm-stop-btn");
+  if (stopBtn) {
+    stopBtn.style.display = "block";
+    stopBtn.onclick = () => stopContinuousCookingAlarm();
+  }
+
+  const ringOnce = () => {
+    playMiauSound();
+    triggerVibration([500, 250, 500, 250, 700]);
+  };
+  ringOnce();
+  triggerCookingAlarm(label || recipeName || "Món ăn");
+  continuousAlarmTimer = setInterval(ringOnce, 2400);
+
+  showLocalPopupNotification({
+    title: "MiauCook - Hết giờ nấu!",
+    body: `${recipeName || "Món ăn"} đã hết thời gian hẹn giờ. Chạm để kiểm tra ngay!`,
+    tag: `cook-alarm-${Date.now()}`,
+    dedupe: false,
+    requireInteraction: true,
+    vibrate: [500, 250, 500, 250, 700],
+  }).catch(() => {});
+}
+
 export function stopActiveCookingTimer(state) {
+  stopContinuousCookingAlarm();
   if (state.activeTimer) {
     state.activeTimer.stop();
     state.activeTimer = null;
@@ -418,6 +471,279 @@ function updateTimerControlsUI(state) {
     else if (st.isPaused) toggleBtn.textContent = "Tiếp tục";
     else toggleBtn.textContent = "Bắt đầu";
   }
+}
+
+function formatMmSs(totalSec) {
+  const s = Math.max(0, Math.round(Number(totalSec) || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+
+function updateCircularTimerVisual(totalSeconds, remainingSeconds, maxDragMin = 60) {
+  const clockEl = $("cook-popup-clock");
+  const progressEl = $("cook-circular-progress");
+  const lapEl = $("cook-circular-progress-lap");
+  const knobEl = $("cook-circular-knob");
+  const wrapEl = $("cook-circular-wrap");
+  if (clockEl) clockEl.textContent = formatMmSs(remainingSeconds);
+
+  const r = 88;
+  const circumference = 2 * Math.PI * r;
+  const maxTurnSec = maxDragMin * 60;
+  const modSec = remainingSeconds % maxTurnSec;
+  const minsRatio =
+    remainingSeconds > 0 && modSec === 0
+      ? 1
+      : Math.min(1, Math.max(0, modSec / maxTurnSec));
+
+  const completedTurns = Math.floor(Math.max(0, remainingSeconds - 1) / maxTurnSec);
+  const baseRatio = remainingSeconds >= maxTurnSec ? 1 : minsRatio;
+
+  if (progressEl) {
+    progressEl.style.strokeDasharray = `${circumference}`;
+    progressEl.style.strokeDashoffset = `${circumference * (1 - baseRatio)}`;
+    progressEl.style.stroke = completedTurns >= 2 ? "#1b5e20" : "#43a047";
+  }
+
+  if (lapEl) {
+    lapEl.style.strokeDasharray = `${circumference}`;
+    if (completedTurns >= 1) {
+      lapEl.style.opacity = "1";
+      lapEl.style.stroke = completedTurns >= 2 ? "#0d3b13" : "#1b5e20";
+      lapEl.style.strokeDashoffset = `${circumference * (1 - minsRatio)}`;
+    } else {
+      lapEl.style.opacity = "0";
+      lapEl.style.strokeDashoffset = `${circumference}`;
+    }
+  }
+
+  if (knobEl && wrapEl) {
+    const angleRad = minsRatio * 2 * Math.PI - Math.PI / 2;
+    const cx = 105;
+    const cy = 105;
+    const knobRadius = 84;
+    const x = cx + knobRadius * Math.cos(angleRad);
+    const y = cy + knobRadius * Math.sin(angleRad);
+    knobEl.style.left = `${x}px`;
+    knobEl.style.top = `${y}px`;
+    knobEl.setAttribute("aria-valuenow", String(Math.max(1, Math.round(remainingSeconds / 60))));
+  }
+}
+
+function bindCircularCookingTimer(state, defaultMinutes = 5, recipeName = "") {
+  let configuredMinutes = Math.max(1, Math.min(180, Math.round(Number(defaultMinutes) || 5)));
+  const manualInput = $("cook-manual-minutes");
+  const toggleBtn = $("cook-popup-timer-toggle");
+  const resetBtn = $("cook-popup-timer-reset");
+  const applyBtn = $("cook-manual-apply");
+  const wrapEl = $("cook-circular-wrap");
+  const knobEl = $("cook-circular-knob");
+
+  if (manualInput) manualInput.value = String(configuredMinutes);
+
+  const syncPopupToggleBtn = () => {
+    if (!toggleBtn) return;
+    if (!state.activeTimer) {
+      toggleBtn.textContent = "Bắt đầu";
+      return;
+    }
+    const st = state.activeTimer.getState();
+    if (st.isFinished) toggleBtn.textContent = "Chạy lại";
+    else if (st.isRunning) toggleBtn.textContent = "Tạm dừng";
+    else if (st.isPaused) toggleBtn.textContent = "Tiếp tục";
+    else toggleBtn.textContent = "Bắt đầu";
+  };
+
+  const setTimerMinutes = (mins, autoStart = false) => {
+    configuredMinutes = Math.max(1, Math.min(180, Math.round(Number(mins) || 1)));
+    if (manualInput) manualInput.value = String(configuredMinutes);
+    stopActiveCookingTimer(state);
+    state.timerLabel = `Hẹn giờ ${configuredMinutes} phút`;
+    const totalSec = configuredMinutes * 60;
+    updateCircularTimerVisual(totalSec, totalSec);
+
+    state.activeTimer = createCookingTimer(totalSec, {
+      onTick: (rem) => {
+        updateCircularTimerVisual(totalSec, rem);
+        if (rem > 0) playTimerTickSound();
+      },
+      onStateChange: syncPopupToggleBtn,
+      onFinish: () => {
+        updateCircularTimerVisual(totalSec, 0);
+        syncPopupToggleBtn();
+        startContinuousCookingAlarm(recipeName, state.timerLabel);
+      },
+    });
+    syncPopupToggleBtn();
+    if (autoStart) {
+      unlockAlarmAudio();
+      state.activeTimer.start();
+    }
+  };
+
+  setTimerMinutes(configuredMinutes, false);
+
+  if (toggleBtn) {
+    toggleBtn.onclick = () => {
+      stopContinuousCookingAlarm();
+      if (!state.activeTimer) setTimerMinutes(configuredMinutes, false);
+      const st = state.activeTimer.getState();
+      unlockAlarmAudio();
+      requestExpiryNotificationPermission().catch(() => {});
+      if (st.isRunning) state.activeTimer.pause();
+      else if (st.isPaused) state.activeTimer.resume();
+      else {
+        state.activeTimer.reset();
+        state.activeTimer.start();
+      }
+      syncPopupToggleBtn();
+    };
+  }
+
+  if (resetBtn) {
+    resetBtn.onclick = () => {
+      setTimerMinutes(configuredMinutes, false);
+    };
+  }
+
+  if (applyBtn && manualInput) {
+    applyBtn.onclick = () => {
+      setTimerMinutes(manualInput.value, false);
+    };
+    manualInput.onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        setTimerMinutes(manualInput.value, false);
+        manualInput.blur();
+      }
+    };
+  }
+
+  if (wrapEl && knobEl) {
+    let dragging = false;
+    let prevDeg = null;
+    let turns = Math.floor(Math.max(0, configuredMinutes - 1) / 60);
+    const updateFromPointer = (clientX, clientY) => {
+      const rect = wrapEl.getBoundingClientRect();
+      const dx = clientX - (rect.left + rect.width / 2);
+      const dy = clientY - (rect.top + rect.height / 2);
+      let deg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+      if (deg < 0) deg += 360;
+
+      if (prevDeg !== null) {
+        if (prevDeg > 270 && deg < 90) {
+          turns = Math.min(2, turns + 1);
+        } else if (prevDeg < 90 && deg > 270) {
+          turns = Math.max(0, turns - 1);
+        }
+      }
+      prevDeg = deg;
+
+      const stepInTurn = Math.round((deg / 360) * 60);
+      const mins = Math.max(1, Math.min(180, turns * 60 + stepInTurn));
+      if (mins !== configuredMinutes) {
+        playTimerTickSound();
+      }
+      setTimerMinutes(mins, false);
+    };
+
+    knobEl.onpointerdown = (e) => {
+      dragging = true;
+      turns = Math.floor(Math.max(0, configuredMinutes - 1) / 60);
+      prevDeg = ((configuredMinutes % 60) / 60) * 360;
+      knobEl.setPointerCapture?.(e.pointerId);
+      updateFromPointer(e.clientX, e.clientY);
+    };
+    wrapEl.onpointermove = (e) => {
+      if (!dragging) return;
+      updateFromPointer(e.clientX, e.clientY);
+    };
+    const stopDrag = () => {
+      dragging = false;
+      prevDeg = null;
+    };
+    wrapEl.onpointerup = stopDrag;
+    wrapEl.onpointercancel = stopDrag;
+  }
+
+  return setTimerMinutes;
+}
+
+function openCookingModePopup(recipe, guide, state) {
+  const modal = $("cooking-mode-modal");
+  if (!modal || !recipe) return;
+
+  const titleEl = $("cook-popup-title");
+  if (titleEl) titleEl.textContent = recipe.name;
+
+  const ytWrap = $("cook-popup-youtube-wrap");
+  if (ytWrap) {
+    ytWrap.innerHTML =
+      guide && guide.video_url
+        ? `<a href="${esc(guide.video_url)}" target="_blank" rel="noopener noreferrer" class="btn-youtube-guide">${YOUTUBE_PLAY_SVG}<span>Xem video hướng dẫn trên YouTube</span></a>`
+        : "";
+  }
+
+  const defaultMins = Math.max(1, Math.min(60, Math.round(Number(recipe.cook_time_minutes) || 10)));
+  const setTimerMinutes = bindCircularCookingTimer(state, defaultMins, recipe.name);
+
+  const stepsEl = $("cook-popup-steps");
+  if (stepsEl) {
+    const stepsHtml =
+      guide && guide.steps
+        ? guide.steps
+            .map((s) => {
+              const timeMatch = String(s.content || "").match(/(\d+)(?:\s*-\s*(\d+))?\s*phút/i);
+              const stepMin = timeMatch ? Number(timeMatch[2] || timeMatch[1]) : null;
+              const timerBtn = stepMin
+                ? `<button type="button" class="btn-step-timer" data-popup-step-min="${stepMin}">Đặt ${stepMin} phút</button>`
+                : "";
+              return `
+                <div class="step-item">
+                  <div class="step-num">${s.step}</div>
+                  <div class="step-content">
+                    <h4>Bước ${s.step}: ${esc(s.title)}</h4>
+                    <p>${esc(s.content)}</p>
+                    ${timerBtn}
+                  </div>
+                </div>`;
+            })
+            .join("")
+        : "<p>Chưa có hướng dẫn chi tiết cho món này.</p>";
+    const tipHtml =
+      guide && guide.tips
+        ? `<div class="spice-note" style="background:#FFF8E1;padding:10px 12px;border-radius:10px;margin-top:10px;font-size:13px;"><strong>Mẹo:</strong> ${esc(guide.tips)}</div>`
+        : "";
+    stepsEl.innerHTML = stepsHtml + tipHtml;
+    stepsEl.onclick = (e) => {
+      const btn = e.target.closest("[data-popup-step-min]");
+      if (!btn) return;
+      setTimerMinutes(Number(btn.dataset.popupStepMin), true);
+    };
+  }
+
+  const closePopup = () => {
+    stopContinuousCookingAlarm();
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+  };
+  const closeBtn = $("cook-popup-close");
+  if (closeBtn) closeBtn.onclick = closePopup;
+  modal.onclick = (e) => {
+    if (e.target === modal) closePopup();
+  };
+
+  const completeBtn = $("cook-popup-complete");
+  if (completeBtn) {
+    completeBtn.onclick = () => {
+      closePopup();
+      completeCookingSession(state);
+    };
+  }
+
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
 }
 
 function startStepTimer(minutes, label, state) {
@@ -483,13 +809,17 @@ function getEffectiveRecipeRows(recipe, fridgeItemsList, state) {
       scaledRequired = round2(req.amount);
     }
 
-    const matchedItems = fridgeItemsList.filter(
-      (item) =>
-        !item.is_leftover &&
-        item.remaining_days >= 0 &&
-        (item.ingredient_id === effectiveId ||
-          item.name.toLowerCase() === ingName.toLowerCase()),
-    );
+    const matchedItems = fridgeItemsList.filter((item) => {
+      if (item.remaining_days < 0) return false;
+      if (item.ingredient_id === effectiveId) return true;
+      const itemNorm = item.name.toLowerCase().trim();
+      const targetNorm = ingName.toLowerCase().trim();
+      if (itemNorm === targetNorm) return true;
+      if (itemNorm.includes("đậu phụ") && targetNorm.includes("đậu hũ")) return true;
+      if (itemNorm.includes("đậu hũ") && targetNorm.includes("đậu phụ")) return true;
+      if (itemNorm.includes("trứng") && targetNorm.includes("trứng")) return true;
+      return false;
+    });
 
     let availableAmount = 0;
     let minRemainingDays = null;
@@ -636,33 +966,6 @@ export function renderRecipeDetail(state) {
     })
     .join("");
 
-  const timerState = state.activeTimer ? state.activeTimer.getState() : null;
-  const timerBoxHtml = state.cookMode
-    ? `
-        <div id="cook-timer-box" class="timer-box">
-          <div id="cook-timer-label" class="timer-label">${state.activeTimer ? esc(state.timerLabel) : "Đồng hồ bấm giờ nấu ăn"}</div>
-          <div id="cook-timer-clock" class="timer-clock">${timerState ? timerState.formattedTime : "05:00"}</div>
-          <div class="timer-controls">
-            ${
-              state.activeTimer
-                ? `
-              <button type="button" id="cook-timer-toggle" class="timer-ctrl-btn primary" data-act="timer-toggle">
-                ${timerState.isRunning ? "Tạm dừng" : timerState.isPaused ? "Tiếp tục" : "Chạy lại"}
-              </button>
-              <button type="button" class="timer-ctrl-btn" data-act="timer-reset">Đặt lại</button>
-            `
-                : `
-              <button type="button" class="timer-ctrl-btn" data-act="step-timer" data-min="2" data-label="Bấm giờ nhanh 2 phút">2 phút</button>
-              <button type="button" class="timer-ctrl-btn" data-act="step-timer" data-min="5" data-label="Bấm giờ nhanh 5 phút">5 phút</button>
-              <button type="button" class="timer-ctrl-btn" data-act="step-timer" data-min="10" data-label="Bấm giờ nhanh 10 phút">10 phút</button>
-              <button type="button" class="timer-ctrl-btn" data-act="step-timer" data-min="15" data-label="Bấm giờ nhanh 15 phút">15 phút</button>
-            `
-            }
-          </div>
-        </div>
-    `
-    : "";
-
   const steps =
     guide && guide.steps
       ? guide.steps
@@ -765,16 +1068,8 @@ export function renderRecipeDetail(state) {
           ${usageRowsHtml}
         </div>
 
-        ${
-          !state.cookMode
-            ? `
-          <button type="button" class="btn-start-cook" data-act="start-cook" ${canStartCook ? "" : "disabled"}>Bắt đầu nấu</button>
-          ${!canStartCook ? `<div class="cook-lock-note">Cần tối thiểu 50% nguyên liệu trong tủ để bắt đầu nấu (hiện tại: ${matchPct}%). Hãy tìm mua thêm hoặc chọn nguyên liệu thay thế.</div>` : ""}
-        `
-            : ""
-        }
-
-        ${timerBoxHtml}
+        <button type="button" class="btn-start-cook" data-act="start-cook" ${canStartCook ? "" : "disabled"}>Bắt đầu nấu</button>
+        ${!canStartCook ? `<div class="cook-lock-note">Cần tối thiểu 50% nguyên liệu trong tủ để bắt đầu nấu (hiện tại: ${matchPct}%). Hãy tìm mua thêm hoặc chọn nguyên liệu thay thế.</div>` : ""}
 
         ${guide && guide.seasonings && guide.seasonings.length > 0 ? `<div class="spice-note" style="margin-bottom: 12px; font-size: 13px; color: #555;"><strong>Gia vị:</strong> ${guide.seasonings.map(esc).join(", ")}</div>` : ""}
 
@@ -998,6 +1293,8 @@ export function onDetailClick(e, state) {
     state.cookMode = true;
     renderRecipeDetail(state);
     triggerPawStampAnimation();
+    const guide = state.instructions.find((g) => g.recipe_id === recipe?.id) || null;
+    openCookingModePopup(recipe, guide, state);
     return;
   }
   if (act === "step-timer") {
@@ -1018,6 +1315,11 @@ export function onDetailClick(e, state) {
     return updateTimerControlsUI(state);
   }
   if (act === "complete-cook") {
+    completeCookingSession(state);
+  }
+}
+
+function completeCookingSession(state) {
     let updatedCount = 0;
     let removedCount = 0;
     const recipe = state.recipes.find((r) => r.id === state.currentRecipeId);
@@ -1074,5 +1376,4 @@ export function onDetailClick(e, state) {
       alert(`Chúc bạn ăn ngon miệng!\n${msg}`);
       window.showScreen("dashboard-screen");
     }
-  }
 }

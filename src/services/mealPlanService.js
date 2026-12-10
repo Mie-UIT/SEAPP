@@ -91,7 +91,8 @@ export const DEFAULT_WEIGHTS = {
 
 const EPSILON = 1e-9;
 const RELAX_PENALTY = 1;     // trừ điểm cho mỗi mức nới lỏng quy tắc lặp món
-const JITTER = 0.05;         // độ xáo trộn tối đa khi có seed
+const AVOID_PENALTY = 2.5;   // trừ điểm mạnh các món vừa xuất hiện khi ấn "Tạo lại"
+const JITTER = 0.45;         // độ xáo trộn tối đa khi có seed
 const MAX_DAYS = 31;
 
 // ---------------------------------------------------------------------------
@@ -377,7 +378,8 @@ export function generateWeeklyPlan({
     mealStaples = {},
     calorieShare = DEFAULT_CALORIE_SHARE,
     weights = {},
-    seed = null
+    seed = null,
+    avoidByMeal = {}
 } = {}) {
     validateOptions({ recipes, days, slots, dailyTarget, calorieShare });
     assertValidServings(servings);
@@ -549,6 +551,10 @@ export function generateWeeklyPlan({
         const chosenIds = new Set();
         let relaxedLevels = 0;
         const relaxedRecipes = [];
+        const mealAvoidRaw = avoidByMeal?.[mealKey(day, slot)];
+        const avoidSet = Array.isArray(mealAvoidRaw)
+            ? new Set(mealAvoidRaw)
+            : (mealAvoidRaw instanceof Set ? mealAvoidRaw : null);
 
         for (const role of activeRoles) {
             const candidatesAt = level => rolePools.get(role).filter(entry =>
@@ -572,11 +578,13 @@ export function generateWeeklyPlan({
                 const calorieFit = roleBudget !== null && entry.calories !== null
                     ? 1 - Math.min(1, Math.abs(entry.calories - roleBudget) / roleBudget)
                     : 0;
+                const avoidPenalty = avoidSet && avoidSet.has(entry.id) ? AVOID_PENALTY : 0;
                 const score = w.expiry * preview.expiryScore
                     + w.coverage * preview.coverage
                     + (roleBudget !== null ? w.calorie * calorieFit : 0)
                     - w.repeat * (recipeCount.get(entry.id) ?? 0)
                     - RELAX_PENALTY * level
+                    - avoidPenalty
                     + (rng ? rng() * JITTER : 0);
                 if (score > bestScore) {
                     bestScore = score;
@@ -601,11 +609,16 @@ export function generateWeeklyPlan({
         let totalCalories = stapleForMeal;
         for (const entry of entries) totalCalories += entry.calories ?? 0;
         const mealFit = target !== null ? 1 - Math.min(1, Math.abs(totalCalories - target) / target) : 0;
+        const mealAvoidCount = avoidSet
+            ? entries.reduce((sum, entry) => sum + (avoidSet.has(entry.id) ? 1 : 0), 0)
+            : 0;
         const score = w.expiry * picked.reduce((sum, item) => sum + item.expiryScore, 0)
             + w.coverage * (picked.reduce((sum, item) => sum + item.coverage, 0) / picked.length)
             + (target !== null ? w.calorie * mealFit : 0)
             - w.repeat * entries.reduce((sum, entry) => sum + (recipeCount.get(entry.id) ?? 0), 0)
-            - RELAX_PENALTY * relaxedLevels;
+            - RELAX_PENALTY * relaxedLevels
+            - AVOID_PENALTY * mealAvoidCount
+            + (rng ? rng() * (JITTER * 0.5) : 0);
 
         return { entries, score, relaxedRecipes, servingsOfMeal };
     }

@@ -667,3 +667,27 @@ test('dữ liệu thật: mức đầy đủ chạy được trên toàn bộ da
 });
 
 function round2(value) { return Math.round(value * 100) / 100; }
+
+test('avoidByMeal & seed: tái tạo thực đơn đổi sang món khác cho bữa sáng ngày đầu và tránh lặp ngày liền kề', () => {
+  const data = JSON.parse(readFileSync(new URL('../data/data.json', import.meta.url), 'utf8'));
+  const plan1 = generateWeeklyPlan({ recipes: data.recipes, days: 4, seed: 1 });
+  const day0Breakfast1 = plan1.days[0].meals.find(m => m.slot === 'sang').recipes.map(r => r.recipe_id);
+
+  const avoidByMeal = {};
+  for (const d of plan1.days) {
+    for (const m of d.meals) {
+      avoidByMeal[`${d.day}:${m.slot}`] = m.recipes.map(r => r.recipe_id);
+    }
+  }
+
+  const plan2 = generateWeeklyPlan({ recipes: data.recipes, days: 4, seed: 2, avoidByMeal });
+  const day0Breakfast2 = plan2.days[0].meals.find(m => m.slot === 'sang').recipes.map(r => r.recipe_id);
+  assert.notDeepEqual(day0Breakfast2, day0Breakfast1, 'Bữa sáng ngày 0 phải đổi sang món khác khi Tạo lại');
+
+  // Kiểm tra các ngày liền kề không lặp món ở bữa sáng
+  for (let i = 1; i < plan2.days.length; i += 1) {
+    const prev = plan2.days[i - 1].meals.find(m => m.slot === 'sang').recipes.map(r => r.recipe_id);
+    const curr = plan2.days[i].meals.find(m => m.slot === 'sang').recipes.map(r => r.recipe_id);
+    assert.ok(curr.every(id => !prev.includes(id)), 'Không lặp món bữa sáng ở 2 ngày liên tiếp');
+  }
+});

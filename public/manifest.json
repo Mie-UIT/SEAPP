@@ -3,7 +3,7 @@
   "short_name": "MiauCook",
   "name": "MiauCook - Bếp nhà thông minh",
   "description": "Quản lý tủ lạnh thông minh – Nấu ngon, Tránh lãng phí",
-  "start_url": "../index.html",
+  "start_url": "../",
   "scope": "../",
   "display": "standalone",
   "orientation": "portrait",
@@ -11,13 +11,13 @@
   "theme_color": "#2E7D32",
   "icons": [
     {
-      "src": "./icon/cat_icon.png",
+      "src": "./icon/icon-192.png",
       "type": "image/png",
       "sizes": "192x192",
       "purpose": "any"
     },
     {
-      "src": "./icon/cat_icon.png",
+      "src": "./icon/icon-512.png",
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "any"
@@ -27,6 +27,18 @@
       "type": "image/png",
       "sizes": "1024x1024",
       "purpose": "maskable"
+    },
+    {
+      "src": "./icon/badge-cat.png",
+      "type": "image/png",
+      "sizes": "96x96",
+      "purpose": "monochrome"
+    },
+    {
+      "src": "./icon/badge-cat-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "monochrome"
     }
   ]
 }

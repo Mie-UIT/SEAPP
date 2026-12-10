@@ -41,6 +41,20 @@ const DICT = {
     settings_notif_title: 'Tiêu đề thông báo',
     settings_notif_msg: 'Lời nhắn tùy chỉnh (dùng {name})',
     settings_notif_test: 'Gửi thử thông báo',
+    settings_install_title: 'Cài đặt lên điện thoại',
+    settings_install_btn: 'Cài đặt MiauCook về máy',
+    weather_perm_title: 'Cập nhật thời tiết nơi bạn ở?',
+    weather_perm_desc: 'Cho phép MiauCook truy cập vị trí để lấy đúng nhiệt độ trong ngày và gợi ý món ăn phù hợp nhất.',
+    weather_perm_later: 'Để sau',
+    weather_perm_allow: 'Cho phép',
+    welcome_name_title: 'Bạn muốn được gọi là gì?',
+    welcome_name_desc: 'Mèo Méo sẽ xưng hô thật thân thiện và lưu tên vào hồ sơ của bạn nhé!',
+    welcome_name_next: 'Tiếp tục',
+    cook_popup_tag: 'CHẾ ĐỘ NẤU ĂN',
+    cook_timer_drag_hint: 'Kéo vòng tròn để điều chỉnh thời gian',
+    cook_timer_manual_label: 'Hoặc nhập phút:',
+    cook_timer_apply: 'Đặt',
+    cook_alarm_stop: 'Tắt thông báo',
     settings_save: 'Lưu cài đặt'
   },
   en: {
@@ -77,6 +91,20 @@ const DICT = {
     settings_notif_title: 'Notification title',
     settings_notif_msg: 'Custom message (use {name})',
     settings_notif_test: 'Test notification',
+    settings_install_title: 'Install on Phone',
+    settings_install_btn: 'Install MiauCook App',
+    weather_perm_title: 'Update local weather?',
+    weather_perm_desc: 'Allow MiauCook to access your location to show accurate daily temperature and suggest dishes for your weather.',
+    weather_perm_later: 'Later',
+    weather_perm_allow: 'Allow',
+    welcome_name_title: 'What would you like to be called?',
+    welcome_name_desc: 'MiauCook will greet you warmly and save your name to your profile!',
+    welcome_name_next: 'Continue',
+    cook_popup_tag: 'COOKING MODE',
+    cook_timer_drag_hint: 'Drag ring to adjust time',
+    cook_timer_manual_label: 'Or enter min:',
+    cook_timer_apply: 'Set',
+    cook_alarm_stop: 'Dismiss notification',
     settings_save: 'Save settings'
   },
   ja: {
@@ -113,6 +141,20 @@ const DICT = {
     settings_notif_title: '通知タイトル',
     settings_notif_msg: 'カスタムメッセージ ({name}で食材名)',
     settings_notif_test: 'テスト通知を送る',
+    settings_install_title: 'スマホにインストール',
+    settings_install_btn: 'MiauCook をインストール',
+    weather_perm_title: '現在地の天気を更新しますか？',
+    weather_perm_desc: '位置情報の利用を許可すると、現在地の気温に合わせた正確な献立をおすすめできます。',
+    weather_perm_later: 'あとで',
+    weather_perm_allow: '許可する',
+    welcome_name_title: 'お名前を教えてください',
+    welcome_name_desc: 'プロフィールに保存して、ミャウクックが親しみを込めて呼びかけます！',
+    welcome_name_next: '次へ',
+    cook_popup_tag: 'クッキングモード',
+    cook_timer_drag_hint: '円をドラッグして時間を調整',
+    cook_timer_manual_label: '手入力（分）:',
+    cook_timer_apply: '設定',
+    cook_alarm_stop: '通知を止める',
     settings_save: '設定を保存'
   }
 };
@@ -333,7 +375,7 @@ const PHRASES = {
   'Gửi thử thông báo': { en: 'Test notification', ja: 'テスト通知を送る' },
   'Lưu cài đặt': { en: 'Save settings', ja: '設定を保存' },
   'Tìm mua nguyên liệu': { en: 'Find stores nearby', ja: '近くの店を探す' },
-  'Nhạc nền MiauCook': { en: 'MiauCook Theme', ja: 'MiauCook テーマ' },
+  'Khát vọng 20 - UIT': { en: 'Khát vọng 20 - UIT', ja: 'Khát vọng 20 - UIT' },
   'Lofi Chill Bếp Ấm': { en: 'Warm Kitchen Lofi', ja: 'ほっこりキッチン Lofi' },
   'Piano Nhẹ Nhàng': { en: 'Gentle Piano', ja: 'やさしいピアノ' },
   'Chọn bài nhạc nền': { en: 'Choose background track', ja: 'BGMを選択' },
@@ -847,7 +889,7 @@ export function setLanguage(lang) {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(LANG_STORAGE_KEY, safe);
     }
-  } catch {}
+  } catch { }
   return safe;
 }
 

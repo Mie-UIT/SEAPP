@@ -1,10 +1,32 @@
-![UIT](https://img.shields.io/badge/from-UIT%20VNUHCM-blue?style=for-the-badge&link=https%3A%2F%2Fwww.uit.edu.vn%2F)
+<div align="center">
+
+<img src="./public/icon/miaucook-logo.png" alt="MiauCook Logo" width="140" />
 
 # MiauCook
 
 **Home Kitchen · Eat Well, Waste Less**
 
-MiauCook is a web application for managing fridge inventory, recommending recipes, and planning weekly meals and grocery shopping. Built with vanilla HTML, CSS, and JavaScript, it can be installed on your home screen as a Progressive Web App (PWA).
+[![UIT VNUHCM](https://img.shields.io/badge/from-UIT%20VNUHCM-1B6B3A?style=for-the-badge)](https://www.uit.edu.vn/)
+[![Live App](https://img.shields.io/badge/Live%20App-miaucook.web.app-2E7D32?style=for-the-badge&logo=firebase&logoColor=white)](https://miaucook.web.app)
+[![PWA Ready](https://img.shields.io/badge/PWA-Android%20%26%20iOS-43A047?style=for-the-badge)](https://miaucook.web.app)
+
+[Live App](https://miaucook.web.app) · [Screenshots](#screenshots) · [Install on Mobile](#installing-on-mobile-android--ios) · [Features](#features) · [Run Locally](#installation--running-the-app) · [Team](#team)
+
+</div>
+
+---
+
+MiauCook is a smart kitchen web application for managing fridge inventory, recommending recipes, and planning weekly meals and grocery shopping. Built with vanilla HTML, CSS, and JavaScript, it can be installed on your Android or iOS home screen as a Progressive Web App (PWA).
+
+## Screenshots
+
+<div align="center">
+
+| Fridge Inventory | Recipe Suggestions | 7-Day Meal Plan | Shopping List |
+| :---: | :---: | :---: | :---: |
+| <img src="./public/screenshots/01-fridge.png" alt="Fridge Inventory" width="190" /> | <img src="./public/screenshots/02-recipes.png" alt="Recipe Suggestions" width="190" /> | <img src="./public/screenshots/03-meal-plan.png" alt="7-Day Meal Plan" width="190" /> | <img src="./public/screenshots/04-shopping.png" alt="Shopping List" width="190" /> |
+
+</div>
 
 ## Features
 
@@ -47,6 +69,25 @@ No separate build step is required. Static data files are loaded directly from `
 ### Installing as a PWA
 
 When accessing the app over `localhost` or an HTTPS site, select **Install** if the install banner appears, or use your browser's built-in app installation option. The browser may prompt for notification permissions; you can decline and still use all core features.
+
+### Installing on Mobile (Android & iOS)
+
+Open MiauCook directly on your phone: **https://miaucook.web.app**
+
+#### Android (Chrome / Edge / Samsung Internet)
+1. Open **https://miaucook.web.app** in **Chrome** (or Edge / Samsung Internet).
+2. Tap the **Install MiauCook** prompt at the bottom, or go to **Profile → Settings → Install on Phone** and tap **Install MiauCook App**.
+   - Alternatively, tap the browser menu (**⋮**) → **Add to Home screen** / **Install app**.
+3. Confirm **Install** — the MiauCook icon will appear on your home screen like a native app.
+
+#### iOS / iPadOS (iPhone & iPad)
+> **Note:** On iOS, you must use **Safari** to install the app to your home screen.
+
+1. Open **https://miaucook.web.app** in **Safari**.
+2. Tap the **Share** button (`□↑`) at the bottom toolbar.
+3. Scroll down and select **Add to Home Screen** (*Thêm vào Màn hình chính*).
+4. Tap **Add** (*Thêm*) in the top-right corner.
+5. Launch **MiauCook** from the new icon on your home screen (required on iOS to enable system notifications).
 
 ## Expiration Reminders & Push Server (Optional)
 

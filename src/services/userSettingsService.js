@@ -9,6 +9,7 @@
 import { STORAGE_KEYS, getStorageAdapter } from './storageService.js';
 
 export const DEFAULT_USER_SETTINGS = {
+    display_name: '',
     profile: {
         sex: 'female',
         age: 25,
@@ -36,6 +37,7 @@ export const DEFAULT_USER_SETTINGS = {
 
 function cloneDefaults() {
     return {
+        display_name: DEFAULT_USER_SETTINGS.display_name,
         profile: { ...DEFAULT_USER_SETTINGS.profile },
         default_servings: DEFAULT_USER_SETTINGS.default_servings,
         meal_servings: { ...DEFAULT_USER_SETTINGS.meal_servings },
@@ -62,6 +64,7 @@ function normalizeSettings(raw = {}) {
     const toi = Math.round(clampNumber(rawMealServings.toi, 1, 20, fallbackServings));
 
     return {
+        display_name: typeof raw.display_name === 'string' ? raw.display_name.trim().slice(0, 40) : defaults.display_name,
         profile: {
             sex: rawProfile.sex === 'male' ? 'male' : (rawProfile.sex === 'female' ? 'female' : defaults.profile.sex),
             age: Math.round(clampNumber(rawProfile.age, 10, 100, defaults.profile.age)),

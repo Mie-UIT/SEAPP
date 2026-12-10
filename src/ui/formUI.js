@@ -19,6 +19,34 @@ const UNIT_LABELS = {
 
 export const DEFAULT_ALL_UNITS = ['g', 'kg', 'ml', 'l', 'quả', 'gói', 'hũ', 'nhánh', 'củ', 'trái', 'miếng', 'bó', 'phần'];
 
+const INGREDIENT_SYNONYMS = {
+    'dau phu': ['dau hu', 'dau hu non', 'dau hu trang'],
+    'dau hu': ['dau phu', 'dau hu non', 'dau hu trang'],
+    'trung ga': ['trung', 'trung vit', 'hot ga'],
+    'trung vit': ['trung', 'trung ga', 'hot vit'],
+    'trung': ['trung ga', 'trung vit'],
+    'thit heo': ['thit lon', 'thit ba chi', 'thit nac', 'thit bam'],
+    'thit lon': ['thit heo', 'thit ba chi', 'thit nac'],
+    'thom': ['dua', 'trai thom'],
+    'dua': ['thom', 'trai thom'],
+    'ngo ri': ['rau mui'],
+    'ngo gai': ['mui tau']
+};
+
+function expandSearchTerms(normText) {
+    const terms = new Set([normText]);
+    if (INGREDIENT_SYNONYMS[normText]) {
+        INGREDIENT_SYNONYMS[normText].forEach(t => terms.add(t));
+    }
+    Object.entries(INGREDIENT_SYNONYMS).forEach(([key, list]) => {
+        if (list.includes(normText)) {
+            terms.add(key);
+            list.forEach(t => terms.add(t));
+        }
+    });
+    return Array.from(terms);
+}
+
 function findIngredientInState(rawLabel, state) {
     const label = String(rawLabel || '').trim();
     if (!label || !state) return null;
@@ -34,20 +62,25 @@ function findIngredientInState(rawLabel, state) {
     const catalogList = Array.isArray(state.catalog) ? state.catalog : [];
     const mapList = state.labelToIngredient instanceof Map ? Array.from(state.labelToIngredient.values()) : [];
     const all = [...mapList, ...catalogList];
+    const searchTerms = expandSearchTerms(normClean);
 
+    // 1. Khớp chính xác tên, alias hoặc từ đồng nghĩa
     const exact = all.find(i => {
         const n = normalizeText(String(i.name || '').split('(')[0]);
-        if (n === normClean) return true;
+        if (searchTerms.includes(n)) return true;
         if (Array.isArray(i.aliases)) {
-            return i.aliases.some(a => normalizeText(a) === normClean);
+            return i.aliases.some(a => searchTerms.includes(normalizeText(a)));
         }
         return false;
     });
     if (exact) return exact;
 
+    // 2. Khớp chứa nhau (ví dụ nhập "Trứng gà", catalog ghi "Trứng" hoặc ngược lại)
     return all.find(i => {
         const n = normalizeText(String(i.name || '').split('(')[0]);
-        return n.length >= 3 && normClean.length >= 3 && (n.includes(normClean) || normClean.includes(n));
+        return n.length >= 3 && searchTerms.some(term =>
+            term.length >= 3 && (n.includes(term) || term.includes(n))
+        );
     }) || null;
 }
 
@@ -108,6 +141,7 @@ export function onAddSubmit(e, state, onSaved) {
         const cleanName = rawLabel.split('(')[0].trim();
         const ing = findIngredientInState(rawLabel, state);
 
+        // Chỉ đánh dấu đồ thừa khi người dùng chủ động tích ô "Đồ ăn thừa" hoặc chọn mục thuộc nhóm "Đồ ăn thừa"
         const isLeftover = Boolean($('add-leftover')?.checked) || Boolean(ing && ing.category === 'Đồ ăn thừa');
 
         const payload = {
@@ -120,12 +154,11 @@ export function onAddSubmit(e, state, onSaved) {
 
         if (ing) {
             payload.ingredient_id = ing.id;
+            // Giữ tên hiển thị thân thiện nếu người dùng chọn từ catalog, hoặc giữ tên sạch
             payload.name = ing.name;
         } else if (rawLabel) {
             payload.name = cleanName || rawLabel;
-            // Nguyên liệu nhập tự do không có trong catalog thì đánh dấu is_leftover để fridgeService lưu hợp lệ
-            payload.is_leftover = true;
-            payload.merge_if_exists = false;
+            payload.merge_if_exists = true;
         } else {
             throw new Error('Vui lòng chọn hoặc nhập tên nguyên liệu.');
         }

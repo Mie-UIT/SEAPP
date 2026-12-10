@@ -9,7 +9,9 @@ export const BGM_PRESETS = [
   { id: 'ofN9sVINKPI', label: 'Lofi Chill Bếp Ấm' },
   { id: 'rLGN9xGuy_s', label: 'Piano Nấu Ăn Nhẹ Nhàng' },
   { id: 'JJagA9utgmA', label: 'Góc Bếp Chiều Mưa' },
-  { id: 'fycpbDzYdPo', label: 'Bếp Nhỏ Nắng Nhẹ' }
+  { id: 'jfKfPfyJRdk', label: 'Lofi Chill Bếp Ấm' },
+  { id: 'fycpbDzYdPo', label: 'Bếp Nhỏ Nắng Nhẹ' },
+  { id: '5qap5aO4i9A', label: 'Piano Nhẹ Nhàng' }
 ];
 
 
@@ -490,4 +492,29 @@ export function toggleBgm() {
   setBgmEnabled(next);
   notifyBgmState();
   return next;
+}
+
+/**
+ * Phát tiếng tích tắc nhẹ nhàng cho đồng hồ đếm ngược.
+ */
+export function playTimerTickSound() {
+  if (!isSfxEnabled()) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1050, now);
+    osc.frequency.exponentialRampToValueAtTime(680, now + 0.025);
+
+    gain.gain.setValueAtTime(0.03, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.03);
+  } catch {}
 }
