@@ -11,12 +11,12 @@ const PROFILE_AVATAR_STORAGE_KEY = 'miaucook_profile_avatar';
  */
 export const PROFILE_AVATAR_OPTIONS = [
   { id: 'cat_default', src: './public/icon/cat_icon.png', label: 'Mèo' },
-  { id: 'cat_chef', src: './public/icon/icon_01_meo.png', label: 'Mèo' },
+  { id: 'cat_chef', src: './public/icon/icon_01_meo.png', label: 'Mèo đầu bếp' },
   { id: 'avatar_dog', src: './public/icon/icon_02_cho.png', label: 'Cún' },
-  { id: 'avatar_bird', src: './public/icon/icon_03_chim-con.png', label: 'Bird' },
-  { id: 'avatar_panda', src: './public/icon/icon_04_gau-truc.png', label: 'Panda' },
-  { id: 'avatar_bunny', src: './public/icon/icon_05_tho.png', label: 'Bunny' },
-  { id: 'avatar_dino', src: './public/icon/icon_07_khung-long.png', label: 'Dino' },
+  { id: 'avatar_bird', src: './public/icon/icon_03_chim-con.png', label: 'Chim' },
+  { id: 'avatar_panda', src: './public/icon/icon_04_gau-truc.png', label: 'Gấu trúc' },
+  { id: 'avatar_bunny', src: './public/icon/icon_05_tho.png', label: 'Thỏ' },
+  { id: 'avatar_dino', src: './public/icon/icon_07_khung-long.png', label: 'Khủng Long' },
   { id: 'avatar_cuu', src: './public/icon/icon_08_cuu.png', label: 'Cừu' },
   { id: 'avatar_shiba', src: './public/icon/icon_09_shiba.png', label: 'Shiba' },
   { id: 'avatar_hamster', src: './public/icon/icon_10_chuot-hamster.png', label: 'Hamster' },
