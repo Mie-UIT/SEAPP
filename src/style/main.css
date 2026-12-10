@@ -2279,6 +2279,8 @@ textarea,
 .shop-table-header span:nth-child(4) {
   text-align: right;
 }
+
+
 .shop-table-row {
   display: grid;
   grid-template-columns: 1.45fr 0.72fr 0.75fr 0.78fr;
@@ -2287,6 +2289,51 @@ textarea,
   padding: 12px 0;
   border-bottom: 1px solid #f4f6f3;
 }
+
+/*Đồng bộ table nguyên liệu đi chợ, tên nguyên liệu không bị cắt*/ 
+/* Điều chỉnh theo đúng class thực tế trong file JS render shopping list */
+
+#shopping-list-content .shopping-item-name,
+#shopping-list-content .ingredient-name {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  word-break: normal;
+  overflow-wrap: anywhere; /* Hoặc break-word để tránh tràn ngang trên khung mobile */
+  line-height: 1.35;
+  min-width: 0;
+}
+
+.shop-col-ing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.shop-ing-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+
+.shop-col-num {
+  font-size: 13.5px;
+  color: #6b786e;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.shop-col-buy {
+  text-align: right;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .shop-table-row:last-child {
   border-bottom: none;
 }
@@ -2338,14 +2385,19 @@ textarea,
   justify-content: center;
   flex-shrink: 0;
 }
+
 .shop-ing-name {
   font-size: 14px;
   font-weight: 600;
   color: #1a241c;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.35;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: break-word;
 }
+
+
 .shop-ing-name.checked {
   color: #8a968e;
   text-decoration: line-through;
