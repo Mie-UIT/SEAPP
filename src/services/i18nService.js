@@ -594,31 +594,7 @@ const PHRASES = {
   'Canh sườn hầm bí đỏ': { en: 'Pork Rib & Pumpkin Soup', ja: 'スペアリブとかぼちゃのスープ' },
   'Đậu hũ nhồi thịt sốt cà chua': { en: 'Pork-stuffed Tofu in Tomato Sauce', ja: '肉詰め豆腐のトマト煮' },
   'Tôm xào bông cải xanh': { en: 'Stir-fried Shrimp with Broccoli', ja: 'エビとブロッコリー炒め' },
-  'Canh thịt bò nấu cà chua': { en: 'Beef & Tomato Soup', ja: '牛肉とトマトのスープ' }
-};
-
-const UNIT_TRANS = {
-  quả: { en: 'pcs', ja: '個' },
-  củ: { en: 'bulb', ja: '個' },
-  tép: { en: 'cloves', ja: '片' },
-  con: { en: 'pcs', ja: '匹' },
-  bó: { en: 'bunch', ja: '束' },
-  bắp: { en: 'head', ja: '株' },
-  gói: { en: 'pack', ja: '袋' },
-  hũ: { en: 'jar', ja: '瓶' },
-  nhánh: { en: 'sprig', ja: '本' },
-  trái: { en: 'pcs', ja: '個' },
-  miếng: { en: 'slice', ja: '切れ' },
-  phần: { en: 'serving', ja: '人分' },
-  cây: { en: 'stalk', ja: '本' },
-  hộp: { en: 'box', ja: '箱' },
-  lon: { en: 'can', ja: '缶' },
-  ổ: { en: 'loaf', ja: '本' },
-  chiếc: { en: 'pcs', ja: '個' },
-  cái: { en: 'pcs', ja: '個' },
-  viên: { en: 'pcs', ja: '個' },
-  bông: { en: 'head', ja: '株' },
-  khúc: { en: 'cut', ja: '切れ' },
+  'Canh thịt bò nấu cà chua': { en: 'Beef & Tomato Soup', ja: '牛肉とトマトのスープ' },
   'Trời nắng nóng': { en: 'Hot & sunny', ja: '暑い晴れ' },
   'Trời mát mẻ': { en: 'Cool weather', ja: '涼しい天気' },
   'Trời mưa': { en: 'Rainy weather', ja: '雨の日' },
@@ -818,6 +794,30 @@ const UNIT_TRANS = {
   'Mèo áo hoodie': { en: 'Hoodie cat', ja: 'パーカー猫' }
 };
 
+const UNIT_TRANS = {
+  quả: { en: 'pcs', ja: '個' },
+  củ: { en: 'bulb', ja: '個' },
+  tép: { en: 'cloves', ja: '片' },
+  con: { en: 'pcs', ja: '匹' },
+  bó: { en: 'bunch', ja: '束' },
+  bắp: { en: 'head', ja: '株' },
+  gói: { en: 'pack', ja: '袋' },
+  hũ: { en: 'jar', ja: '瓶' },
+  nhánh: { en: 'sprig', ja: '本' },
+  trái: { en: 'pcs', ja: '個' },
+  miếng: { en: 'slice', ja: '切れ' },
+  phần: { en: 'serving', ja: '人分' },
+  cây: { en: 'stalk', ja: '本' },
+  hộp: { en: 'box', ja: '箱' },
+  lon: { en: 'can', ja: '缶' },
+  ổ: { en: 'loaf', ja: '本' },
+  chiếc: { en: 'pcs', ja: '個' },
+  cái: { en: 'pcs', ja: '個' },
+  viên: { en: 'pcs', ja: '個' },
+  bông: { en: 'head', ja: '株' },
+  khúc: { en: 'cut', ja: '切れ' }
+};
+
 for (const [dictKey, viText] of Object.entries(DICT.vi)) {
   if (viText && !PHRASES[viText]) {
     PHRASES[viText] = {
@@ -876,7 +876,7 @@ const PATTERN_RULES = [
   },
   {
     re: /^GỢI Ý (BỮA \S+)$/,
-    en: m => `MEAL IDEA · ${m[1]}`,
+    en: m => `MEAL IDEA · ${trName(m[1], 'en').toUpperCase()}`,
     ja: () => '今日の食事おすすめ'
   },
   {
@@ -936,14 +936,25 @@ const PATTERN_RULES = [
     ja: m => `ステップ ${m[1]}：${trName(m[2], 'ja')}`
   },
   {
+    re: /^Nguyên liệu còn thiếu \((\d+)\)$/,
+    en: m => `Missing ingredients (${m[1]})`,
+    ja: m => `不足している食材 (${m[1]})`
+  },
+  {
     re: /^([^\(]+\([^)]+\)(?:,\s*[^\(]+\([^)]+\))*)$/,
     en: m => m[1].split(',').map(seg => {
       const p = seg.trim().match(/^(.+?)\s*\(([^)]+)\)$/);
-      return p ? `${trName(p[1], 'en')} (${p[2]})` : seg.trim();
+      if (!p) return seg.trim();
+      const amtMatch = p[2].trim().match(/^([\d.,]+)\s+([^\d\s]+)$/);
+      const amtText = amtMatch ? `${amtMatch[1]} ${UNIT_TRANS[amtMatch[2].toLowerCase()]?.en || amtMatch[2]}` : p[2];
+      return `${trName(p[1], 'en')} (${amtText})`;
     }).join(', '),
     ja: m => m[1].split(',').map(seg => {
       const p = seg.trim().match(/^(.+?)\s*\(([^)]+)\)$/);
-      return p ? `${trName(p[1], 'ja')} (${p[2]})` : seg.trim();
+      if (!p) return seg.trim();
+      const amtMatch = p[2].trim().match(/^([\d.,]+)\s+([^\d\s]+)$/);
+      const amtText = amtMatch ? `${amtMatch[1]} ${UNIT_TRANS[amtMatch[2].toLowerCase()]?.ja || amtMatch[2]}` : p[2];
+      return `${trName(p[1], 'ja')} (${amtText})`;
     }).join(', ')
   },
   {
@@ -1323,11 +1334,6 @@ const PATTERN_RULES = [
     re: /^Thiếu (.+)$/,
     en: m => `Need ${m[1]}`,
     ja: m => `不足 ${m[1]}`
-  },
-  {
-    re: /^Nguyên liệu còn thiếu \((\d+)\)$/,
-    en: m => `Missing ingredients (${m[1]})`,
-    ja: m => `不足している食材 (${m[1]})`
   }
 ];
 
