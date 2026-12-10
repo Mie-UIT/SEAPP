@@ -1053,6 +1053,21 @@
       </svg>
     </div>
 
+    <!-- Popup hỏi quyền truy cập vị trí để xem thời tiết chính xác -->
+    <div id="weather-permission-modal" class="map-modal-backdrop" aria-hidden="true">
+      <div class="map-modal-card celebrate-card meal-choice-card">
+        <div class="celebrate-paw-badge" aria-hidden="true">
+          <img src="./public/icon/cat_icon.png" alt="MiauCook" class="celebrate-cat-img" />
+        </div>
+        <h3 id="weather-perm-title" data-i18n="weather_perm_title" style="margin: 0 0 6px; color: #1b5e20; font-size: 19px;">Cập nhật thời tiết nơi bạn ở?</h3>
+        <p id="weather-perm-desc" data-i18n="weather_perm_desc" style="font-size: 13.5px; color: #4f5f53; margin: 0 0 18px; line-height: 1.5;">Cho phép MiauCook truy cập vị trí để lấy đúng nhiệt độ trong ngày và gợi ý món ăn phù hợp nhất.</p>
+        <div class="meal-choice-actions">
+          <button type="button" id="btn-weather-later" class="meal-choice-btn secondary" data-i18n="weather_perm_later">Để sau</button>
+          <button type="button" id="btn-weather-allow" class="meal-choice-btn primary" data-i18n="weather_perm_allow">Cho phép</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Popup hỏi lựa chọn bữa ăn khi tới bữa -->
     <div id="meal-choice-modal" class="map-modal-backdrop" aria-hidden="true">
       <div class="map-modal-card celebrate-card meal-choice-card">

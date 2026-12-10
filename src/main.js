@@ -74,12 +74,17 @@ import { renderSummary, setSummaryDemoStatus } from './ui/summaryUI.js';
 import { bindSettingsEvents } from './ui/settingsUI.js';
 import {
     refreshWeatherContext,
+    getSavedWeatherCoords,
+    saveWeatherCoords,
+    hasAskedWeatherLocation,
+    markWeatherLocationAsked,
     getCurrentSlotContext,
     getTodayMealChoice,
     setTodayMealChoice,
     isMealSlotCookedToday,
     markMealSlotCooked
 } from './ui/contextHelper.js';
+import { requestUserLocation, isGeolocationSupported } from './services/locationService.js';
 import { bindAuthEvents, openAccountScreen } from './ui/authUI.js';
 import { scheduleCloudSync } from './services/cloudSyncService.js';
 import { createNavigationController } from './utils/navigationHistory.js';
@@ -415,6 +420,7 @@ function hookNavigation() {
         'profile-avatar-modal',
         'swap-meal-modal',
         'meal-choice-modal',
+        'weather-permission-modal',
         'cook-complete-modal'
     ];
 
@@ -1240,7 +1246,24 @@ async function init() {
         openProfileScreen('dashboard-screen', { isOnboarding: true });
     }
 
-    // Tải ngầm dữ liệu thời tiết Open-Meteo để phục vụ gợi ý theo ngữ cảnh
+    const updateWeatherWithDeviceLocation = async (forceRefresh = false) => {
+        if (!isGeolocationSupported()) return false;
+        try {
+            const coords = await requestUserLocation();
+            saveWeatherCoords(coords);
+            await refreshWeatherContext(state, coords, { forceRefresh });
+            renderDashboard(state);
+            syncRecipeContextChips(state);
+            if (document.getElementById('recipes-screen')?.classList.contains('active')) {
+                renderRecipesWithChips(state);
+            }
+            return true;
+        } catch {
+            return false;
+        }
+    };
+
+    // Tải ngầm dữ liệu thời tiết Open-Meteo (ưu tiên tọa độ đã lưu trước, sau đó xin/cập nhật theo GPS)
     refreshWeatherContext(state).then(() => {
         renderDashboard(state);
         syncRecipeContextChips(state);
@@ -1248,6 +1271,53 @@ async function init() {
             renderRecipesWithChips(state);
         }
     });
+
+    const weatherPermModal = $('weather-permission-modal');
+    const closeWeatherPermModal = () => {
+        if (!weatherPermModal) return;
+        weatherPermModal.classList.remove('open');
+        weatherPermModal.setAttribute('aria-hidden', 'true');
+    };
+    $('btn-weather-later')?.addEventListener('click', () => {
+        markWeatherLocationAsked(true);
+        closeWeatherPermModal();
+    });
+    $('btn-weather-allow')?.addEventListener('click', async () => {
+        markWeatherLocationAsked(true);
+        closeWeatherPermModal();
+        await updateWeatherWithDeviceLocation(true);
+    });
+    $('recipe-chip-weather')?.addEventListener('click', () => {
+        updateWeatherWithDeviceLocation(true);
+    });
+
+    const initWeatherPermissionFlow = async () => {
+        if (!isGeolocationSupported()) return;
+        let permissionState = 'prompt';
+        try {
+            if (navigator.permissions?.query) {
+                const status = await navigator.permissions.query({ name: 'geolocation' });
+                permissionState = status.state;
+            }
+        } catch {
+            // Safari cũ không hỗ trợ permissions.query('geolocation')
+        }
+
+        if (permissionState === 'granted' || getSavedWeatherCoords()) {
+            updateWeatherWithDeviceLocation(false);
+            return;
+        }
+        if (permissionState === 'denied' || hasAskedWeatherLocation() || !hasCompletedInitialProfile()) {
+            return;
+        }
+        setTimeout(() => {
+            const hasBlockingModal = document.querySelector('.map-modal-backdrop.open, .bottom-sheet-backdrop.open');
+            if (hasBlockingModal || !weatherPermModal) return;
+            weatherPermModal.classList.add('open');
+            weatherPermModal.setAttribute('aria-hidden', 'false');
+        }, 2100);
+    };
+    initWeatherPermissionFlow();
 
     window.enableExpiryNotifications = () => setupAndSyncNotifications(true);
     window.setSummaryStatus = (status) => setSummaryDemoStatus(status, state);

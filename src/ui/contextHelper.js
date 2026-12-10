@@ -37,11 +37,59 @@ export function mapWeatherToContext(weather) {
     };
 }
 
-export async function refreshWeatherContext(state, coords = null) {
+const WEATHER_COORDS_KEY = 'miaucook_weather_coords';
+const WEATHER_ASKED_KEY = 'miaucook_weather_location_asked';
+
+export function getSavedWeatherCoords() {
     try {
-        const lat = coords?.latitude ?? 10.7769;
-        const lon = coords?.longitude ?? 106.7009;
-        const raw = await getCurrentWeather(lat, lon);
+        if (typeof localStorage === 'undefined') return null;
+        const raw = localStorage.getItem(WEATHER_COORDS_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (Number.isFinite(Number(parsed?.latitude)) && Number.isFinite(Number(parsed?.longitude))) {
+            return { latitude: Number(parsed.latitude), longitude: Number(parsed.longitude) };
+        }
+    } catch {
+        // ignore storage errors
+    }
+    return null;
+}
+
+export function saveWeatherCoords(coords) {
+    try {
+        if (typeof localStorage === 'undefined') return;
+        const lat = Number(coords?.latitude);
+        const lon = Number(coords?.longitude);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
+        localStorage.setItem(WEATHER_COORDS_KEY, JSON.stringify({ latitude: lat, longitude: lon }));
+    } catch {
+        // ignore storage errors
+    }
+}
+
+export function hasAskedWeatherLocation() {
+    try {
+        return typeof localStorage !== 'undefined' && localStorage.getItem(WEATHER_ASKED_KEY) === '1';
+    } catch {
+        return false;
+    }
+}
+
+export function markWeatherLocationAsked(asked = true) {
+    try {
+        if (typeof localStorage === 'undefined') return;
+        localStorage.setItem(WEATHER_ASKED_KEY, asked ? '1' : '0');
+    } catch {
+        // ignore storage errors
+    }
+}
+
+export async function refreshWeatherContext(state, coords = null, options = {}) {
+    try {
+        const activeCoords = coords || getSavedWeatherCoords();
+        const lat = activeCoords?.latitude ?? 10.7769;
+        const lon = activeCoords?.longitude ?? 106.7009;
+        const raw = await getCurrentWeather(lat, lon, options);
         state.weather = mapWeatherToContext(raw);
     } catch (err) {
         console.warn('Không lấy được dữ liệu thời tiết Open-Meteo:', err);

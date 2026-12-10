@@ -43,6 +43,10 @@ const DICT = {
     settings_notif_test: 'Gửi thử thông báo',
     settings_install_title: 'Cài đặt lên điện thoại',
     settings_install_btn: 'Cài đặt MiauCook về máy',
+    weather_perm_title: 'Cập nhật thời tiết nơi bạn ở?',
+    weather_perm_desc: 'Cho phép MiauCook truy cập vị trí để lấy đúng nhiệt độ trong ngày và gợi ý món ăn phù hợp nhất.',
+    weather_perm_later: 'Để sau',
+    weather_perm_allow: 'Cho phép',
     settings_save: 'Lưu cài đặt'
   },
   en: {
@@ -81,6 +85,10 @@ const DICT = {
     settings_notif_test: 'Test notification',
     settings_install_title: 'Install on Phone',
     settings_install_btn: 'Install MiauCook App',
+    weather_perm_title: 'Update local weather?',
+    weather_perm_desc: 'Allow MiauCook to access your location to show accurate daily temperature and suggest dishes for your weather.',
+    weather_perm_later: 'Later',
+    weather_perm_allow: 'Allow',
     settings_save: 'Save settings'
   },
   ja: {
@@ -119,6 +127,10 @@ const DICT = {
     settings_notif_test: 'テスト通知を送る',
     settings_install_title: 'スマホにインストール',
     settings_install_btn: 'MiauCook をインストール',
+    weather_perm_title: '現在地の天気を更新しますか？',
+    weather_perm_desc: '位置情報の利用を許可すると、現在地の気温に合わせた正確な献立をおすすめできます。',
+    weather_perm_later: 'あとで',
+    weather_perm_allow: '許可する',
     settings_save: '設定を保存'
   }
 };
