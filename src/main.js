@@ -88,9 +88,10 @@ import { requestUserLocation, isGeolocationSupported } from './services/location
 import { bindAuthEvents, openAccountScreen } from './ui/authUI.js';
 import { scheduleCloudSync } from './services/cloudSyncService.js';
 import { createNavigationController } from './utils/navigationHistory.js';
+import { addCustomRecipe, mergeWithCustomRecipes } from './services/customRecipeService.js';
 
 // Cấu hình kết nối Push Server (server/index.js) - cấu hình nội bộ, không hiển thị trên UI người dùng
-const PRODUCTION_PUSH_SERVER_URL = '';
+const PRODUCTION_PUSH_SERVER_URL = (typeof window !== 'undefined' && window.MIAUCOOK_PUSH_URL) || '';
 const FALLBACK_VAPID_PUBLIC_KEY = 'THAY_VAPID_PUBLIC_KEY_TRONG_SERVER_ENV_EXAMPLE';
 
 const CHIP_SVGS = {
@@ -423,6 +424,7 @@ function hookNavigation() {
         'weather-permission-modal',
         'welcome-name-modal',
         'cooking-mode-modal',
+        'custom-recipe-modal',
         'cook-complete-modal'
     ];
 
@@ -1129,54 +1131,6 @@ function bindEvents() {
         }
     });
 
-    let deferredInstallPrompt = null;
-    const syncInstallPwaUI = () => {
-        const noteEl = $('app-install-note');
-        const btnEl = $('btn-install-pwa');
-        if (!noteEl || !btnEl) return;
-
-        const isStandalone = window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator?.standalone === true;
-        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-        if (isStandalone) {
-            noteEl.textContent = 'Ứng dụng MiauCook đã được cài đặt trên thiết bị của bạn.';
-            btnEl.style.display = 'none';
-            return;
-        }
-        if (deferredInstallPrompt) {
-            noteEl.textContent = 'Bấm nút bên dưới để tải và cài đặt MiauCook lên màn hình chính.';
-            btnEl.style.display = 'block';
-            return;
-        }
-        btnEl.style.display = 'none';
-        if (isIOS) {
-            noteEl.textContent = 'Trên iPhone/iPad: mở bằng Safari → bấm nút Chia sẻ (□↑) ở thanh dưới → chọn "Thêm vào Màn hình chính".';
-        } else {
-            noteEl.textContent = 'Trên Android: mở bằng Chrome → bấm menu (⋮) → chọn "Cài đặt ứng dụng" / "Thêm vào màn hình chính".';
-        }
-    };
-
-    window.addEventListener('beforeinstallprompt', e => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        syncInstallPwaUI();
-    });
-    window.addEventListener('appinstalled', () => {
-        deferredInstallPrompt = null;
-        syncInstallPwaUI();
-    });
-    $('btn-install-pwa')?.addEventListener('click', async () => {
-        if (!deferredInstallPrompt) return;
-        deferredInstallPrompt.prompt();
-        try {
-            await deferredInstallPrompt.userChoice;
-        } catch {}
-        deferredInstallPrompt = null;
-        syncInstallPwaUI();
-    });
-    syncInstallPwaUI();
-
     $('app-settings-save')?.addEventListener('click', () => {
         const bgmOn = Boolean($('app-set-bgm-enabled')?.checked);
         const sfxOn = Boolean($('app-set-sfx-enabled')?.checked);
@@ -1229,14 +1183,17 @@ async function init() {
             })
         ]);
         state.catalog = data.ingredients || [];
-        state.recipes = data.recipes || [];
+        state.baseRecipes = data.recipes || [];
     } catch (err) {
         console.error(err);
         alert('Không tải được data.json. Hãy chạy app bằng server (Live Server / npx serve).');
         return;
     }
 
-    state.instructions = await loadInstructions();
+    state.baseInstructions = await loadInstructions();
+    const mergedCustom = mergeWithCustomRecipes(state.baseRecipes, state.baseInstructions);
+    state.recipes = mergedCustom.recipes;
+    state.instructions = mergedCustom.instructions;
     buildIngredientDatalist();
     hookNavigation();
     bindEvents();
@@ -1269,17 +1226,37 @@ async function init() {
             welcomeModal.setAttribute('aria-hidden', 'true');
             nameInput?.blur?.();
 
-            if (catGreeting) {
-                catGreeting.textContent = `Meo~ Chào ${finalName}!`;
-            }
-            if (catTransition) {
-                catTransition.classList.add('active');
-                catTransition.setAttribute('aria-hidden', 'false');
+            const splash = $('app-splash');
+            if (splash) {
+                const oldContent = splash.querySelector('.splash-content');
+                if (oldContent) {
+                    const freshContent = oldContent.cloneNode(true);
+                    oldContent.replaceWith(freshContent);
+                }
+                const brandEl = splash.querySelector('.splash-brand');
+                if (brandEl) {
+                    const lang = getLanguage();
+                    brandEl.textContent = lang === 'en'
+                        ? `Welcome ${finalName} to Miau Cook`
+                        : lang === 'ja'
+                            ? `${finalName}さん、Miau Cookへようこそ`
+                            : `Chào mừng ${finalName} đã đến với Miau Cook`;
+                    brandEl.classList.add('splash-brand--welcome');
+                }
+                splash.classList.remove('fade-out');
+                splash.style.display = 'flex';
                 setTimeout(() => {
-                    catTransition.classList.remove('active');
-                    catTransition.setAttribute('aria-hidden', 'true');
                     openProfileScreen('dashboard-screen', { isOnboarding: true });
-                }, 1250);
+                    splash.classList.add('fade-out');
+                    setTimeout(() => {
+                        splash.style.display = 'none';
+                        const resetBrand = splash.querySelector('.splash-brand');
+                        if (resetBrand) {
+                            resetBrand.textContent = 'MiauCook';
+                            resetBrand.classList.remove('splash-brand--welcome');
+                        }
+                    }, 600);
+                }, 1800);
             } else {
                 openProfileScreen('dashboard-screen', { isOnboarding: true });
             }
@@ -1384,7 +1361,7 @@ async function init() {
     const stepAmount = (direction) => {
         if (!amountInput) return;
         const unit = String($('add-unit')?.value || 'g').trim().toLowerCase();
-        const isSmallFloat = ['kg', 'l'].includes(unit) || HALF_STEP_UNITS.includes(unit);
+        const isSmallFloat = ['kg', 'l'].includes(unit);
         const step = ['g', 'ml'].includes(unit) ? 50 : (isSmallFloat ? 0.5 : 1);
         const minVal = ['g', 'ml'].includes(unit) ? 10 : (isSmallFloat ? 0.5 : 1);
         const current = Number(amountInput.value);
@@ -1399,6 +1376,78 @@ async function init() {
     const btnDown = $('add-amount-down');
     if (btnUp) btnUp.addEventListener('click', () => stepAmount(1));
     if (btnDown) btnDown.addEventListener('click', () => stepAmount(-1));
+    const bindCustomRecipeModal = () => {
+        const modal = $('custom-recipe-modal');
+        const form = $('custom-recipe-form');
+        const rowsContainer = $('custom-rec-ing-rows');
+        const addIngBtn = $('custom-rec-add-ing');
+        if (!modal || !form || !rowsContainer) return;
+
+        const buildIngSelectOptions = () =>
+            (state.catalog || [])
+                .map(c => `<option value="${c.id}">${c.name} (${c.default_unit || 'g'})</option>`)
+                .join('');
+
+        const appendIngRow = () => {
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex; gap:6px; align-items:center;';
+            row.innerHTML = `
+                <select class="input-control custom-ing-id" style="flex:1;">${buildIngSelectOptions()}</select>
+                <input type="number" class="input-control custom-ing-amt" min="1" step="any" value="1" style="width:74px; text-align:center;" enterkeyhint="done" />
+                <button type="button" class="btn-meal-tool custom-ing-del" style="padding:6px 10px;">✕</button>
+            `;
+            row.querySelector('.custom-ing-del').onclick = () => {
+                if (rowsContainer.children.length > 1) row.remove();
+            };
+            rowsContainer.appendChild(row);
+        };
+
+        const openModal = () => {
+            rowsContainer.innerHTML = '';
+            appendIngRow();
+            form.reset();
+            modal.classList.add('open');
+            modal.setAttribute('aria-hidden', 'false');
+        };
+        const closeModal = () => {
+            modal.classList.remove('open');
+            modal.setAttribute('aria-hidden', 'true');
+        };
+
+        $('btn-open-custom-recipe')?.addEventListener('click', openModal);
+        $('custom-recipe-close')?.addEventListener('click', closeModal);
+        modal.addEventListener('click', e => {
+            if (e.target === modal) closeModal();
+        });
+        addIngBtn?.addEventListener('click', appendIngRow);
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            const ingRows = Array.from(rowsContainer.children).map(row => ({
+                ingredient_id: row.querySelector('.custom-ing-id')?.value,
+                amount: Number(row.querySelector('.custom-ing-amt')?.value)
+            }));
+            try {
+                addCustomRecipe({
+                    name: $('custom-rec-name')?.value,
+                    recipe_type: $('custom-rec-type')?.value,
+                    cook_time_minutes: $('custom-rec-time')?.value,
+                    ingredients_required: ingRows,
+                    steps_text: $('custom-rec-steps')?.value
+                });
+                const merged = mergeWithCustomRecipes(state.baseRecipes || [], state.baseInstructions || []);
+                state.recipes = merged.recipes;
+                state.instructions = merged.instructions;
+                renderAllRecipes(state);
+                renderRecipesWithChips(state);
+                closeModal();
+            } catch (err) {
+                alert(err?.message || 'Không thể lưu món ăn.');
+            }
+        });
+    };
+    bindCustomRecipeModal();
+
     setupInstallBanner();
 }
 

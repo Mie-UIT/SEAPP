@@ -1,5 +1,5 @@
 import { calculateDailyTarget, MIN_AGE, MIN_ADULT_AGE, MAX_AGE } from '../services/nutritionService.js';
-import { getUserSettings, updateUserSettings } from '../services/userSettingsService.js';
+import { getUserSettings, updateUserSettings, hasCompletedInitialProfile } from '../services/userSettingsService.js';
 import { $, esc } from './domUtils.js';
 
 const DEFAULT_PROFILE_AVATAR = './public/icon/cat_icon.png';
@@ -135,13 +135,13 @@ function formatBmiVi(bmi) {
 
 function getSelectedGoal() {
   const activeBtn = document.querySelector('#prof-goal-pills .goal-pill.active');
-  return activeBtn?.dataset.goal || 'maintain';
+  return activeBtn?.dataset.goal || '';
 }
 
 function setSelectedGoal(goal) {
   const btns = document.querySelectorAll('#prof-goal-pills .goal-pill');
   btns.forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.goal === goal);
+    btn.classList.toggle('active', Boolean(goal) && btn.dataset.goal === goal);
   });
 }
 
@@ -149,6 +149,10 @@ function updateActivityDesc() {
   const sel = $('prof-activity');
   const descEl = $('prof-activity-desc');
   if (!sel || !descEl) return;
+  if (!sel.value) {
+    descEl.textContent = '';
+    return;
+  }
   const found = ACTIVITY_OPTIONS.find(opt => opt.value === sel.value) || ACTIVITY_OPTIONS[1];
   descEl.textContent = found.desc;
 }
@@ -181,7 +185,7 @@ export function evaluateAndRenderProfile() {
   const sexRaw = $('prof-sex')?.value ?? '';
   const heightRaw = $('prof-height')?.value.trim() ?? '';
   const weightRaw = $('prof-weight')?.value.trim() ?? '';
-  const activity = $('prof-activity')?.value || 'light';
+  const activity = $('prof-activity')?.value || '';
 
   updateActivityDesc();
   clearFieldStates();
@@ -244,7 +248,7 @@ export function evaluateAndRenderProfile() {
     }
   };
 
-  if (!ageRaw || !sexRaw || !heightRaw || !weightRaw) {
+  if (!ageRaw || !sexRaw || !heightRaw || !weightRaw || !activity || !goal) {
     setInvalidPreview('');
     return { valid: false };
   }
@@ -314,7 +318,8 @@ function setProfileMealServingValue(slot, value) {
   if (minusBtn) minusBtn.disabled = n <= 1;
 }
 
-function syncProfileCustomDropdown(hiddenId, displayId, listId, val) {
+function syncProfileCustomDropdown(hiddenId, displayId, listId, value, placeholder = '') {
+  const val = String(value || '');
   const hidden = $(hiddenId);
   const display = $(displayId);
   const list = $(listId);
@@ -322,13 +327,21 @@ function syncProfileCustomDropdown(hiddenId, displayId, listId, val) {
   if (list) {
     let matchedText = '';
     list.querySelectorAll('.autocomplete-item').forEach(item => {
-      const isMatch = item.dataset.value === val;
+      const isMatch = Boolean(val) && item.dataset.value === val;
       item.classList.toggle('active', isMatch);
       if (isMatch) {
         matchedText = item.querySelector('span')?.textContent || item.textContent || '';
       }
     });
-    if (display && matchedText) display.textContent = matchedText;
+    if (display) {
+      if (matchedText) {
+        display.textContent = matchedText;
+        display.classList.remove('placeholder');
+      } else if (placeholder) {
+        display.textContent = placeholder;
+        display.classList.add('placeholder');
+      }
+    }
   }
 }
 
@@ -336,6 +349,7 @@ export function openProfileScreen(fromScreen = 'dashboard-screen', options = {})
   returnScreenId = fromScreen || 'dashboard-screen';
   hasUserEdited = false;
   const isOnboarding = Boolean(options.isOnboarding);
+  const isFreshOnboarding = isOnboarding || !hasCompletedInitialProfile();
 
   const settings = getUserSettings();
   const p = settings.profile || {};
@@ -347,15 +361,24 @@ export function openProfileScreen(fromScreen = 'dashboard-screen', options = {})
     $('prof-screen-title').textContent = displayName ? `Hồ sơ của ${displayName}` : 'Hồ sơ của bạn';
   }
 
-  if ($('prof-age')) $('prof-age').value = p.age ? String(p.age) : '';
-  syncProfileCustomDropdown('prof-sex', 'prof-sex-display', 'prof-sex-list', p.sex || 'female');
-  if ($('prof-height')) $('prof-height').value = p.height_cm ? String(p.height_cm) : '';
-  if ($('prof-weight')) $('prof-weight').value = p.weight_kg ? String(p.weight_kg) : '';
-  syncProfileCustomDropdown('prof-activity', 'prof-activity-display', 'prof-activity-list', p.activity || 'light');
+  if (isFreshOnboarding) {
+    if ($('prof-age')) $('prof-age').value = '';
+    syncProfileCustomDropdown('prof-sex', 'prof-sex-display', 'prof-sex-list', '', 'Chọn giới tính');
+    if ($('prof-height')) $('prof-height').value = '';
+    if ($('prof-weight')) $('prof-weight').value = '';
+    syncProfileCustomDropdown('prof-activity', 'prof-activity-display', 'prof-activity-list', '', 'Chọn mức vận động');
+    setSelectedGoal('');
+  } else {
+    if ($('prof-age')) $('prof-age').value = p.age ? String(p.age) : '';
+    syncProfileCustomDropdown('prof-sex', 'prof-sex-display', 'prof-sex-list', p.sex || 'female', 'Chọn giới tính');
+    if ($('prof-height')) $('prof-height').value = p.height_cm ? String(p.height_cm) : '';
+    if ($('prof-weight')) $('prof-weight').value = p.weight_kg ? String(p.weight_kg) : '';
+    syncProfileCustomDropdown('prof-activity', 'prof-activity-display', 'prof-activity-list', p.activity || 'light', 'Chọn mức vận động');
+    setSelectedGoal(p.goal || 'maintain');
+  }
   setProfileMealServingValue('sang', ms.sang || settings.default_servings || 2);
   setProfileMealServingValue('trua', ms.trua || settings.default_servings || 2);
   setProfileMealServingValue('toi', ms.toi || settings.default_servings || 2);
-  setSelectedGoal(p.goal || 'maintain');
 
   const onboardingNote = $('prof-onboarding-note');
   const backBtn = $('prof-back-btn');

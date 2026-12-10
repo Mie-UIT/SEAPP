@@ -85,11 +85,8 @@ export function normalizeAmountByUnit(amount, unit, name = "") {
       .toLowerCase()
       .includes("trứng");
 
-  if (INTEGER_UNITS.includes(normalizedUnit) || isEgg) {
+  if (COUNTABLE_UNITS.includes(normalizedUnit) || isEgg) {
     return Math.max(1, Math.round(num));
-  }
-  if (HALF_STEP_UNITS.includes(normalizedUnit)) {
-    return Math.max(0.5, Math.round(num * 2) / 2);
   }
   return Math.round(num * 100) / 100;
 }

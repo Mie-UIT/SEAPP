@@ -92,7 +92,7 @@ export const DEFAULT_WEIGHTS = {
 const EPSILON = 1e-9;
 const RELAX_PENALTY = 1;     // trừ điểm cho mỗi mức nới lỏng quy tắc lặp món
 const AVOID_PENALTY = 2.5;   // trừ điểm mạnh các món vừa xuất hiện khi ấn "Tạo lại"
-const JITTER = 0.45;         // độ xáo trộn tối đa khi có seed
+const JITTER = 0.95;         // độ xáo trộn tối đa khi có seed
 const MAX_DAYS = 31;
 
 // ---------------------------------------------------------------------------

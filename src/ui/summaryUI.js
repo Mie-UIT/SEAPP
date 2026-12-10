@@ -224,6 +224,53 @@ const INFO_ICON_SVG = `
   </svg>
 `;
 
+function renderCookHistorySection(state) {
+  const cookLogs = getActivityLogs({ type: 'cook' })
+    .slice()
+    .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+    .slice(0, 8);
+  const recipes = Array.isArray(state?.recipes) ? state.recipes : [];
+  const recipeNameById = new Map(recipes.map(r => [r.id, r.name]));
+
+  if (cookLogs.length === 0) {
+    return `
+      <div class="summary-card">
+        <div class="kcal-top-row"><span class="kcal-label">Nhật ký đã nấu gần đây</span></div>
+        <p class="muted" style="margin:6px 0 0; font-size:13px;">Chưa có món nào được ghi nhận. Khi hoàn thành nấu ăn, món sẽ lưu tại đây.</p>
+      </div>
+    `;
+  }
+
+  const rowsHtml = cookLogs
+    .map(ev => {
+      const name = recipeNameById.get(ev.recipe_id) || ev.recipe_id || 'Món ăn';
+      const d = new Date(ev.timestamp);
+      const timeText = Number.isNaN(d.getTime())
+        ? ''
+        : `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} · ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      return `
+        <div class="cook-history-row">
+          <div class="cook-history-left">
+            <span class="cook-history-dot" aria-hidden="true"></span>
+            <span class="cook-history-name">${esc(name)}</span>
+          </div>
+          <span class="cook-history-time">${esc(timeText)}</span>
+        </div>
+      `;
+    })
+    .join('');
+
+  return `
+    <div class="summary-card">
+      <div class="cook-history-header">
+        <span class="kcal-label">Nhật ký đã nấu gần đây</span>
+        <span class="cook-history-count">${cookLogs.length} món</span>
+      </div>
+      <div class="cook-history-list">${rowsHtml}</div>
+    </div>
+  `;
+}
+
 export function renderSummary(state = {}) {
   const container = document.getElementById('summary-content');
   const rangeEl = document.getElementById('summary-week-range');
@@ -350,6 +397,8 @@ export function renderSummary(state = {}) {
     </div>
 
     ${historySectionsHTML}
+
+    ${renderCookHistorySection(state)}
 
     <p class="ui-disclaimer-note summary-self-report-note">Số liệu tự khai báo (dựa trên dữ liệu do người dùng nhập, chưa được kiểm chứng).</p>
   `;

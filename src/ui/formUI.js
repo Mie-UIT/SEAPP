@@ -259,7 +259,9 @@ export function rankIngredientsByQuery(query, catalog = []) {
         return true;
     });
 
-    if (!q) return uniqueCatalog;
+    if (!q) {
+        return [...uniqueCatalog].sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+    }
 
     const words = q.split(/\s+/).filter(Boolean);
     const scored = [];
@@ -292,6 +294,7 @@ export function setupAutocomplete({ inputEl, listEl, arrowEl, getCatalog, onSele
 
     function closeList() {
         listEl.classList.remove('open');
+        arrowEl?.classList.remove('open');
         listEl.innerHTML = '';
         currentItems = [];
         activeIndex = -1;
@@ -328,6 +331,7 @@ export function setupAutocomplete({ inputEl, listEl, arrowEl, getCatalog, onSele
             </div>
         `).join('');
         listEl.classList.add('open');
+        arrowEl?.classList.add('open');
     }
 
     inputEl.addEventListener('input', () => {
@@ -358,9 +362,16 @@ export function setupAutocomplete({ inputEl, listEl, arrowEl, getCatalog, onSele
     });
 
     listEl.addEventListener('mousedown', e => {
+        if (e.target.closest('.autocomplete-item')) {
+            e.preventDefault();
+        }
+    });
+
+    listEl.addEventListener('click', e => {
         const itemNode = e.target.closest('.autocomplete-item');
         if (!itemNode) return;
         e.preventDefault();
+        e.stopPropagation();
         const idx = Number(itemNode.dataset.idx);
         selectItem(currentItems[idx]);
     });
@@ -368,17 +379,31 @@ export function setupAutocomplete({ inputEl, listEl, arrowEl, getCatalog, onSele
     if (arrowEl) {
         arrowEl.addEventListener('mousedown', e => {
             e.preventDefault();
+        });
+        arrowEl.addEventListener('click', e => {
+            e.preventDefault();
+            e.stopPropagation();
             if (listEl.classList.contains('open')) {
                 closeList();
             } else {
-                inputEl.focus();
                 openList(rankIngredientsByQuery('', getCatalog()));
             }
         });
     }
 
+    document.addEventListener('click', e => {
+        if (!listEl.classList.contains('open')) return;
+        const target = e.target;
+        if (inputEl.contains(target) || listEl.contains(target) || arrowEl?.contains(target)) return;
+        closeList();
+    });
+
     inputEl.addEventListener('blur', () => {
-        setTimeout(closeList, 120);
+        setTimeout(() => {
+            if (document.activeElement !== arrowEl && !listEl.contains(document.activeElement)) {
+                closeList();
+            }
+        }, 160);
     });
 }
 
@@ -387,19 +412,12 @@ function syncAmountInputStep(unit, amountInput, name = '') {
     const u = String(unit || '').trim().toLowerCase();
     const isEgg = u === 'quả' && String(name || '').toLowerCase().includes('trứng');
 
-    if (INTEGER_UNITS.includes(u) || isEgg) {
+    if (INTEGER_UNITS.includes(u) || HALF_STEP_UNITS.includes(u) || isEgg) {
         amountInput.step = '1';
         amountInput.min = '1';
         if (amountInput.value !== '') {
             const val = Number(amountInput.value);
             if (Number.isFinite(val)) amountInput.value = String(Math.max(1, Math.round(val)));
-        }
-    } else if (HALF_STEP_UNITS.includes(u)) {
-        amountInput.step = '0.5';
-        amountInput.min = '0.5';
-        if (amountInput.value !== '') {
-            const val = Number(amountInput.value);
-            if (Number.isFinite(val)) amountInput.value = String(Math.max(0.5, Math.round(val * 2) / 2));
         }
     } else {
         amountInput.step = 'any';
