@@ -43,7 +43,11 @@ function formatQty(amount, unit, roundDown = false) {
 }
 
 function getPurchaseAmount(row) {
-  return roundForShoppingAmount(Number(row.missing_amount), row.unit);
+  const missing = Number(row?.missing_amount || 0);
+  if (missing <= 0) return 0;
+  const unit = String(row?.unit || 'g').trim() || 'g';
+  const rounded = roundForShoppingAmount(missing, unit);
+  return rounded > 0 ? rounded : 0;
 }
 
 function formatVND(amount) {
@@ -137,10 +141,10 @@ function computeShoppingRows(state) {
   });
 
   const rows = Array.from(rowMap.values());
-  // Món cần mua lên trên, món đã đủ trong tủ xuống dưới
+  // Món thực sự cần mua (> 0 sau làm tròn) lên trên, món đã đủ trong tủ xuống dưới
   rows.sort((a, b) => {
-    const aNeed = a.missing_amount > 0 ? 0 : 1;
-    const bNeed = b.missing_amount > 0 ? 0 : 1;
+    const aNeed = getPurchaseAmount(a) > 0 ? 0 : 1;
+    const bNeed = getPurchaseAmount(b) > 0 ? 0 : 1;
     return aNeed - bNeed;
   });
 
@@ -181,7 +185,7 @@ export function renderShoppingList(state) {
   const rangeEl = $('shopping-week-range');
   if (rangeEl) rangeEl.textContent = formatRangeLabel(startDate, 7);
 
-  const missingRows = rows.filter(r => r.missing_amount > 0);
+  const missingRows = rows.filter(r => getPurchaseAmount(r) > 0);
   let totalEst = 0;
   let hasPrice = false;
   missingRows.forEach(r => {
@@ -223,7 +227,8 @@ export function renderShoppingList(state) {
 
   const tableRowsHtml = rows.length > 0
     ? rows.map(r => {
-        const isCovered = r.missing_amount <= 0;
+        const purchaseAmt = getPurchaseAmount(r);
+        const isCovered = purchaseAmt <= 0;
         const isChecked = !isCovered && shopState.checkedKeys.has(r.key);
 
         const leadingHtml = isCovered
@@ -235,7 +240,7 @@ export function renderShoppingList(state) {
 
         const buyHtml = isCovered
           ? `<span class="shop-buy-dash">-</span>`
-          : `<span class="shop-buy-val">${esc(formatQty(getPurchaseAmount(r), r.unit))}</span>`;
+          : `<span class="shop-buy-val">${esc(formatQty(purchaseAmt, r.unit))}</span>`;
 
         return `
           <div class="shop-table-row">
@@ -332,7 +337,7 @@ export function bindShoppingEvents(state, onFridgeUpdated) {
 
     if (act === 'open-map') {
       const { rows } = computeShoppingRows(state);
-      const missing = rows.filter(r => r.missing_amount > 0);
+      const missing = rows.filter(r => getPurchaseAmount(r) > 0);
       const text = missing.length > 0
         ? missing.map(m => `${m.name} (${formatQty(getPurchaseAmount(m), m.unit)})`).join(', ')
         : 'Bạn đã có đủ nguyên liệu trong tủ!';
@@ -343,7 +348,7 @@ export function bindShoppingEvents(state, onFridgeUpdated) {
     if (act === 'commit-purchased') {
       if (actBtn.disabled) return;
       const { rows } = computeShoppingRows(state);
-      const selectedRows = rows.filter(r => r.missing_amount > 0 && shopState.checkedKeys.has(r.key));
+      const selectedRows = rows.filter(r => getPurchaseAmount(r) > 0 && shopState.checkedKeys.has(r.key));
 
       if (selectedRows.length === 0) {
         shopState.statusMessage = 'Hãy tick chọn các món bạn đã mua ở bảng trên trước nhé.';
@@ -360,18 +365,22 @@ export function bindShoppingEvents(state, onFridgeUpdated) {
       let failedCount = 0;
       selectedRows.forEach(row => {
         try {
+          const buyAmount = getPurchaseAmount(row);
+          if (buyAmount <= 0) return;
+
+          const cleanUnit = String(row.unit || 'g').trim() || 'g';
           if (row.ingredient_id) {
             addFridgeItem({
               ingredient_id: row.ingredient_id,
               name: row.name,
-              amount: getPurchaseAmount(row),
-              unit: row.unit
+              amount: buyAmount,
+              unit: cleanUnit
             }, state.catalog || []);
           } else {
             addFridgeItem({
               name: row.name,
-              amount: getPurchaseAmount(row),
-              unit: row.unit,
+              amount: buyAmount,
+              unit: cleanUnit,
               is_leftover: false
             }, state.catalog || []);
           }
