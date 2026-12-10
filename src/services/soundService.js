@@ -3,11 +3,15 @@ const SFX_STORAGE_KEY = 'miaucook_sfx_enabled';
 const BGM_VIDEO_KEY = 'miaucook_bgm_video_id';
 const BGM_VOLUME_KEY = 'miaucook_bgm_volume';
 export const DEFAULT_BGM_VIDEO_ID = 'QAUoVdGDplM';
+
 export const BGM_PRESETS = [
-  { id: 'QAUoVdGDplM', label: 'Nhạc nền MiauCook (mặc định)' },
-  { id: 'jfKfPfyJRdk', label: 'Lofi Chill Bếp Ấm' },
-  { id: '5qap5aO4i9A', label: 'Piano Nhẹ Nhàng' }
+  { id: 'QAUoVdGDplM', label: 'Khát vọng 20 — UIT' },
+  { id: 'ofN9sVINKPI', label: 'Lofi Chill Bếp Ấm' },
+  { id: 'rLGN9xGuy_s', label: 'Piano Nấu Ăn Nhẹ Nhàng' },
+  { id: 'JJagA9utgmA', label: 'Góc Bếp Chiều Mưa' },
+  { id: 'fycpbDzYdPo', label: 'Bếp Nhỏ Nắng Nhẹ' }
 ];
+
 
 let audioCtx = null;
 let ytPlayer = null;
@@ -67,15 +71,22 @@ export function setBgmVideoId(input) {
   } catch {}
   if (ytPlayer && ytReady) {
     try {
-      ytPlayer.loadVideoById({ videoId: vid });
-      applyYouTubeVolume(ytPlayer, getBgmVolume());
-      if (!isBgmEnabled()) {
+      if (isBgmEnabled()) {
+        ytPlayer.loadVideoById({ videoId: vid, suggestedQuality: 'small' });
+        applyYouTubeVolume(ytPlayer, getBgmVolume());
+      } else if (typeof ytPlayer.cueVideoById === 'function') {
+        ytPlayer.cueVideoById({ videoId: vid });
+        applyYouTubeVolume(ytPlayer, getBgmVolume());
+      } else {
+        ytPlayer.loadVideoById({ videoId: vid });
         ytPlayer.pauseVideo();
       }
     } catch {}
   }
   return vid;
 }
+
+
 
 export function getBgmVolume() {
   try {
@@ -138,13 +149,49 @@ export function isBgmEnabled() {
   }
 }
 
-export function setBgmEnabled(enabled) {
+
+// Pause Video trên link nhúng Youtube
+function stopBgmPlayer() {
+  if (!ytPlayer || !ytReady) return;
   try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(BGM_STORAGE_KEY, enabled ? 'true' : 'false');
+    if (typeof ytPlayer.pauseVideo === 'function') {
+      ytPlayer.pauseVideo();
     }
   } catch {}
 }
+
+function startBgmPlayer() {
+  if (!ytPlayer || !ytReady) return;
+  try {
+    applyYouTubeVolume(ytPlayer, getBgmVolume());
+    if (typeof ytPlayer.playVideo === 'function') {
+      ytPlayer.playVideo();
+    }
+  } catch {}
+}
+
+export function setBgmEnabled(enabled) {
+  const isOn = Boolean(enabled);
+  const prev = isBgmEnabled();
+
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(BGM_STORAGE_KEY, isOn ? 'true' : 'false');
+    }
+  } catch {}
+
+  if (isOn) {
+    startBgmPlayer();
+  } else {
+    stopBgmPlayer();
+  }
+
+  if (prev !== isOn) {
+    notifyBgmState();
+  }
+}
+
+
 
 function playTone(freqStart, freqEnd, durationSec, volume = 0.055, type = 'sine', delaySec = 0) {
   if (!isSfxEnabled()) return;
@@ -335,12 +382,14 @@ function mountYouTubePlayer(containerId) {
   if (!el) return;
 
   const activeVid = getBgmVideoId();
+  const shouldAutoPlay = isBgmEnabled() ? 1 : 0;
+
   ytPlayer = new window.YT.Player(containerId, {
     height: '225',
     width: '480',
     videoId: activeVid,
     playerVars: {
-      autoplay: 0,
+      autoplay: shouldAutoPlay,
       controls: 1,
       loop: 1,
       playlist: activeVid,
@@ -354,11 +403,34 @@ function mountYouTubePlayer(containerId) {
         ytReady = true;
         try {
           applyYouTubeVolume(event.target, getBgmVolume());
+          if (isBgmEnabled()) {
+            event.target.playVideo();
+          } else {
+            event.target.pauseVideo();
+          }
         } catch {}
         notifyBgmState();
       },
       onStateChange: (event) => {
-        // Nếu kết thúc vì lý do nào đó mà vẫn bật -> phát lại
+        // 1 = PLAYING: đồng bộ icon sang Đang bật nếu đang tắt
+        if (event.data === 1) {
+          if (!isBgmEnabled()) {
+            setBgmEnabled(true);
+          } else {
+            notifyBgmState();
+          }
+          return;
+        }
+        // 2 = PAUSED: đồng bộ icon sang Tắt nếu đang bật
+        if (event.data === 2) {
+          if (isBgmEnabled()) {
+            setBgmEnabled(false);
+          } else {
+            notifyBgmState();
+          }
+          return;
+        }
+        // 0 = ENDED: phát lại nếu đang bật
         if (event.data === 0 && isBgmEnabled()) {
           try {
             event.target.playVideo();
@@ -373,18 +445,15 @@ export function initBgmPlayer(containerId = 'yt-bgm-player', onStateChange = nul
   bgmStateListener = onStateChange;
   notifyBgmState();
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
-
   if (window.YT && window.YT.Player) {
     mountYouTubePlayer(containerId);
     return;
   }
-
   const prevReady = window.onYouTubeIframeAPIReady;
   window.onYouTubeIframeAPIReady = () => {
     if (typeof prevReady === 'function') prevReady();
     mountYouTubePlayer(containerId);
   };
-
   if (!ytApiLoading) {
     ytApiLoading = true;
     const tag = document.createElement('script');
@@ -397,12 +466,16 @@ export function initBgmPlayer(containerId = 'yt-bgm-player', onStateChange = nul
 export function ensureBgmStartedOnGesture() {
   if (!isBgmEnabled()) return;
   getAudioContext();
+  if (!ytPlayer) {
+    initBgmPlayer('yt-bgm-player', bgmStateListener);
+    return;
+  }
   if (ytPlayer && ytReady) {
     try {
       const state = typeof ytPlayer.getPlayerState === 'function' ? ytPlayer.getPlayerState() : -1;
-      if (state !== 1) {
-        applyYouTubeVolume(ytPlayer, getBgmVolume());
-        ytPlayer.playVideo();
+      // Chỉ tự phát khi chưa từng chạy (-1) hoặc đang cued (5)
+      if (state === -1 || state === 5) {
+        startBgmPlayer();
       }
     } catch {}
   }
@@ -410,21 +483,11 @@ export function ensureBgmStartedOnGesture() {
 
 export function toggleBgm() {
   const next = !isBgmEnabled();
-  setBgmEnabled(next);
-  if (next) {
-    getAudioContext();
-    if (ytPlayer && ytReady) {
-      try {
-        applyYouTubeVolume(ytPlayer, getBgmVolume());
-        ytPlayer.playVideo();
-      } catch {}
-    }
-  } else if (ytPlayer && ytReady) {
-    try {
-      ytPlayer.pauseVideo();
-    } catch {}
+  getAudioContext();
+  if (next && !ytPlayer) {
+    initBgmPlayer('yt-bgm-player', bgmStateListener);
   }
+  setBgmEnabled(next);
   notifyBgmState();
   return next;
 }
-

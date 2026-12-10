@@ -1232,52 +1232,60 @@
 
           <div class="app-set-field" style="margin-top: 10px;">
             <label class="form-label" data-i18n="settings_bgm_pick">Chọn bài nhạc nền</label>
-            <div class="bgm-track-list" id="app-bgm-track-list">
-              <button type="button" class="bgm-track-btn active" data-vid="QAUoVdGDplM">
-                <span class="bgm-track-icon">♪</span>
-                <span class="bgm-track-name">Nhạc nền MiauCook (UIT)</span>
-              </button>
-              <button type="button" class="bgm-track-btn" data-vid="ofN9sVINKPI">
-                <span class="bgm-track-icon">♪</span>
+          <div class="bgm-track-list" id="app-bgm-track-list">
+            <button type="button" class="bgm-track-btn active" data-vid="QAUoVdGDplM">
+              <span class="bgm-track-icon">♪</span>
+              <span class="bgm-track-name">Khát vọng 20 - UIT</span>
+            </button>
+            <button type="button" class="bgm-track-btn" data-vid="ofN9sVINKPI">
+              <span class="bgm-track-icon">♪</span>
               <span class="bgm-track-name">Lofi Chill Bếp Ấm</span>
-              </button>
-              <button type="button" class="bgm-track-btn" data-vid="rLGN9xGuy_s">
-                <span class="bgm-track-icon">♪</span>
-                <span class="bgm-track-name">Piano Nấu Ăn Nhẹ Nhàng</span>
-              </button>
-              <button type="button" class="bgm-track-btn" data-vid="RcaTK8m4re8">
-                <span class="bgm-track-icon">♪</span>
-                <span class="bgm-track-name">Piano Thư Giãn</span>
-              </button>
-              <button type="button" class="bgm-track-btn" data-vid="JJagA9utgmA">
+            </button>
+            <button type="button" class="bgm-track-btn" data-vid="rLGN9xGuy_s">
+              <span class="bgm-track-icon">♪</span>
+              <span class="bgm-track-name">Piano Nấu Ăn Nhẹ Nhàng</span>
+            </button>
+            
+            <button type="button" class="bgm-track-btn" data-vid="JJagA9utgmA">
               <span class="bgm-track-icon">♪</span>
               <span class="bgm-track-name">Cafe Jazz Ấm Cúng</span>
-              </button>
-            </div>
+            </button>
+            <button type="button" class="bgm-track-btn" data-vid="fycpbDzYdPo">
+              <span class="bgm-track-icon">♪</span>
+              <span class="bgm-track-name">Bossa Nova Bếp Vui</span>
+            </button>
           </div>
-          
+        </div>
         <div class="app-bgm-credits" style="margin-top: 10px; font-size: 12px; line-height: 1.5; opacity: 0.85;">
           <strong>Nguồn nhạc nền:</strong>
           <ul style="margin: 4px 0 0 18px; padding: 0;">
-            <li>Nhạc nền MiauCook — Bài hát kỷ niệm 20 năm UIT (UIT Channel).</li>
+            <li><a href="https://www.youtube.com/watch?v=QAUoVdGDplM" target="_blank" rel="noopener noreferrer">Khát vọng 20 — 
+              Bài hát kỷ niệm 20 năm UIT</a> · Võ Thiện Thanh (UIT Channel)</li>
             <li>
               Lofi Chill Bếp Ấm —
               <a href="https://www.youtube.com/watch?v=ofN9sVINKPI" target="_blank" rel="noopener noreferrer">
-                  Cute Melo - Warm Light in the Kitchen
+                Cute Melo - Warm Light in the Kitchen
               </a>
-                (No Copyright).
+              (No Copyright).
             </li>
             <li>
-              Piano Thư Giãn —
-              <a href="https://www.youtube.com/watch?v=RcaTK8m4re8" target="_blank" rel="noopener noreferrer">
-                Millennials Melody Originals
+              Piano Nấu Ăn Nhẹ Nhàng —
+              <a href="https://www.youtube.com/watch?v=rLGN9xGuy_s" target="_blank" rel="noopener noreferrer">
+                Music Space - Cooking Lofi Piano
               </a>
-                (No Copyright).
+              (No Copyright).
             </li>
             <li>
               Cafe Jazz Ấm Cúng —
               <a href="https://www.youtube.com/watch?v=JJagA9utgmA" target="_blank" rel="noopener noreferrer">
-                  Long Hour Cafe Music (Mary Goolooloo)
+                Long Hour Cafe Music (Mary Goolooloo)
+              </a>
+              (Royalty Free).
+            </li>
+            <li>
+              Bossa Nova Bếp Vui —
+              <a href="https://www.youtube.com/watch?v=fycpbDzYdPo" target="_blank" rel="noopener noreferrer">
+                Giorgio Di Campo for @FreeSoundMusic (99 Minutes Bossa Nova Mix)
               </a>
               (Royalty Free).
             </li>
@@ -1382,41 +1390,6 @@
       });
     }
 
-    let ytBgmPlayer = null;
-    let isBgmActive = false;
-
-    /**
-     * Dừng nhạc dứt điểm và dọn sạch khung nhúng #yt-bgm-player
-     */
-    function stopAndClearBgmPlayer() {
-      isBgmActive = false;
-
-      const playerContainer = document.getElementById('yt-bgm-player');
-
-      try {
-        if (ytBgmPlayer) {
-          if (typeof ytBgmPlayer.stopVideo === 'function') {
-            ytBgmPlayer.stopVideo();
-          }
-          if (typeof ytBgmPlayer.mute === 'function') {
-            ytBgmPlayer.mute();
-          }
-          if (typeof ytBgmPlayer.destroy === 'function') {
-            ytBgmPlayer.destroy();
-          }
-        }
-      } catch (err) {
-        // Bỏ qua nếu player chưa khởi tạo xong hoặc đã bị gỡ
-      }
-
-      ytBgmPlayer = null;
-
-      // Dọn sạch iframe/nội dung bên trong #yt-bgm-player để không phát ngầm
-      if (playerContainer) {
-        playerContainer.innerHTML = '';
-        playerContainer.style.display = 'none';
-      }
-    }
   </script>
 </body>
 </html>

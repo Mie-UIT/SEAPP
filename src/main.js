@@ -1065,15 +1065,10 @@ function bindEvents() {
     });
 
     $('app-set-bgm-enabled')?.addEventListener('change', e => {
-        const on = Boolean(e.target.checked);
-        setBgmEnabled(on);
-        if (on) {
-            ensureBgmStartedOnGesture();
-        } else {
-            setBgmEnabled(true);
-            toggleBgm();
-        }
-        syncBgmBtnUI(on);
+    const on = Boolean(e.target.checked);
+    setBgmEnabled(on);
+    if (on) ensureBgmStartedOnGesture();
+    syncBgmBtnUI(on);
     });
 
     $('app-set-sfx-enabled')?.addEventListener('change', e => {
