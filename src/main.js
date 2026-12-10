@@ -421,6 +421,8 @@ function hookNavigation() {
         'swap-meal-modal',
         'meal-choice-modal',
         'weather-permission-modal',
+        'welcome-name-modal',
+        'cooking-mode-modal',
         'cook-complete-modal'
     ];
 
@@ -1242,9 +1244,62 @@ async function init() {
     renderDashboard(state);
     renderSummary(state);
 
-    if (!hasCompletedInitialProfile()) {
-        openProfileScreen('dashboard-screen', { isOnboarding: true });
-    }
+    const startOnboardingFlow = () => {
+        if (hasCompletedInitialProfile()) return;
+        const currentSettings = getUserSettings();
+        const savedName = String(currentSettings.display_name || '').trim();
+        const welcomeModal = $('welcome-name-modal');
+        const nameInput = $('welcome-name-input');
+        const nextBtn = $('btn-welcome-name-next');
+        const catTransition = $('cat-run-transition');
+        const catGreeting = $('cat-run-greeting');
+
+        if (savedName || !welcomeModal || !nextBtn) {
+            openProfileScreen('dashboard-screen', { isOnboarding: true });
+            return;
+        }
+
+        const submitWelcomeName = () => {
+            const rawName = String(nameInput?.value || '').trim().slice(0, 40);
+            const finalName = rawName || 'Bạn';
+            updateUserSettings({ display_name: finalName });
+            welcomeModal.classList.remove('open');
+            welcomeModal.setAttribute('aria-hidden', 'true');
+            nameInput?.blur?.();
+
+            if (catGreeting) {
+                catGreeting.textContent = `Meo~ Chào ${finalName}!`;
+            }
+            if (catTransition) {
+                catTransition.classList.add('active');
+                catTransition.setAttribute('aria-hidden', 'false');
+                setTimeout(() => {
+                    catTransition.classList.remove('active');
+                    catTransition.setAttribute('aria-hidden', 'true');
+                    openProfileScreen('dashboard-screen', { isOnboarding: true });
+                }, 1250);
+            } else {
+                openProfileScreen('dashboard-screen', { isOnboarding: true });
+            }
+        };
+
+        nextBtn.onclick = submitWelcomeName;
+        if (nameInput) {
+            nameInput.onkeydown = e => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    submitWelcomeName();
+                }
+            };
+        }
+
+        setTimeout(() => {
+            welcomeModal.classList.add('open');
+            welcomeModal.setAttribute('aria-hidden', 'false');
+        }, 1100);
+    };
+
+    startOnboardingFlow();
 
     const updateWeatherWithDeviceLocation = async (forceRefresh = false) => {
         if (!isGeolocationSupported()) return false;

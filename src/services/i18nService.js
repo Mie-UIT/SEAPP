@@ -47,6 +47,13 @@ const DICT = {
     weather_perm_desc: 'Cho phép MiauCook truy cập vị trí để lấy đúng nhiệt độ trong ngày và gợi ý món ăn phù hợp nhất.',
     weather_perm_later: 'Để sau',
     weather_perm_allow: 'Cho phép',
+    welcome_name_title: 'Bạn muốn được gọi là gì?',
+    welcome_name_desc: 'Mèo Méo sẽ xưng hô thật thân thiện và lưu tên vào hồ sơ của bạn nhé!',
+    welcome_name_next: 'Tiếp tục',
+    cook_popup_tag: 'CHẾ ĐỘ NẤU ĂN',
+    cook_timer_drag_hint: 'Kéo vòng tròn để chọn phút',
+    cook_timer_manual_label: 'Hoặc nhập phút:',
+    cook_timer_apply: 'Đặt',
     settings_save: 'Lưu cài đặt'
   },
   en: {
@@ -89,6 +96,13 @@ const DICT = {
     weather_perm_desc: 'Allow MiauCook to access your location to show accurate daily temperature and suggest dishes for your weather.',
     weather_perm_later: 'Later',
     weather_perm_allow: 'Allow',
+    welcome_name_title: 'What would you like to be called?',
+    welcome_name_desc: 'MiauCook will greet you warmly and save your name to your profile!',
+    welcome_name_next: 'Continue',
+    cook_popup_tag: 'COOKING MODE',
+    cook_timer_drag_hint: 'Drag ring to set minutes',
+    cook_timer_manual_label: 'Or enter min:',
+    cook_timer_apply: 'Set',
     settings_save: 'Save settings'
   },
   ja: {
@@ -131,6 +145,13 @@ const DICT = {
     weather_perm_desc: '位置情報の利用を許可すると、現在地の気温に合わせた正確な献立をおすすめできます。',
     weather_perm_later: 'あとで',
     weather_perm_allow: '許可する',
+    welcome_name_title: 'お名前を教えてください',
+    welcome_name_desc: 'プロフィールに保存して、ミャウクックが親しみを込めて呼びかけます！',
+    welcome_name_next: '次へ',
+    cook_popup_tag: 'クッキングモード',
+    cook_timer_drag_hint: '円をドラッグして分を設定',
+    cook_timer_manual_label: '手入力（分）:',
+    cook_timer_apply: '設定',
     settings_save: '設定を保存'
   }
 };
@@ -865,7 +886,7 @@ export function setLanguage(lang) {
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(LANG_STORAGE_KEY, safe);
     }
-  } catch {}
+  } catch { }
   return safe;
 }
 

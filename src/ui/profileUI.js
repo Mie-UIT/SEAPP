@@ -340,6 +340,12 @@ export function openProfileScreen(fromScreen = 'dashboard-screen', options = {})
   const settings = getUserSettings();
   const p = settings.profile || {};
   const ms = settings.meal_servings || {};
+  const displayName = String(settings.display_name || '').trim();
+
+  if ($('prof-display-name')) $('prof-display-name').value = displayName;
+  if ($('prof-screen-title')) {
+    $('prof-screen-title').textContent = displayName ? `Hồ sơ của ${displayName}` : 'Hồ sơ của bạn';
+  }
 
   if ($('prof-age')) $('prof-age').value = p.age ? String(p.age) : '';
   syncProfileCustomDropdown('prof-sex', 'prof-sex-display', 'prof-sex-list', p.sex || 'female');
@@ -435,11 +441,15 @@ export function bindProfileEvents(onSaved) {
     }
   });
 
-  ['prof-age', 'prof-height', 'prof-weight'].forEach(id => {
+  ['prof-display-name', 'prof-age', 'prof-height', 'prof-weight'].forEach(id => {
     const el = $(id);
     if (!el) return;
     const handleEdit = () => {
       hasUserEdited = true;
+      if (id === 'prof-display-name' && $('prof-screen-title')) {
+        const nm = String(el.value || '').trim();
+        $('prof-screen-title').textContent = nm ? `Hồ sơ của ${nm}` : 'Hồ sơ của bạn';
+      }
       evaluateAndRenderProfile();
       if (!el.classList.contains('input-error') && el.tagName === 'INPUT') {
         el.classList.add('input-updated');
@@ -484,7 +494,9 @@ export function bindProfileEvents(onSaved) {
       trua: readServing('prof-servings-trua', currentSettings.meal_servings?.trua || 2),
       toi: readServing('prof-servings-toi', currentSettings.meal_servings?.toi || 2)
     };
+    const displayName = String($('prof-display-name')?.value || currentSettings.display_name || '').trim().slice(0, 40);
     const updated = updateUserSettings({
+      display_name: displayName,
       profile: res.profile,
       default_servings: mealServings.trua,
       meal_servings: mealServings,

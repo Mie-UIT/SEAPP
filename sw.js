@@ -1,4 +1,4 @@
-const CACHE_NAME = 'miaucook-v5';
+const CACHE_NAME = 'miaucook-v6';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const ASSETS_TO_CACHE = [
   './public/icon/icon-192.png',
   './public/icon/icon-512.png',
   './public/icon/badge-cat.png',
+  './public/icon/badge-cat-192.png',
   './src/style/main.css',
   './src/main.js'
 ];

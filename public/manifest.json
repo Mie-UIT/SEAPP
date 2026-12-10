@@ -27,6 +27,18 @@
       "type": "image/png",
       "sizes": "1024x1024",
       "purpose": "maskable"
+    },
+    {
+      "src": "./icon/badge-cat.png",
+      "type": "image/png",
+      "sizes": "96x96",
+      "purpose": "monochrome"
+    },
+    {
+      "src": "./icon/badge-cat-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "monochrome"
     }
   ]
 }

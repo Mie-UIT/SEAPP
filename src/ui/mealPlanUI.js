@@ -76,7 +76,7 @@ function saveMealPlanState(mealPlan) {
   }
 }
 
-function buildPlanFromServices(state, { seed = 1, locked = {}, mealServings = {}, previousPlan = null } = {}) {
+function buildPlanFromServices(state, { seed = 1, locked = {}, mealServings = {}, previousPlan = null, avoidByMeal = {} } = {}) {
   const settings = getUserSettings();
   const fridgeMap = toUserFridgeMap(undefined, state.catalog || []);
   const dailyTarget = getSafeDailyTarget();
@@ -98,7 +98,8 @@ function buildPlanFromServices(state, { seed = 1, locked = {}, mealServings = {}
     days: 7,
     locked,
     ingredientCatalog: state.catalog && state.catalog.length > 0 ? state.catalog : null,
-    seed
+    seed,
+    avoidByMeal
   });
 
   // Giữ lại trạng thái skipped cho các bữa trước đó nếu có
@@ -142,6 +143,7 @@ export function ensureMealPlanState(state, forceRegenerate = false) {
   // Nếu tạo lại từ kế hoạch hiện tại: giữ các bữa đã khóa & khẩu phần tùy chỉnh
   const locked = {};
   const mealServings = {};
+  const avoidByMeal = {};
   const settings = getUserSettings();
   const prevPlan = state.mealPlan?.plan || null;
 
@@ -149,12 +151,16 @@ export function ensureMealPlanState(state, forceRegenerate = false) {
     prevPlan.days.forEach(dayObj => {
       dayObj.meals.forEach(meal => {
         const key = mealKey(dayObj.day, meal.slot);
+        const ids = Array.isArray(meal.recipes) ? meal.recipes.map(r => r.recipe_id).filter(Boolean) : [];
+        if (ids.length > 0) {
+          avoidByMeal[key] = ids;
+        }
         const slotDefault = settings.meal_servings?.[meal.slot] ?? settings.default_servings;
         if (meal.servings !== slotDefault) {
           mealServings[key] = meal.servings;
         }
-        if (meal.locked && Array.isArray(meal.recipes) && meal.recipes.length > 0) {
-          locked[key] = meal.recipes.map(r => r.recipe_id);
+        if (meal.locked && ids.length > 0) {
+          locked[key] = ids;
         }
       });
     });
@@ -162,7 +168,7 @@ export function ensureMealPlanState(state, forceRegenerate = false) {
 
   const nextSeed = forceRegenerate ? ((state.mealPlan?.seed || 1) + 1) : 1;
   const generated = state.recipes && state.recipes.length > 0
-    ? buildPlanFromServices(state, { seed: nextSeed, locked, mealServings, previousPlan: forceRegenerate ? prevPlan : null })
+    ? buildPlanFromServices(state, { seed: nextSeed, locked, mealServings, previousPlan: forceRegenerate ? prevPlan : null, avoidByMeal })
     : { days: [], summary: { unused_expiring: [] }, warnings: [] };
 
   state.mealPlan = {
