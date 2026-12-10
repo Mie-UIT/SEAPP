@@ -1105,6 +1105,54 @@ function bindEvents() {
         }
     });
 
+    let deferredInstallPrompt = null;
+    const syncInstallPwaUI = () => {
+        const noteEl = $('app-install-note');
+        const btnEl = $('btn-install-pwa');
+        if (!noteEl || !btnEl) return;
+
+        const isStandalone = window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator?.standalone === true;
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+        if (isStandalone) {
+            noteEl.textContent = 'Ứng dụng MiauCook đã được cài đặt trên thiết bị của bạn.';
+            btnEl.style.display = 'none';
+            return;
+        }
+        if (deferredInstallPrompt) {
+            noteEl.textContent = 'Bấm nút bên dưới để tải và cài đặt MiauCook lên màn hình chính.';
+            btnEl.style.display = 'block';
+            return;
+        }
+        btnEl.style.display = 'none';
+        if (isIOS) {
+            noteEl.textContent = 'Trên iPhone/iPad: mở bằng Safari → bấm nút Chia sẻ (□↑) ở thanh dưới → chọn "Thêm vào Màn hình chính".';
+        } else {
+            noteEl.textContent = 'Trên Android: mở bằng Chrome → bấm menu (⋮) → chọn "Cài đặt ứng dụng" / "Thêm vào màn hình chính".';
+        }
+    };
+
+    window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        syncInstallPwaUI();
+    });
+    window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        syncInstallPwaUI();
+    });
+    $('btn-install-pwa')?.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try {
+            await deferredInstallPrompt.userChoice;
+        } catch {}
+        deferredInstallPrompt = null;
+        syncInstallPwaUI();
+    });
+    syncInstallPwaUI();
+
     $('app-settings-save')?.addEventListener('click', () => {
         const bgmOn = Boolean($('app-set-bgm-enabled')?.checked);
         const sfxOn = Boolean($('app-set-sfx-enabled')?.checked);

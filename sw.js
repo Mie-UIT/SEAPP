@@ -1,9 +1,12 @@
-const CACHE_NAME = 'miaucook-v4';
+const CACHE_NAME = 'miaucook-v5';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './public/manifest.json',
   './public/icon/cat_icon.png',
+  './public/icon/icon-192.png',
+  './public/icon/icon-512.png',
+  './public/icon/badge-cat.png',
   './src/style/main.css',
   './src/main.js'
 ];
@@ -84,8 +87,8 @@ self.addEventListener('push', (event) => {
   const options = {
     body: payload.body || 'Kiểm tra nguyên liệu sắp hết hạn trong tủ lạnh của bạn.',
     tag: payload.tag || 'miaucook-expiry-push',
-    icon: './public/icon/cat_icon.png',
-    badge: './public/icon/cat_icon.png',
+    icon: './public/icon/icon-192.png',
+    badge: './public/icon/badge-cat.png',
     data: { url: payload.url || './index.html' }
   };
 
