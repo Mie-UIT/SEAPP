@@ -782,14 +782,21 @@ const PHRASES = {
     en: 'GPS location found — choose a store near you.',
     ja: 'GPS位置情報を取得しました — 近くの店舗を選択してください。'
   },
-  '🥬 Bách Hóa Xanh': {
-    en: '🥬 Bach Hoa Xanh',
-    ja: '🥬 バックホアサン'
+
+
+  'Bách Hóa Xanh': {
+    en: 'Bach Hoa Xanh',
+    ja: 'バックホアサン'
   },
   'WinMart / WinMart+': {
     en: 'WinMart / WinMart+',
     ja: 'ウィンマート / WinMart+'
   },
+  'Siêu thị tổng hợp': {
+    en: 'Supermarket',
+    ja: '総合スーパー'
+  },
+
   'Chọn': {
     en: 'Select',
     ja: '選択'
