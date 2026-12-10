@@ -12,7 +12,11 @@ import { ensureMealPlanState, getActiveMealPlanForShopping } from './mealPlanUI.
 import { openLocationModal } from './recipeUI.js';
 import { renderDashboard } from './dashboardUI.js';
 import { $, esc } from './domUtils.js';
-import { isCountableUnit, roundForShoppingAmount } from '../services/unitService.js';
+import {
+  convertToDefaultUnitApprox,
+  isCountableUnit,
+  roundForShoppingAmount
+} from '../services/unitService.js';
 
 const DOW_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const COMPACT_UNITS = new Set(['g', 'kg', 'ml', 'l']);
@@ -117,22 +121,38 @@ function computeShoppingRows(state) {
   manualPending.forEach(it => {
     const key = it.ingredient_id || `manual:${it.id}`;
     const existing = rowMap.get(key);
+    const cat = it.ingredient_id ? catalogById.get(it.ingredient_id) : null;
+    const targetUnit = cat ? (cat.default_unit || 'g') : (it.unit || 'g');
+    let amountInTargetUnit = Number(it.amount) || 0;
+
+    if (cat && it.unit && it.unit !== targetUnit) {
+      try {
+        amountInTargetUnit = convertToDefaultUnitApprox(cat, amountInTargetUnit, it.unit);
+      } catch (error) {
+        if (!(error instanceof TypeError)) throw error;
+        console.warn(`Không quy đổi được "${it.name}" từ "${it.unit}" sang "${targetUnit}"; bỏ qua mục thủ công.`, error);
+        return;
+      }
+    }
+
+    amountInTargetUnit = Math.round((amountInTargetUnit + (amountInTargetUnit >= 0 ? 1e-9 : -1e-9)) * 100) / 100;
+    if (amountInTargetUnit <= 0) return;
+
     if (existing) {
       existing.shopItemIds.push(it.id);
-      const extra = Number(it.amount) || 0;
+      const extra = amountInTargetUnit;
       existing.needed_amount = Math.round((existing.needed_amount + extra) * 100) / 100;
       existing.missing_amount = Math.round((existing.missing_amount + extra) * 100) / 100;
     } else {
       const fridgeAmt = it.ingredient_id && fridgeMap[it.ingredient_id] ? fridgeMap[it.ingredient_id].amount : 0;
-      const missingAmt = Number(it.amount) || 1;
       rowMap.set(key, {
         key,
         ingredient_id: it.ingredient_id || null,
-        name: it.name,
-        unit: it.unit || 'g',
-        needed_amount: Math.round((fridgeAmt + missingAmt) * 100) / 100,
+        name: cat ? cat.name : it.name,
+        unit: targetUnit,
+        needed_amount: Math.round((fridgeAmt + amountInTargetUnit) * 100) / 100,
         from_fridge_amount: fridgeAmt,
-        missing_amount: missingAmt,
+        missing_amount: amountInTargetUnit,
         shopItemIds: [it.id],
         days: [],
         fridge_expired_before_use: false
@@ -140,8 +160,16 @@ function computeShoppingRows(state) {
     }
   });
 
-  const rows = Array.from(rowMap.values());
+const rows = Array.from(rowMap.values()).filter(r => {
+    if (r.missing_amount <= 0) return true;
+    return getPurchaseAmount(r) > 0;
+  });
   // Món thực sự cần mua (> 0 sau làm tròn) lên trên, món đã đủ trong tủ xuống dưới
+  rows.sort((a, b) => {
+    const aNeed = getPurchaseAmount(a) > 0 ? 0 : 1;
+    const bNeed = getPurchaseAmount(b) > 0 ? 0 : 1;
+    return aNeed - bNeed;
+  });
   rows.sort((a, b) => {
     const aNeed = getPurchaseAmount(a) > 0 ? 0 : 1;
     const bNeed = getPurchaseAmount(b) > 0 ? 0 : 1;
