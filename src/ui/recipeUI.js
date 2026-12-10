@@ -757,13 +757,17 @@ function getEffectiveRecipeRows(recipe, fridgeItemsList, state) {
       scaledRequired = round2(req.amount);
     }
 
-    const matchedItems = fridgeItemsList.filter(
-      (item) =>
-        !item.is_leftover &&
-        item.remaining_days >= 0 &&
-        (item.ingredient_id === effectiveId ||
-          item.name.toLowerCase() === ingName.toLowerCase()),
-    );
+    const matchedItems = fridgeItemsList.filter((item) => {
+      if (item.remaining_days < 0) return false;
+      if (item.ingredient_id === effectiveId) return true;
+      const itemNorm = item.name.toLowerCase().trim();
+      const targetNorm = ingName.toLowerCase().trim();
+      if (itemNorm === targetNorm) return true;
+      if (itemNorm.includes("đậu phụ") && targetNorm.includes("đậu hũ")) return true;
+      if (itemNorm.includes("đậu hũ") && targetNorm.includes("đậu phụ")) return true;
+      if (itemNorm.includes("trứng") && targetNorm.includes("trứng")) return true;
+      return false;
+    });
 
     let availableAmount = 0;
     let minRemainingDays = null;
