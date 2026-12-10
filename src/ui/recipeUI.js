@@ -3,6 +3,7 @@ import {
   getFridgeGroupedByStatus,
   toUserFridgeMap,
   HALF_STEP_UNITS,
+  COUNTABLE_UNITS,
   getIngredientSubstitutes,
   deductFridgeIngredients,
 } from "../services/fridgeService.js";
@@ -808,6 +809,9 @@ function getEffectiveRecipeRows(recipe, fridgeItemsList, state) {
     } catch {
       scaledRequired = round2(req.amount);
     }
+    if (COUNTABLE_UNITS.includes(String(unit || "").trim().toLowerCase())) {
+      scaledRequired = Math.max(1, Math.round(scaledRequired));
+    }
 
     const matchedItems = fridgeItemsList.filter((item) => {
       if (item.remaining_days < 0) return false;
@@ -998,30 +1002,43 @@ export function renderRecipeDetail(state) {
   const perPersonKcal = recipe.nutrition_per_portion?.calories
     ? Math.round(recipe.nutrition_per_portion.calories)
     : 0;
-  const kcalMeta = perPersonKcal
-    ? activeServings > 1
-      ? ` · Phần bạn: ${perPersonKcal} kcal (cả món ${perPersonKcal * activeServings} ÷ ${activeServings})`
-      : ` · ${perPersonKcal} kcal/người`
-    : "";
+  const totalDishKcal = perPersonKcal ? perPersonKcal * activeServings : 0;
 
   const isFavDetail = getFavoriteRecipeIds().includes(recipe.id);
 
   box.innerHTML = `
         ${guide && guide.image_url ? `<img src="${esc(guide.image_url)}" alt="${esc(recipe.name)}" loading="lazy" style="width:100%;height:180px;object-fit:cover;border-radius:16px;margin-bottom:16px;">` : ""}
 
-        <div class="recipe-hero-box" style="background: #E8F5E9; padding: 20px; border-radius: 16px; margin-bottom: 16px;">
+        <div class="recipe-hero-box" style="background: #E8F5E9; padding: 18px; border-radius: 18px; margin-bottom: 16px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
             <span class="hero-tag" style="font-size: 12px; color: #2E7D32; font-weight: bold;">TỪ TỦ LẠNH ĐẾN BÀN ĂN</span>
             <button type="button" class="btn-fav-recipe detail ${isFavDetail ? "active" : ""}" data-fav-id="${esc(recipe.id)}" aria-label="Lưu món yêu thích" title="Lưu món yêu thích">${isFavDetail ? "♥" : "♡"}</button>
           </div>
-          <h1 style="margin: 6px 0; font-size: 22px; color: #1B5E20;">${esc(recipe.name)}</h1>
-          <div class="hero-meta" style="color: #4F5F53; font-size: 13px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-            <span>${recipe.cook_time_minutes} phút${kcalMeta}${guide && guide.difficulty ? " · " + esc(guide.difficulty) : ""}</span>
-            <div class="qty-stepper" style="background:#fff; padding:2px 8px; border-radius:999px; border:1px solid #c8e6c9;">
+          <div class="hero-title-row">
+            <h1 style="margin: 6px 0; font-size: 22px; color: #1B5E20; flex:1; min-width:0;">${esc(recipe.name)}</h1>
+            <div class="qty-stepper" style="background:#fff; padding:3px 9px; border-radius:999px; border:1px solid #c8e6c9; flex-shrink:0;">
               <button type="button" class="qty-btn" data-act="servings-minus" ${state.servings <= 1 ? "disabled" : ""} style="width:22px;height:22px;">−</button>
               <span class="qty-val" style="min-width:auto;font-size:12px;">${state.servings} người</span>
               <button type="button" class="qty-btn" data-act="servings-plus" style="width:22px;height:22px;">+</button>
             </div>
+          </div>
+
+          <div class="hero-meta-grid">
+            <div class="hero-meta-pill">
+              <span class="hero-meta-k">Thời gian</span>
+              <strong class="hero-meta-v">${recipe.cook_time_minutes} phút</strong>
+            </div>
+            ${perPersonKcal ? `
+            <div class="hero-meta-pill">
+              <span class="hero-meta-k">Năng lượng</span>
+              <strong class="hero-meta-v">${perPersonKcal} kcal/người</strong>
+              ${activeServings > 1 ? `<span class="hero-meta-sub">Cả món ${totalDishKcal} ÷ ${activeServings}</span>` : ""}
+            </div>` : ""}
+            ${guide && guide.difficulty ? `
+            <div class="hero-meta-pill">
+              <span class="hero-meta-k">Độ khó</span>
+              <strong class="hero-meta-v">${esc(guide.difficulty)}</strong>
+            </div>` : ""}
           </div>
         </div>
 
@@ -1071,7 +1088,7 @@ export function renderRecipeDetail(state) {
         <button type="button" class="btn-start-cook" data-act="start-cook" ${canStartCook ? "" : "disabled"}>Bắt đầu nấu</button>
         ${!canStartCook ? `<div class="cook-lock-note">Cần tối thiểu 50% nguyên liệu trong tủ để bắt đầu nấu (hiện tại: ${matchPct}%). Hãy tìm mua thêm hoặc chọn nguyên liệu thay thế.</div>` : ""}
 
-        ${guide && guide.seasonings && guide.seasonings.length > 0 ? `<div class="spice-note" style="margin-bottom: 12px; font-size: 13px; color: #555;"><strong>Gia vị:</strong> ${guide.seasonings.map(esc).join(", ")}</div>` : ""}
+        ${guide && guide.seasonings && guide.seasonings.length > 0 ? `<div class="spice-note" style="margin-bottom: 12px; font-size: 13px; color: #555; display:flex; flex-wrap:wrap; align-items:center; gap:5px;"><strong>Gia vị:</strong> ${guide.seasonings.map(s => `<span class="seasoning-chip">${esc(s)}</span>`).join("")}</div>` : ""}
 
         <div class="detail-section-header" style="margin-bottom: 10px;">
           <h3 style="margin: 0; font-size: 16px;">Cách làm</h3>
@@ -1080,7 +1097,7 @@ export function renderRecipeDetail(state) {
           ${steps}
         </div>
 
-        ${guide && guide.tips ? `<div class="spice-note" style="background: #FFF8E1; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 13px;"><strong>Mẹo:</strong> ${esc(guide.tips)}</div>` : ""}
+        ${guide && guide.tips ? `<div class="spice-note" style="background: #FFF8E1; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 13px;"><strong>Mẹo:</strong> <span>${esc(guide.tips)}</span></div>` : ""}
 
         ${guide && guide.video_url ? `<a href="${esc(guide.video_url)}" target="_blank" rel="noopener noreferrer" class="btn-youtube-guide">${YOUTUBE_PLAY_SVG}<span>Xem video hướng dẫn trên YouTube</span></a>` : ""}
 
@@ -1124,7 +1141,7 @@ export function openLocationModal(missingText) {
     .map(
       (p) => `
         <button type="button" class="store-btn" data-store="${esc(p.id)}">
-          <span>${esc(p.icon || "")} ${esc(p.name)}</span>
+          <span>${esc(p.icon || "")}</span> <span>${esc(p.name)}</span>
         </button>
     `,
     )
@@ -1190,7 +1207,6 @@ function getStepDelta(unit) {
     .toLowerCase();
   if (u === "g" || u === "ml") return 50;
   if (u === "kg" || u === "l") return 0.5;
-  if (HALF_STEP_UNITS.includes(u)) return 0.5;
   return 1;
 }
 

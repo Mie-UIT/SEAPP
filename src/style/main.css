@@ -2531,6 +2531,10 @@ textarea,
   cursor: pointer;
 }
 
+#profile-screen .profile-header {
+  text-align: center;
+}
+
 .profile-header h1 {
   margin: 0 0 4px;
   font-size: 24px;
@@ -2960,7 +2964,14 @@ textarea,
   font-weight: 800;
   color: #2E7D32;
   font-family: 'Inter', sans-serif;
+  text-align: center;
+  padding: 0 24px;
+  line-height: 1.35;
   animation: brandFadeIn 0.5s 0.45s cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+.splash-brand--welcome {
+  font-size: 20px;
 }
 
 /* Chuyển động từng bộ phận SVG (dùng animation-fill-mode: both để không bị kẹt ở opacity: 0) */
@@ -5298,6 +5309,195 @@ body.keyboard-open .cat-peek-toast {
 @keyframes alarmBtnPulse {
   from { transform: scale(1); background: #d32f2f; }
   to { transform: scale(1.02); background: #b71c1c; }
+}
+
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* ================= KHO CÔNG THỨC TOP BAR & NHẬT KÝ ĐÃ NẤU ================= */
+.all-recipes-top-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.all-recipes-back-btn {
+  position: static !important;
+  flex: 0 0 auto;
+}
+
+.all-recipes-top-bar .all-recipes-title-group {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.all-recipes-top-bar .all-recipes-title-group h2 {
+  font-size: 19px;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.all-recipes-top-bar .all-recipes-title-group p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-add-custom-recipe {
+  flex: 0 0 auto;
+  width: auto;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: none;
+  background: #2e7d32;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(46, 125, 50, 0.22);
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.btn-add-custom-recipe:active {
+  transform: scale(0.96);
+  background: #1b5e20;
+}
+
+.cook-history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.cook-history-count {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #1b5e20;
+  background: #e8f5e9;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.cook-history-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.cook-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid #eef4ef;
+}
+
+.cook-history-row:last-child {
+  border-bottom: none;
+  padding-bottom: 2px;
+}
+
+.cook-history-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.cook-history-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2e7d32;
+  flex-shrink: 0;
+}
+
+.cook-history-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1f3322;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cook-history-time {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #4f6653;
+  background: #f3f8f4;
+  padding: 3px 8px;
+  border-radius: 8px;
+}
+
+/* ================= HERO META PILLS & SEASONINGS (RECIPE DETAIL) ================= */
+.hero-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.hero-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hero-meta-pill {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid #cce6cf;
+  border-radius: 12px;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hero-meta-k {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #4c7350;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.hero-meta-v {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1b5e20;
+  line-height: 1.25;
+}
+
+.hero-meta-sub {
+  font-size: 10.5px;
+  color: #557058;
+  line-height: 1.2;
+}
+
+.seasoning-chip {
+  background: #f1f6f2;
+  border: 1px solid #dce9de;
+  color: #2c4330;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .cook-popup-steps-box {
