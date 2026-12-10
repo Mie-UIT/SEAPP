@@ -184,6 +184,16 @@ test("roundForShoppingAmount: làm tròn lượng mua lên cho đơn vị đếm
   assert.equal(roundForShoppingAmount(150.6, "g"), 151);
 });
 
+test("roundForShoppingAmount: sai số dấu phẩy động không biến đơn vị đếm thành số kế tiếp", () => {
+  assert.equal(roundForShoppingAmount(2.0000000001, "quả"), 2);
+  assert.equal(roundForShoppingAmount(150.49999999999997, "g"), 150);
+});
+
+test("roundForShoppingAmount: xác định đúng lượng làm tròn về 0 để giao diện loại khỏi danh sách", () => {
+  assert.equal(roundForShoppingAmount(0.33, "g"), 0);
+  assert.equal(roundForShoppingAmount(0.49, "kg"), 0);
+});
+
 // ---------------------------------------------------------------------------
 // formatAmount
 // ---------------------------------------------------------------------------

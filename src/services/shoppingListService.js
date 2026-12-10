@@ -88,7 +88,9 @@ export function addShoppingItem(item) {
 
   if (existingIndex !== -1) {
     // Đã có trong danh sách, chưa mua và cùng đơn vị -> Gộp số lượng
-    currentList[existingIndex].amount = Math.round((Number(currentList[existingIndex].amount || 0) + Number(item.amount || 1)) * 100) / 100;
+    const rawAmount = Number(item.amount);
+    const extraAmount = Number.isFinite(rawAmount) ? rawAmount : 1;
+    currentList[existingIndex].amount = Math.round((Number(currentList[existingIndex].amount || 0) + extraAmount) * 100) / 100;
     if (item.recipe_source && !currentList[existingIndex].recipe_source?.includes(safeSource)) {
       currentList[existingIndex].recipe_source = `${currentList[existingIndex].recipe_source}, ${safeSource}`;
     }

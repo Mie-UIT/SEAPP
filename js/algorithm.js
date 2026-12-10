@@ -95,5 +95,5 @@ export function matchAndRankRecipes(userFridge, recipesList, options = {}) {
 
 // Làm tròn 2 chữ số thập phân
 function roundAmount(value) {
-    return Math.round(value * 100) / 100;
+    return Math.round((value + (value >= 0 ? 1e-9 : -1e-9)) * 100) / 100;
 }
