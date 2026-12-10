@@ -8,7 +8,6 @@ import {
   deductFridgeIngredients,
 } from "../services/fridgeService.js";
 import { convertToDefaultUnitApprox } from "../services/unitService.js";
-import { toDisplayText, getLanguage } from "../services/i18nService.js";
 import { scaleAmount } from "../services/recipeScaling.js";
 import { getUserSettings, getServingsForMealSlot } from "../services/userSettingsService.js";
 import { logCookEvent } from "../services/activityLogService.js";
@@ -38,7 +37,7 @@ import {
 } from "./contextHelper.js";
 import { $, esc, expiryText } from "./domUtils.js";
 import { computeSuggestions, renderDashboard } from "./dashboardUI.js";
-import { getLanguage, trName, matchesDishSearchQuery } from '../services/i18nService.js';
+import { getLanguage, trName, matchesDishSearchQuery, toDisplayText } from '../services/i18nService.js';
 
 /**
  * Khớp chip lọc đang chọn trong #all-recipes-filters với dữ liệu món ăn.
