@@ -436,6 +436,7 @@ function hookNavigation() {
         },
         hasOpenModal: () => getOpenModalEls().length > 0,
         closeOpenModals: () => {
+            window.dispatchEvent(new CustomEvent('miaucook:stop-alarm'));
             getOpenModalEls().forEach(el => {
                 el.classList.remove('open');
                 el.setAttribute('aria-hidden', 'true');
@@ -913,6 +914,7 @@ function bindEvents() {
     setInAppNotifier(showInAppToast);
     $('in-app-notif-close')?.addEventListener('click', () => {
         $('in-app-notif-banner')?.classList.remove('show');
+        window.dispatchEvent(new CustomEvent('miaucook:stop-alarm'));
     });
 
     const syncNotifStatusNote = () => {

@@ -54,6 +54,7 @@ const DICT = {
     cook_timer_drag_hint: 'Kéo vòng tròn để điều chỉnh thời gian',
     cook_timer_manual_label: 'Hoặc nhập phút:',
     cook_timer_apply: 'Đặt',
+    cook_alarm_stop: 'Tắt thông báo',
     settings_save: 'Lưu cài đặt'
   },
   en: {
@@ -103,6 +104,7 @@ const DICT = {
     cook_timer_drag_hint: 'Drag ring to adjust time',
     cook_timer_manual_label: 'Or enter min:',
     cook_timer_apply: 'Set',
+    cook_alarm_stop: 'Dismiss notification',
     settings_save: 'Save settings'
   },
   ja: {
@@ -152,6 +154,7 @@ const DICT = {
     cook_timer_drag_hint: '円をドラッグして時間を調整',
     cook_timer_manual_label: '手入力（分）:',
     cook_timer_apply: '設定',
+    cook_alarm_stop: '通知を止める',
     settings_save: '設定を保存'
   }
 };

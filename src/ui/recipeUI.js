@@ -26,6 +26,10 @@ import {
 } from "../services/timerService.js";
 import { playMiauSound, playTimerTickSound } from "../services/soundService.js";
 import {
+  showLocalPopupNotification,
+  requestExpiryNotificationPermission,
+} from "../services/notificationService.js";
+import {
   getCurrentSlotContext,
   refreshWeatherContext,
   markMealSlotCooked,
@@ -399,7 +403,54 @@ function triggerPawStampAnimation() {
   }, 950);
 }
 
+let continuousAlarmTimer = null;
+
+function stopContinuousCookingAlarm() {
+  if (continuousAlarmTimer) {
+    clearInterval(continuousAlarmTimer);
+    continuousAlarmTimer = null;
+  }
+  if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+    try {
+      navigator.vibrate(0);
+    } catch {}
+  }
+  const stopBtn = $("cook-alarm-stop-btn");
+  if (stopBtn) stopBtn.style.display = "none";
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("miaucook:stop-alarm", stopContinuousCookingAlarm);
+}
+
+function startContinuousCookingAlarm(recipeName, label) {
+  stopContinuousCookingAlarm();
+  const stopBtn = $("cook-alarm-stop-btn");
+  if (stopBtn) {
+    stopBtn.style.display = "block";
+    stopBtn.onclick = () => stopContinuousCookingAlarm();
+  }
+
+  const ringOnce = () => {
+    playMiauSound();
+    triggerVibration([500, 250, 500, 250, 700]);
+  };
+  ringOnce();
+  triggerCookingAlarm(label || recipeName || "Món ăn");
+  continuousAlarmTimer = setInterval(ringOnce, 2400);
+
+  showLocalPopupNotification({
+    title: "MiauCook - Hết giờ nấu!",
+    body: `${recipeName || "Món ăn"} đã hết thời gian hẹn giờ. Chạm để kiểm tra ngay!`,
+    tag: `cook-alarm-${Date.now()}`,
+    dedupe: false,
+    requireInteraction: true,
+    vibrate: [500, 250, 500, 250, 700],
+  }).catch(() => {});
+}
+
 export function stopActiveCookingTimer(state) {
+  stopContinuousCookingAlarm();
   if (state.activeTimer) {
     state.activeTimer.stop();
     state.activeTimer = null;
@@ -480,7 +531,7 @@ function updateCircularTimerVisual(totalSeconds, remainingSeconds, maxDragMin = 
   }
 }
 
-function bindCircularCookingTimer(state, defaultMinutes = 5) {
+function bindCircularCookingTimer(state, defaultMinutes = 5, recipeName = "") {
   let configuredMinutes = Math.max(1, Math.min(180, Math.round(Number(defaultMinutes) || 5)));
   const manualInput = $("cook-manual-minutes");
   const toggleBtn = $("cook-popup-timer-toggle");
@@ -521,9 +572,7 @@ function bindCircularCookingTimer(state, defaultMinutes = 5) {
       onFinish: () => {
         updateCircularTimerVisual(totalSec, 0);
         syncPopupToggleBtn();
-        playMiauSound();
-        triggerVibration([400, 180, 400, 180, 800]);
-        triggerCookingAlarm(state.timerLabel);
+        startContinuousCookingAlarm(recipeName, state.timerLabel);
       },
     });
     syncPopupToggleBtn();
@@ -537,9 +586,11 @@ function bindCircularCookingTimer(state, defaultMinutes = 5) {
 
   if (toggleBtn) {
     toggleBtn.onclick = () => {
+      stopContinuousCookingAlarm();
       if (!state.activeTimer) setTimerMinutes(configuredMinutes, false);
       const st = state.activeTimer.getState();
       unlockAlarmAudio();
+      requestExpiryNotificationPermission().catch(() => {});
       if (st.isRunning) state.activeTimer.pause();
       else if (st.isPaused) state.activeTimer.resume();
       else {
@@ -635,7 +686,7 @@ function openCookingModePopup(recipe, guide, state) {
   }
 
   const defaultMins = Math.max(1, Math.min(60, Math.round(Number(recipe.cook_time_minutes) || 10)));
-  const setTimerMinutes = bindCircularCookingTimer(state, defaultMins);
+  const setTimerMinutes = bindCircularCookingTimer(state, defaultMins, recipe.name);
 
   const stepsEl = $("cook-popup-steps");
   if (stepsEl) {
@@ -673,6 +724,7 @@ function openCookingModePopup(recipe, guide, state) {
   }
 
   const closePopup = () => {
+    stopContinuousCookingAlarm();
     modal.classList.remove("open");
     modal.setAttribute("aria-hidden", "true");
   };
