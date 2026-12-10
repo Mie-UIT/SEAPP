@@ -25,6 +25,9 @@
  * coi như giống matchAndRankRecipes, chỉ thêm 2 trường habit_score/habit_breakdown.
  */
 import { getMealSlot } from '../utils/timeUtils.js';
+import { getRecipeSlots } from './mealPlanService.js';
+import { matchAndRankRecipes } from '../../js/algorithm.js';
+
 
 export const DEFAULT_WEIGHTS = {
     frequency: 8,         // trọng số cho tần suất nấu đúng khung giờ
@@ -185,4 +188,58 @@ export function rankWithHabits(rankedRecipes, { now = new Date(), weatherCategor
 
     scored.sort((a, b) => b.combined_score - a.combined_score);
     return scored;
+}
+
+/**
+ * [F3 - Gợi ý thông minh] Gợi ý theo BỐI CẢNH (đúng buổi hiện tại, hợp thời tiết, hay được nấu
+ * vào giờ này) — dùng cho khối "Dành cho bữa tối nay" (hoặc sáng/trưa), KHÁC với màn "Món ăn"
+ * chính (nơi mục đích là "nấu được ngay" nên lọc bỏ món match_ratio thấp là hợp lý).
+ *
+ * Khối gợi ý theo bối cảnh KHÔNG nên lọc theo match_ratio: một người mới dùng app, tủ trống,
+ * chưa có nhật ký nấu vẫn nên thấy vài món hợp buổi/thời tiết để bắt đầu — match_ratio = 0% lúc
+ * đó là bình thường (vì tủ trống thật), không phải dấu hiệu "không có gì phù hợp". Hàm này vì vậy
+ * KHÔNG tự lọc hay cắt bớt theo match_ratio hay combined_score — nó chỉ XẾP HẠNG đúng theo bối
+ * cảnh và trả về toàn bộ danh sách (đã lọc theo buổi). Số lượng hiển thị bao nhiêu món là việc
+ * của Frontend (ví dụ `.slice(0, 4)`), giống quy ước đã thống nhất cho mọi danh sách gợi ý khác.
+ *
+ * Thứ tự xử lý: lọc recipes theo đúng buổi hiện tại (getRecipeSlots) -> chấm điểm chống lãng phí
+ * với tủ hiện có (matchAndRankRecipes, kể cả khi tủ rỗng) -> cộng điểm hành vi (rankWithHabits).
+ *
+ * @param {Array} recipes - Toàn bộ công thức (từ data.json)
+ * @param {Object} userFridge - Tủ hiện có, dạng { ingredient_id: { amount, remaining_days } }.
+ *   Truyền {} nếu tủ trống — hàm vẫn chạy bình thường, chỉ là mọi match_ratio sẽ là 0.
+ * @param {Object} [options]
+ * @param {Date|string|number} [options.now=new Date()] - Thời điểm hiện tại, quyết định buổi nào
+ * @param {string|null} [options.weatherCategory=null] - Thời tiết hiện tại (vd 'mua', 'nong')
+ * @param {Array} [options.log=[]] - Nhật ký hoạt động (chỉ sự kiện 'cook' được dùng)
+ * @param {Object} [options.weights] - Ghi đè DEFAULT_WEIGHTS của rankWithHabits
+ * @param {Object} [options.matchOptions] - Ghi đè options cho matchAndRankRecipes (vd { servings })
+ * @returns {Array} Danh sách món hợp buổi hiện tại, đã xếp hạng theo combined_score giảm dần.
+ *   Mỗi phần tử có đủ các trường của matchAndRankRecipes (match_ratio, missing_ingredients...)
+ *   cộng thêm habit_score/combined_score/habit_breakdown của rankWithHabits. Mảng RỖNG chỉ khi
+ *   không có công thức nào khai báo đúng buổi hiện tại (hiếm, vì thiếu meal_type thì mặc định
+ *   hợp mọi buổi) — khác với "Chưa có món phù hợp" do lọc match_ratio sai như lỗi đang gặp.
+ * @throws {TypeError} recipes, userFridge, log hoặc now không hợp lệ (ném từ các hàm bên dưới)
+ */
+export function rankByContext(recipes, userFridge, options = {}) {
+    if (!Array.isArray(recipes)) {
+        throw new TypeError('recipes phải là một mảng công thức');
+    }
+    if (!userFridge || typeof userFridge !== 'object' || Array.isArray(userFridge)) {
+        throw new TypeError('userFridge phải là một object (dùng {} nếu tủ trống)');
+    }
+
+    const nowDate = options.now ?? new Date();
+    const currentSlot = getMealSlot(nowDate); // ném lỗi sớm nếu `now` sai, trước khi lọc tốn công
+
+    const recipesForSlot = recipes.filter(recipe => getRecipeSlots(recipe).includes(currentSlot));
+
+    const matched = matchAndRankRecipes(userFridge, recipesForSlot, options.matchOptions ?? {});
+
+    return rankWithHabits(matched, {
+        now: nowDate,
+        weatherCategory: options.weatherCategory ?? null,
+        log: options.log ?? [],
+        weights: options.weights ?? {}
+    });
 }

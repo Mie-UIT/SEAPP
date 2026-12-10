@@ -1,9 +1,10 @@
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { DEFAULT_WEIGHTS, FREQUENCY_SATURATION, RECENCY_WINDOW_DAYS, rankWithHabits } from './habitScoring.js';
 import { matchAndRankRecipes } from '../../js/algorithm.js';
+import { DEFAULT_WEIGHTS, FREQUENCY_SATURATION, RECENCY_WINDOW_DAYS, rankWithHabits, rankByContext } from './habitScoring.js';
 
 const NOW_EVENING = new Date(2026, 10, 24, 19, 0, 0); // 19h, thuộc khung "toi"
 
@@ -318,5 +319,120 @@ test('báo lỗi khi log có sự kiện cook ở thời điểm tương lai so 
   assert.throws(
     () => rankWithHabits(baseRanked(), { now: NOW_EVENING, log: [cookEvent('a', future)] }),
     { name: 'TypeError', message: /tương lai/ }
+  );
+});
+
+
+// New block 
+// =====================================================================
+// rankByContext
+// =====================================================================
+
+const NOW_EVENING_CTX = new Date(2026, 10, 25, 21, 43, 0); // 21:43 -> buổi "toi"
+const NOW_MORNING_CTX = new Date(2026, 10, 25, 7, 0, 0);   // 07:00 -> buổi "sang"
+
+function makeContextRecipe(id, overrides = {}) {
+  return {
+    id, name: `Món ${id}`, recipe_type: 'Món mặn', base_portion: 2,
+    ingredients_required: [{ ingredient_id: `nl_${id}`, amount: 100 }],
+    ...overrides
+  };
+}
+
+test('rankByContext: tủ trống vẫn trả về món hợp buổi, không trả mảng rỗng', () => {
+  const recipes = [makeContextRecipe('a'), makeContextRecipe('b'), makeContextRecipe('c')];
+
+  const result = rankByContext(recipes, {}, { now: NOW_EVENING_CTX });
+
+  assert.equal(result.length, 3);
+  assert.ok(result.every(r => r.match_ratio === 0)); // đúng vì tủ trống thật, không phải lỗi
+});
+
+test('rankByContext: lọc đúng theo buổi hiện tại, loại món chỉ dành cho buổi khác', () => {
+  const recipes = [
+    makeContextRecipe('sang_only', { meal_type: ['sang'] }),
+    makeContextRecipe('toi_only', { meal_type: ['toi'] }),
+    makeContextRecipe('ca_ngay', {}) // không khai meal_type -> hợp mọi buổi
+  ];
+
+  const eveningResult = rankByContext(recipes, {}, { now: NOW_EVENING_CTX });
+  const morningResult = rankByContext(recipes, {}, { now: NOW_MORNING_CTX });
+
+  assert.deepEqual(eveningResult.map(r => r.recipe_id).sort(), ['ca_ngay', 'toi_only']);
+  assert.deepEqual(morningResult.map(r => r.recipe_id).sort(), ['ca_ngay', 'sang_only']);
+});
+
+test('rankByContext: không có món nào hợp buổi thì trả mảng rỗng (khác với lỗi lọc match_ratio)', () => {
+  const recipes = [makeContextRecipe('a', { meal_type: ['sang'] })];
+
+  assert.deepEqual(rankByContext(recipes, {}, { now: NOW_EVENING_CTX }), []);
+});
+
+test('rankByContext: tủ có đủ nguyên liệu thì match_ratio phản ánh đúng, không bị ghi đè về 0', () => {
+  const recipe = makeContextRecipe('a');
+  const fridge = { nl_a: { amount: 100, remaining_days: 3 } };
+
+  const [result] = rankByContext([recipe], fridge, { now: NOW_EVENING_CTX });
+
+  assert.equal(result.match_ratio, 100);
+  assert.equal(result.missing_count, 0);
+});
+
+test('rankByContext: món được nấu nhiều lần đúng buổi, đúng thời tiết thì xếp lên đầu dù match_ratio bằng nhau', () => {
+  const recipes = [makeContextRecipe('quen_thuoc'), makeContextRecipe('chua_nau_bao_gio')];
+  const log = [
+    { type: 'cook', recipe_id: 'quen_thuoc', at: new Date(2026, 9, 10, 20, 0, 0), weather_category: 'mat' },
+    { type: 'cook', recipe_id: 'quen_thuoc', at: new Date(2026, 9, 17, 20, 0, 0), weather_category: 'mat' }
+  ];
+
+  const result = rankByContext(recipes, {}, { now: NOW_EVENING_CTX, weatherCategory: 'mat', log });
+
+  assert.equal(result[0].recipe_id, 'quen_thuoc');
+  assert.ok(result[0].combined_score > result[1].combined_score);
+});
+
+test('rankByContext: weatherCategory được truyền đúng xuống rankWithHabits (không bị bỏ qua)', () => {
+  // Cùng tần suất (1 lần/mỗi món, đã lâu nên không còn bị phạt gần đây) -> chỉ thời tiết tạo khác biệt
+  const recipes = [makeContextRecipe('hop_thoi_tiet'), makeContextRecipe('khong_hop_thoi_tiet')];
+  const longAgo = new Date(2026, 8, 1, 20, 0, 0);
+  const log = [
+    { type: 'cook', recipe_id: 'hop_thoi_tiet', at: longAgo, weather_category: 'mat' },
+    { type: 'cook', recipe_id: 'khong_hop_thoi_tiet', at: longAgo, weather_category: 'nong' }
+  ];
+
+  const result = rankByContext(recipes, {}, { now: NOW_EVENING_CTX, weatherCategory: 'mat', log });
+  const byId = Object.fromEntries(result.map(r => [r.recipe_id, r]));
+
+  assert.ok(byId.hop_thoi_tiet.combined_score > byId.khong_hop_thoi_tiet.combined_score);
+});
+
+test('rankByContext: truyền matchOptions.servings thì áp dụng đúng cho khẩu phần', () => {
+  const recipe = makeContextRecipe('a', { ingredients_required: [{ ingredient_id: 'nl_a', amount: 100 }] });
+  const fridge = { nl_a: { amount: 100, remaining_days: 3 } };
+
+  const forOne = rankByContext([recipe], fridge, { now: NOW_EVENING_CTX, matchOptions: { servings: 1 } });
+  const forFour = rankByContext([recipe], fridge, { now: NOW_EVENING_CTX, matchOptions: { servings: 4 } });
+
+  assert.equal(forOne[0].match_ratio, 100); // 100g đủ cho 1 người (base_portion=2, cần 50g)
+  assert.ok(forFour[0].match_ratio < 100);  // cần 200g cho 4 người, tủ chỉ có 100g
+});
+
+test('rankByContext: không sửa recipes hay userFridge đầu vào', () => {
+  const recipes = [makeContextRecipe('a')];
+  const fridge = { nl_a: { amount: 100, remaining_days: 3 } };
+  const snapshot = structuredClone({ recipes, fridge });
+
+  rankByContext(recipes, fridge, { now: NOW_EVENING_CTX, log: [] });
+
+  assert.deepEqual({ recipes, fridge }, snapshot);
+});
+
+test('rankByContext: báo lỗi rõ khi đầu vào không hợp lệ', () => {
+  assert.throws(() => rankByContext('khong-phai-mang', {}), TypeError);
+  assert.throws(() => rankByContext([], null), TypeError);
+  assert.throws(() => rankByContext([], {}, { now: 'khong-phai-ngay' }), TypeError);
+  assert.throws(
+    () => rankByContext([makeContextRecipe('a')], {}, { now: NOW_EVENING_CTX, log: [{ type: 'cook', at: NOW_EVENING_CTX }] }),
+    { name: 'TypeError', message: /recipe_id/ }
   );
 });
