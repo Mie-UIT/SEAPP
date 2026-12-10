@@ -21,8 +21,10 @@ import {
 import {
   createCookingTimer,
   triggerCookingAlarm,
+  triggerVibration,
   unlockAlarmAudio,
 } from "../services/timerService.js";
+import { playMiauSound, playTimerTickSound } from "../services/soundService.js";
 import {
   getCurrentSlotContext,
   refreshWeatherContext,
@@ -430,6 +432,7 @@ function formatMmSs(totalSec) {
 function updateCircularTimerVisual(totalSeconds, remainingSeconds, maxDragMin = 60) {
   const clockEl = $("cook-popup-clock");
   const progressEl = $("cook-circular-progress");
+  const lapEl = $("cook-circular-progress-lap");
   const knobEl = $("cook-circular-knob");
   const wrapEl = $("cook-circular-wrap");
   if (clockEl) clockEl.textContent = formatMmSs(remainingSeconds);
@@ -442,10 +445,26 @@ function updateCircularTimerVisual(totalSeconds, remainingSeconds, maxDragMin = 
     remainingSeconds > 0 && modSec === 0
       ? 1
       : Math.min(1, Math.max(0, modSec / maxTurnSec));
-  const arcRatio = remainingSeconds >= maxTurnSec ? 1 : minsRatio;
+
+  const completedTurns = Math.floor(Math.max(0, remainingSeconds - 1) / maxTurnSec);
+  const baseRatio = remainingSeconds >= maxTurnSec ? 1 : minsRatio;
+
   if (progressEl) {
     progressEl.style.strokeDasharray = `${circumference}`;
-    progressEl.style.strokeDashoffset = `${circumference * (1 - arcRatio)}`;
+    progressEl.style.strokeDashoffset = `${circumference * (1 - baseRatio)}`;
+    progressEl.style.stroke = completedTurns >= 2 ? "#1b5e20" : "#43a047";
+  }
+
+  if (lapEl) {
+    lapEl.style.strokeDasharray = `${circumference}`;
+    if (completedTurns >= 1) {
+      lapEl.style.opacity = "1";
+      lapEl.style.stroke = completedTurns >= 2 ? "#0d3b13" : "#1b5e20";
+      lapEl.style.strokeDashoffset = `${circumference * (1 - minsRatio)}`;
+    } else {
+      lapEl.style.opacity = "0";
+      lapEl.style.strokeDashoffset = `${circumference}`;
+    }
   }
 
   if (knobEl && wrapEl) {
@@ -496,11 +515,14 @@ function bindCircularCookingTimer(state, defaultMinutes = 5) {
     state.activeTimer = createCookingTimer(totalSec, {
       onTick: (rem) => {
         updateCircularTimerVisual(totalSec, rem);
+        if (rem > 0) playTimerTickSound();
       },
       onStateChange: syncPopupToggleBtn,
       onFinish: () => {
         updateCircularTimerVisual(totalSec, 0);
         syncPopupToggleBtn();
+        playMiauSound();
+        triggerVibration([400, 180, 400, 180, 800]);
         triggerCookingAlarm(state.timerLabel);
       },
     });
@@ -569,6 +591,9 @@ function bindCircularCookingTimer(state, defaultMinutes = 5) {
 
       const stepInTurn = Math.round((deg / 360) * 60);
       const mins = Math.max(1, Math.min(180, turns * 60 + stepInTurn));
+      if (mins !== configuredMinutes) {
+        playTimerTickSound();
+      }
       setTimerMinutes(mins, false);
     };
 

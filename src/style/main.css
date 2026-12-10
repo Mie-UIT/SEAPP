@@ -5162,10 +5162,18 @@ body.keyboard-open .cat-peek-toast {
 
 .ct-progress {
   fill: none;
-  stroke: #2e7d32;
+  stroke: #43a047;
   stroke-width: 14;
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.12s linear;
+  transition: stroke-dashoffset 0.12s linear, stroke 0.2s ease;
+}
+
+.ct-progress-lap {
+  fill: none;
+  stroke: #1b5e20;
+  stroke-width: 14;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.12s linear, stroke 0.2s ease;
 }
 
 .ct-knob {
