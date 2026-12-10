@@ -9,9 +9,7 @@ export const BGM_PRESETS = [
   { id: 'ofN9sVINKPI', label: 'Lofi Chill Bếp Ấm' },
   { id: 'rLGN9xGuy_s', label: 'Piano Nấu Ăn Nhẹ Nhàng' },
   { id: 'JJagA9utgmA', label: 'Góc Bếp Chiều Mưa' },
-  { id: 'jfKfPfyJRdk', label: 'Lofi Chill Bếp Ấm' },
-  { id: 'fycpbDzYdPo', label: 'Bếp Nhỏ Nắng Nhẹ' },
-  { id: '5qap5aO4i9A', label: 'Piano Nhẹ Nhàng' }
+  { id: 'fycpbDzYdPo', label: 'Bếp Nhỏ Nắng Nhẹ' }
 ];
 
 

@@ -755,6 +755,7 @@ textarea,
 }
 .amount-stepper-wrapper .input-control {
   padding-right: 36px;
+  appearance: textfield;
   -moz-appearance: textfield;
 }
 .amount-stepper-wrapper .input-control::-webkit-outer-spin-button,

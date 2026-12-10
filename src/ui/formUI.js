@@ -8,6 +8,9 @@ import {
     HALF_STEP_UNITS
 } from '../services/fridgeService.js';
 import { $, esc, toInputDate, normalizeText } from './domUtils.js';
+import { getLanguage, trName, matchSearchQuery } from '../services/i18nService.js';
+import { matchesDishSearchQuery } from '../services/i18nService.js';
+
 
 const UNIT_LABELS = {
     g: 'Gram (g)', kg: 'Kilogram (kg)', ml: 'Ml', l: 'Lít (l)',
@@ -47,6 +50,130 @@ function expandSearchTerms(normText) {
     return Array.from(terms);
 }
 
+function normalizeQuery(str) {
+    return normalizeText(String(str || '')).trim().toLowerCase();
+}
+
+/**
+ * Kiểm tra chuỗi tìm kiếm (VI / EN / JA, có hoặc không dấu) có khớp với bất kỳ ứng viên nào không.
+ * Dùng chung được cho cả thanh tìm kiếm nguyên liệu và thanh tìm kiếm món ăn.
+ */
+export function matchesTrilingual(query, candidates = []) {
+    const q = normalizeQuery(query);
+    if (!q) return true;
+
+    const terms = q.split(/\s+/).filter(Boolean);
+    const normalizedCandidates = candidates
+        .flat()
+        .map(v => normalizeQuery(v))
+        .filter(Boolean);
+
+    if (normalizedCandidates.length === 0) return false;
+
+    return normalizedCandidates.some(target =>
+        target.includes(q) || (terms.length > 1 && terms.every(t => target.includes(t)))
+    );
+}
+
+/**
+ * Tạo danh sách từ khóa 3 ngôn ngữ (VI - EN - JA) cho 1 nguyên liệu
+ */
+export function getIngredientSearchTexts(item) {
+    const viName = String(item?.name || '').trim();
+    const viCat = String(item?.category || '').trim();
+    const aliases = Array.isArray(item?.aliases) ? item.aliases : [];
+    const normClean = normalizeQuery(viName.split('(')[0]);
+    const synonyms = normClean ? expandSearchTerms(normClean) : [];
+
+    return [
+        viName,
+        item?.nameEn,
+        item?.nameJa,
+        trName(viName, 'vi'),
+        trName(viName, 'en'),
+        trName(viName, 'ja'),
+        viCat,
+        trName(viCat, 'vi'),
+        trName(viCat, 'en'),
+        trName(viCat, 'ja'),
+        ...aliases,
+        ...synonyms
+    ];
+}
+
+/**
+ * Helper dùng chung cho thanh tìm kiếm nguyên liệu (ở màn Tủ lạnh / Danh sách nguyên liệu)
+ */
+export function matchesIngredientTrilingual(item, query) {
+    if (!String(query || '').trim()) return true;
+    return (
+        matchesTrilingual(query, getIngredientSearchTexts(item)) ||
+        matchSearchQuery(item?.name || '', query, [
+            item?.category || '',
+            trName(item?.category || '', 'en'),
+            trName(item?.category || '', 'ja')
+        ])
+    );
+}
+
+/**
+ * Helper dùng chung cho thanh tìm kiếm món ăn (ở màn Món ăn / Thực đơn)
+ */
+export function matchesDishTrilingual(dish, query) {
+    if (!String(query || '').trim()) return true;
+    const viName = String(dish?.name || dish?.title || '').trim();
+    const viCat = String(dish?.category || dish?.mealType || '').trim();
+    const extra = [
+        ...(Array.isArray(dish?.tags) ? dish.tags : []),
+        ...(Array.isArray(dish?.ingredients)
+            ? dish.ingredients.flatMap(ing => {
+                const n = typeof ing === 'string' ? ing : (ing?.name || '');
+                return [n, trName(n, 'en'), trName(n, 'ja')];
+            })
+            : [])
+    ];
+
+    return (
+        matchesTrilingual(query, [
+            viName,
+            dish?.nameEn,
+            dish?.nameJa,
+            trName(viName, 'vi'),
+            trName(viName, 'en'),
+            trName(viName, 'ja'),
+            viCat,
+            trName(viCat, 'en'),
+            trName(viCat, 'ja'),
+            ...extra
+        ]) ||
+        matchSearchQuery(viName, query, [
+            viCat,
+            trName(viCat, 'en'),
+            trName(viCat, 'ja')
+        ])
+    );
+}
+
+
+function findCatalogItemByAnyLang(rawValue, catalog = []) {
+    const q = String(rawValue || '').trim();
+    if (!q) return null;
+    const qLower = q.toLowerCase();
+
+    return (
+        catalog.find(item => {
+            const vi = String(item.name || '').trim();
+            const en = trName(vi, 'en');
+            const ja = trName(vi, 'ja');
+            return (
+                vi.toLowerCase() === qLower ||
+                en.toLowerCase() === qLower ||
+                ja.toLowerCase() === qLower
+            );
+        }) || null
+    );
+}
+
 function findIngredientInState(rawLabel, state) {
     const label = String(rawLabel || '').trim();
     if (!label || !state) return null;
@@ -62,6 +189,10 @@ function findIngredientInState(rawLabel, state) {
     const catalogList = Array.isArray(state.catalog) ? state.catalog : [];
     const mapList = state.labelToIngredient instanceof Map ? Array.from(state.labelToIngredient.values()) : [];
     const all = [...mapList, ...catalogList];
+
+    const byLang = findCatalogItemByAnyLang(cleanName, all);
+    if (byLang) return byLang;
+
     const searchTerms = expandSearchTerms(normClean);
 
     // 1. Khớp chính xác tên, alias hoặc từ đồng nghĩa
@@ -100,7 +231,10 @@ export function renderUnitOptions(unitSelect, units, selectedUnit) {
 
 export function resetAddForm() {
     $('add-form').reset();
-    if ($('add-name')) delete $('add-name').dataset.prevValue;
+    if ($('add-name')) {
+        delete $('add-name').dataset.prevValue;
+        delete $('add-name').dataset.viName;
+    }
     if ($('add-name-list')) $('add-name-list').classList.remove('open');
     if ($('add-unit-list')) $('add-unit-list').classList.remove('open');
     if ($('add-expiry-popup')) $('add-expiry-popup').classList.remove('open');
@@ -111,23 +245,38 @@ export function resetAddForm() {
 }
 
 export function onAddNameInput(state) {
-    const rawLabel = $('add-name').value.trim();
-    const cleanName = rawLabel.split('(')[0].trim();
+    const inputEl = $('add-name');
+    if (!inputEl) return;
+
+    const lang = getLanguage();
+    const rawLabel = inputEl.value.trim();
+    const cleanLabel = rawLabel.split('(')[0].trim();
     const isLeftover = Boolean($('add-leftover')?.checked);
 
-    const ing = findIngredientInState(rawLabel, state);
+    let resolvedViName = '';
+    if (inputEl.dataset.viName && trName(inputEl.dataset.viName, lang) === rawLabel) {
+        resolvedViName = inputEl.dataset.viName;
+    } else {
+        const catalogHit = findCatalogItemByAnyLang(cleanLabel || rawLabel, state?.catalog || []);
+        resolvedViName = catalogHit ? catalogHit.name : cleanLabel;
+    }
+
+    const ing =
+        findIngredientInState(resolvedViName, state) ||
+        findIngredientInState(rawLabel, state);
 
     if (ing && ing.category === 'Đồ ăn thừa' && $('add-leftover')) {
         $('add-leftover').checked = true;
     }
 
-    if (!cleanName && !isLeftover) {
+    if (!resolvedViName && !isLeftover) {
         renderUnitOptions($('add-unit'), DEFAULT_ALL_UNITS, 'g');
         return;
     }
 
+    const targetName = ing ? ing.name : resolvedViName;
     const allowed = getAllowedUnitsForIngredient(
-        ing ? ing.name : cleanName,
+        targetName,
         ing ? ing.category : '',
         { isLeftover: Boolean($('add-leftover')?.checked), catalogItem: ing }
     );
@@ -137,9 +286,22 @@ export function onAddNameInput(state) {
 export function onAddSubmit(e, state, onSaved) {
     e.preventDefault();
     try {
-        const rawLabel = $('add-name').value.trim();
+        const inputEl = $('add-name');
+        const lang = getLanguage();
+        const rawLabel = inputEl.value.trim();
         const cleanName = rawLabel.split('(')[0].trim();
-        const ing = findIngredientInState(rawLabel, state);
+
+        let resolvedViName = '';
+        if (inputEl?.dataset?.viName && trName(inputEl.dataset.viName, lang) === rawLabel) {
+            resolvedViName = inputEl.dataset.viName;
+        } else {
+            const catalogHit = findCatalogItemByAnyLang(cleanName || rawLabel, state?.catalog || []);
+            resolvedViName = catalogHit ? catalogHit.name : '';
+        }
+
+        const ing =
+            findIngredientInState(resolvedViName, state) ||
+            findIngredientInState(rawLabel, state);
 
         // Chỉ đánh dấu đồ thừa khi người dùng chủ động tích ô "Đồ ăn thừa" hoặc chọn mục thuộc nhóm "Đồ ăn thừa"
         const isLeftover = Boolean($('add-leftover')?.checked) || Boolean(ing && ing.category === 'Đồ ăn thừa');
@@ -154,7 +316,6 @@ export function onAddSubmit(e, state, onSaved) {
 
         if (ing) {
             payload.ingredient_id = ing.id;
-            // Giữ tên hiển thị thân thiện nếu người dùng chọn từ catalog, hoặc giữ tên sạch
             payload.name = ing.name;
         } else if (rawLabel) {
             payload.name = cleanName || rawLabel;
@@ -267,18 +428,35 @@ export function rankIngredientsByQuery(query, catalog = []) {
     const scored = [];
 
     uniqueCatalog.forEach(ing => {
-        const normName = normalizeText(ing.name);
-        const nameWords = normName.split(/\s+/);
-        let score = -1;
+        const candidateNames = [
+            ing.name,
+            trName(ing.name, 'en'),
+            trName(ing.name, 'ja')
+        ].filter(Boolean);
 
-        if (normName === q) score = 0;
-        else if (normName.startsWith(q)) score = 1;
-        else if (nameWords.some(w => w.startsWith(q))) score = 2;
-        else if (normName.includes(q)) score = 3;
-        else if (words.length > 1 && words.every(w => normName.includes(w))) score = 4;
+        let bestScore = -1;
+        let bestLen = Infinity;
 
-        if (score !== -1) {
-            scored.push({ ing, score, len: normName.length });
+        candidateNames.forEach(rawCandidate => {
+            const normName = normalizeText(rawCandidate);
+            if (!normName) return;
+            const nameWords = normName.split(/\s+/);
+            let score = -1;
+
+            if (normName === q) score = 0;
+            else if (normName.startsWith(q)) score = 1;
+            else if (nameWords.some(w => w.startsWith(q))) score = 2;
+            else if (normName.includes(q)) score = 3;
+            else if (words.length > 1 && words.every(w => normName.includes(w))) score = 4;
+
+            if (score !== -1 && (bestScore === -1 || score < bestScore || (score === bestScore && normName.length < bestLen))) {
+                bestScore = score;
+                bestLen = normName.length;
+            }
+        });
+
+        if (bestScore !== -1) {
+            scored.push({ ing, score: bestScore, len: bestLen });
         }
     });
 
@@ -302,7 +480,9 @@ export function setupAutocomplete({ inputEl, listEl, arrowEl, getCatalog, onSele
 
     function selectItem(ing) {
         if (!ing) return;
-        inputEl.value = ing.name;
+        const lang = getLanguage();
+        inputEl.value = trName(ing.name, lang) || ing.name;
+        inputEl.dataset.viName = ing.name;
         closeList();
         if (typeof onSelect === 'function') onSelect(ing);
     }
@@ -323,24 +503,51 @@ export function setupAutocomplete({ inputEl, listEl, arrowEl, getCatalog, onSele
             closeList();
             return;
         }
+        const lang = getLanguage();
         activeIndex = 0;
-        listEl.innerHTML = items.map((ing, idx) => `
-            <div class="autocomplete-item${idx === 0 ? ' active' : ''}" data-idx="${idx}">
-              <span>${esc(ing.name)}</span>
-              <span class="ac-cat">${esc(ing.category || '')}</span>
-            </div>
-        `).join('');
+        listEl.innerHTML = items.map((ing, idx) => {
+            const displayName = trName(ing.name, lang) || ing.name;
+            const displayCat = ing.category ? (trName(ing.category, lang) || ing.category) : '';
+            return `
+                <div class="autocomplete-item${idx === 0 ? ' active' : ''}" data-idx="${idx}">
+                  <span>${esc(displayName)}</span>
+                  <span class="ac-cat">${esc(displayCat)}</span>
+                </div>
+            `;
+        }).join('');
         listEl.classList.add('open');
-        arrowEl?.classList.add('open');
+    }
+
+    function filterCatalog(query) {
+        const catalog = typeof getCatalog === 'function' ? getCatalog() : [];
+        const trimmed = String(query || '').trim();
+        if (!trimmed) {
+            return rankIngredientsByQuery('', catalog);
+        }
+
+        const ranked = rankIngredientsByQuery(trimmed, catalog);
+        const matched = catalog.filter(item => matchesIngredientTrilingual(item, trimmed));
+
+        const seen = new Set();
+        const merged = [];
+        for (const item of [...ranked, ...matched]) {
+            const key = String(item.name || '').trim().toLowerCase();
+            if (key && !seen.has(key)) {
+                seen.add(key);
+                merged.push(item);
+            }
+        }
+        return merged.slice(0, 12);
     }
 
     inputEl.addEventListener('input', () => {
+        delete inputEl.dataset.viName;
         const val = inputEl.value.trim();
         if (!val) {
             closeList();
             return;
         }
-        openList(rankIngredientsByQuery(val, getCatalog()));
+        openList(filterCatalog(val));
     });
 
     inputEl.addEventListener('keydown', e => {
@@ -399,11 +606,7 @@ export function setupAutocomplete({ inputEl, listEl, arrowEl, getCatalog, onSele
     });
 
     inputEl.addEventListener('blur', () => {
-        setTimeout(() => {
-            if (document.activeElement !== arrowEl && !listEl.contains(document.activeElement)) {
-                closeList();
-            }
-        }, 160);
+        setTimeout(closeList, 120);
     });
 }
 
@@ -412,18 +615,28 @@ function syncAmountInputStep(unit, amountInput, name = '') {
     const u = String(unit || '').trim().toLowerCase();
     const isEgg = u === 'quả' && String(name || '').toLowerCase().includes('trứng');
 
-    if (INTEGER_UNITS.includes(u) || HALF_STEP_UNITS.includes(u) || isEgg) {
+    if (INTEGER_UNITS.includes(u) || isEgg) {
         amountInput.step = '1';
         amountInput.min = '1';
         if (amountInput.value !== '') {
             const val = Number(amountInput.value);
             if (Number.isFinite(val)) amountInput.value = String(Math.max(1, Math.round(val)));
         }
+    } else if (HALF_STEP_UNITS.includes(u)) {
+        amountInput.step = '0.5';
+        amountInput.min = '0.5';
+        if (amountInput.value !== '') {
+            const val = Number(amountInput.value);
+            if (Number.isFinite(val)) amountInput.value = String(Math.max(0.5, Math.round(val * 2) / 2));
+        }
     } else {
         amountInput.step = 'any';
         amountInput.min = '0.01';
     }
 }
+
+    
+
 
 export function setupUnitDropdown({ selectEl, displayEl, listEl, arrowEl, amountInputEl, nameInputEl }) {
     if (!selectEl || !displayEl || !listEl) return;
@@ -480,6 +693,8 @@ export function setupUnitDropdown({ selectEl, displayEl, listEl, arrowEl, amount
 
     syncDisplay();
 }
+
+
 
 export function setupDatePicker({ inputEl, displayEl, arrowEl, popupEl, allowClear = true, placeholder = 'Chọn ngày (tự tính nếu để trống)' }) {
     if (!inputEl || !displayEl || !popupEl) return;
@@ -588,7 +803,8 @@ export function setupDatePicker({ inputEl, displayEl, arrowEl, popupEl, allowCle
             inputEl.value = dayBtn.dataset.ymd;
             syncDisplay();
             closePopup();
-            return;
+         
+  return;
         }
         const addBtn = e.target.closest('[data-add]');
         if (addBtn) {

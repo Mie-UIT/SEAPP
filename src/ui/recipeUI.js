@@ -37,6 +37,122 @@ import {
 } from "./contextHelper.js";
 import { $, esc, expiryText } from "./domUtils.js";
 import { computeSuggestions, renderDashboard } from "./dashboardUI.js";
+import { getLanguage, trName, matchesDishSearchQuery } from '../services/i18nService.js';
+
+/**
+ * Khớp chip lọc đang chọn trong #all-recipes-filters với dữ liệu món ăn.
+ */
+function defaultMatchFilterChip(dish, filterKey, ctx = {}) {
+  if (!filterKey || filterKey === 'all') return true;
+  if (filterKey === 'favorites') {
+    const favSet = ctx.favoriteIds instanceof Set ? ctx.favoriteIds : new Set(ctx.favoriteIds || []);
+    return favSet.has(dish.id) || Boolean(dish.isFavorite);
+  }
+
+  const catNorm = String(dish?.category || dish?.mealType || '').toLowerCase();
+  const tags = Array.isArray(dish?.tags) ? dish.tags.map(t => String(t).toLowerCase()) : [];
+  const prepMinutes = Number(dish?.prepTime || dish?.cookTime || dish?.minutes || 0);
+
+  switch (filterKey) {
+    case 'sang':
+      return catNorm.includes('sáng') || catNorm.includes('sang') || catNorm.includes('breakfast') || tags.includes('sang');
+    case 'trua':
+      return catNorm.includes('trưa') || catNorm.includes('trua') || catNorm.includes('lunch') || tags.includes('trua');
+    case 'toi':
+      return catNorm.includes('tối') || catNorm.includes('toi') || catNorm.includes('dinner') || tags.includes('toi');
+    case 'canh':
+      return catNorm.includes('canh') || catNorm.includes('soup') || tags.includes('canh');
+    case 'xao_rau':
+      return (
+        catNorm.includes('xào') ||
+        catNorm.includes('xao') ||
+        catNorm.includes('rau') ||
+        catNorm.includes('veggie') ||
+        catNorm.includes('stir') ||
+        tags.includes('xao_rau')
+      );
+    case 'quick':
+      return (prepMinutes > 0 && prepMinutes <= 15) || tags.includes('quick');
+    default:
+      return true;
+  }
+}
+
+export function initAllRecipesSearch({
+  getRecipes,
+  renderAllRecipes,
+  matchFilterChip = defaultMatchFilterChip,
+  getFilterContext = () => ({})
+}) {
+  const searchInput = document.getElementById('all-recipes-search');
+  const filterRow = document.getElementById('all-recipes-filters');
+  const countEl = document.getElementById('all-recipes-count-text');
+
+  let activeFilter =
+    filterRow?.querySelector('.all-recipes-filter-chip.active')?.dataset?.filter || 'all';
+
+  function updateCountText(filteredCount, totalCount, query) {
+    if (!countEl) return;
+    const lang = getLanguage();
+    const trimmedQuery = String(query || '').trim();
+
+    if (lang === 'en') {
+      countEl.textContent = trimmedQuery
+        ? `${filteredCount} of ${totalCount} recipes match "${trimmedQuery}"`
+        : `${filteredCount} recipes available`;
+    } else if (lang === 'ja') {
+      countEl.textContent = trimmedQuery
+        ? `${totalCount}件中 ${filteredCount}件が「${trimmedQuery}」に一致`
+        : `${filteredCount}件のレシピを利用可能`;
+    } else {
+      countEl.textContent = trimmedQuery
+        ? `Tìm thấy ${filteredCount}/${totalCount} món cho "${trimmedQuery}"`
+        : `${filteredCount} món ăn có sẵn để tham khảo`;
+    }
+  }
+
+  function applyAllRecipesFilter() {
+    const query = searchInput ? searchInput.value || '' : '';
+    const source = typeof getRecipes === 'function' ? getRecipes() : [];
+    const list = Array.isArray(source) ? source : [];
+    const ctx = typeof getFilterContext === 'function' ? getFilterContext() : {};
+
+    const filtered = list.filter(dish => {
+      const okChip = matchFilterChip(dish, activeFilter, ctx);
+      if (!okChip) return false;
+      return matchesDishSearchQuery(dish, query);
+    });
+
+    updateCountText(filtered.length, list.length, query);
+
+    if (typeof renderAllRecipes === 'function') {
+      renderAllRecipes(filtered, { query, activeFilter, totalCount: list.length });
+    }
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', applyAllRecipesFilter);
+    searchInput.addEventListener('search', applyAllRecipesFilter);
+  }
+
+  if (filterRow) {
+    filterRow.addEventListener('click', e => {
+      const chip = e.target.closest('.all-recipes-filter-chip');
+      if (!chip) return;
+
+      filterRow.querySelectorAll('.all-recipes-filter-chip').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      chip.classList.add('active');
+      activeFilter = chip.dataset.filter || 'all';
+      applyAllRecipesFilter();
+    });
+  }
+
+  // Trả về hàm refresh để gọi lại khi đổi ngôn ngữ hoặc thêm món mới
+  return applyAllRecipesFilter;
+}
+
 
 let cachedCoords = null;
 
