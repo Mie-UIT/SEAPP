@@ -1141,7 +1141,7 @@ export function openLocationModal(missingText) {
     .map(
       (p) => `
         <button type="button" class="store-btn" data-store="${esc(p.id)}">
-          <span>${esc(p.icon || "")} ${esc(p.name)}</span>
+          <span>${esc(p.icon || "")}</span> <span>${esc(p.name)}</span>
         </button>
     `,
     )
