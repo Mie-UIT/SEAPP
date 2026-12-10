@@ -38,6 +38,7 @@ MiauCook is a smart kitchen web application for managing fridge inventory, recom
 - **Weekly Summary:** View reports on your ingredient usage and cooking habits.
 - **Nutrition Profile:** Enter basic details, activity level, and goals to view your estimated daily calorie target.
 - **Expiration Reminders & PWA:** Supports browser notifications (when permitted), home-screen installation, and caching of core assets for offline use.
+- **Multi-Language Support:** Full support for **Vietnamese**, **English**, and **Japanese** across the UI, recipes, cooking instructions, ingredient search, and notifications.
 
 ## Prerequisites
 
