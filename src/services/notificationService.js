@@ -144,8 +144,8 @@ export async function showLocalPopupNotification({ title, body, tag = '', dedupe
   const options = {
     body: body || '',
     tag: tag || undefined,
-    icon: './public/icon/cat_icon.png',
-    badge: './public/icon/cat_icon.png'
+    icon: './public/icon/icon-192.png',
+    badge: './public/icon/badge-cat.png'
   };
 
   let displayed = false;

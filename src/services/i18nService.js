@@ -41,6 +41,8 @@ const DICT = {
     settings_notif_title: 'Tiêu đề thông báo',
     settings_notif_msg: 'Lời nhắn tùy chỉnh (dùng {name})',
     settings_notif_test: 'Gửi thử thông báo',
+    settings_install_title: 'Cài đặt lên điện thoại',
+    settings_install_btn: 'Cài đặt MiauCook về máy',
     settings_save: 'Lưu cài đặt'
   },
   en: {
@@ -77,6 +79,8 @@ const DICT = {
     settings_notif_title: 'Notification title',
     settings_notif_msg: 'Custom message (use {name})',
     settings_notif_test: 'Test notification',
+    settings_install_title: 'Install on Phone',
+    settings_install_btn: 'Install MiauCook App',
     settings_save: 'Save settings'
   },
   ja: {
@@ -113,6 +117,8 @@ const DICT = {
     settings_notif_title: '通知タイトル',
     settings_notif_msg: 'カスタムメッセージ ({name}で食材名)',
     settings_notif_test: 'テスト通知を送る',
+    settings_install_title: 'スマホにインストール',
+    settings_install_btn: 'MiauCook をインストール',
     settings_save: '設定を保存'
   }
 };

@@ -2013,7 +2013,7 @@ export default [
     recipe_name: "Tôm xào bông cải xanh",
     recipe_type: "Món rau",
     image_url:
-      "https://monngonmoingay.com/wp-content/uploads/2015/08/IMG-1286-tom-xao-bong-cai.png",
+      "https://afamilycdn.com/150157425591193600/2022/4/14/tom-xao-bong-cai-xanh-2-1649871111706917838925.png",
     video_url:
       "https://www.youtube.com/results?search_query=c%C3%A1ch+l%C3%A0m+t%C3%B4m+x%C3%A0o+b%C3%B4ng+c%E1%BA%A3i+xanh+gi%C3%B2n+ng%E1%BB%8Dt+m%C3%A0u+%C4%91%E1%BA%B9p",
     prep_time_minutes: 15,
