@@ -167,7 +167,17 @@ export function isCountableUnit(unit) {
 export function roundForShoppingAmount(amount, unit) {
     const value = assertAmount(amount);
     assertUnit(unit);
-    return isCountableUnit(unit) ? Math.ceil(value) : Math.round(value);
+    if (!isCountableUnit(unit)) {
+        // Giữ phép làm tròn ổn định với sai số dấu phẩy động
+        // (vd. 150.49999999999997 vẫn làm tròn thành 150).
+        const nearestInteger = Math.round(value);
+        if (Math.abs(value - nearestInteger) <= 1e-9) return nearestInteger;
+        return Math.round(value);
+    }
+
+    const nearestInteger = Math.round(value);
+    if (Math.abs(value - nearestInteger) <= 1e-9) return nearestInteger;
+    return Math.ceil(value);
 }
 
 // ===========================================================================

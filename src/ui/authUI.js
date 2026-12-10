@@ -135,8 +135,8 @@ export function bindAuthEvents(onAfterSync) {
       try {
         await syncOnSignIn(user.uid);
         if (typeof onAfterSync === 'function') onAfterSync();
-      } catch {
-        // Bỏ qua lỗi mạng tạm thời
+      } catch (err) {
+        console.warn('Auto sync on auth change failed:', err);
       }
     }
   });

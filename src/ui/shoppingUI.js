@@ -12,7 +12,11 @@ import { ensureMealPlanState, getActiveMealPlanForShopping } from './mealPlanUI.
 import { openLocationModal } from './recipeUI.js';
 import { renderDashboard } from './dashboardUI.js';
 import { $, esc } from './domUtils.js';
-import { isCountableUnit, roundForShoppingAmount } from '../services/unitService.js';
+import {
+  convertToDefaultUnitApprox,
+  isCountableUnit,
+  roundForShoppingAmount
+} from '../services/unitService.js';
 
 const DOW_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const COMPACT_UNITS = new Set(['g', 'kg', 'ml', 'l']);
@@ -43,7 +47,11 @@ function formatQty(amount, unit, roundDown = false) {
 }
 
 function getPurchaseAmount(row) {
-  return roundForShoppingAmount(Number(row.missing_amount), row.unit);
+  const missing = Number(row?.missing_amount || 0);
+  if (missing <= 0) return 0;
+  const unit = String(row?.unit || 'g').trim() || 'g';
+  const rounded = roundForShoppingAmount(missing, unit);
+  return rounded > 0 ? rounded : 0;
 }
 
 function formatVND(amount) {
@@ -113,22 +121,38 @@ function computeShoppingRows(state) {
   manualPending.forEach(it => {
     const key = it.ingredient_id || `manual:${it.id}`;
     const existing = rowMap.get(key);
+    const cat = it.ingredient_id ? catalogById.get(it.ingredient_id) : null;
+    const targetUnit = cat ? (cat.default_unit || 'g') : (it.unit || 'g');
+    let amountInTargetUnit = Number(it.amount) || 0;
+
+    if (cat && it.unit && it.unit !== targetUnit) {
+      try {
+        amountInTargetUnit = convertToDefaultUnitApprox(cat, amountInTargetUnit, it.unit);
+      } catch (error) {
+        if (!(error instanceof TypeError)) throw error;
+        console.warn(`Không quy đổi được "${it.name}" từ "${it.unit}" sang "${targetUnit}"; bỏ qua mục thủ công.`, error);
+        return;
+      }
+    }
+
+    amountInTargetUnit = Math.round((amountInTargetUnit + (amountInTargetUnit >= 0 ? 1e-9 : -1e-9)) * 100) / 100;
+    if (amountInTargetUnit <= 0) return;
+
     if (existing) {
       existing.shopItemIds.push(it.id);
-      const extra = Number(it.amount) || 0;
+      const extra = amountInTargetUnit;
       existing.needed_amount = Math.round((existing.needed_amount + extra) * 100) / 100;
       existing.missing_amount = Math.round((existing.missing_amount + extra) * 100) / 100;
     } else {
       const fridgeAmt = it.ingredient_id && fridgeMap[it.ingredient_id] ? fridgeMap[it.ingredient_id].amount : 0;
-      const missingAmt = Number(it.amount) || 1;
       rowMap.set(key, {
         key,
         ingredient_id: it.ingredient_id || null,
-        name: it.name,
-        unit: it.unit || 'g',
-        needed_amount: Math.round((fridgeAmt + missingAmt) * 100) / 100,
+        name: cat ? cat.name : it.name,
+        unit: targetUnit,
+        needed_amount: Math.round((fridgeAmt + amountInTargetUnit) * 100) / 100,
         from_fridge_amount: fridgeAmt,
-        missing_amount: missingAmt,
+        missing_amount: amountInTargetUnit,
         shopItemIds: [it.id],
         days: [],
         fridge_expired_before_use: false
@@ -136,11 +160,19 @@ function computeShoppingRows(state) {
     }
   });
 
-  const rows = Array.from(rowMap.values());
-  // Món cần mua lên trên, món đã đủ trong tủ xuống dưới
+const rows = Array.from(rowMap.values()).filter(r => {
+    if (r.missing_amount <= 0) return true;
+    return getPurchaseAmount(r) > 0;
+  });
+  // Món thực sự cần mua (> 0 sau làm tròn) lên trên, món đã đủ trong tủ xuống dưới
   rows.sort((a, b) => {
-    const aNeed = a.missing_amount > 0 ? 0 : 1;
-    const bNeed = b.missing_amount > 0 ? 0 : 1;
+    const aNeed = getPurchaseAmount(a) > 0 ? 0 : 1;
+    const bNeed = getPurchaseAmount(b) > 0 ? 0 : 1;
+    return aNeed - bNeed;
+  });
+  rows.sort((a, b) => {
+    const aNeed = getPurchaseAmount(a) > 0 ? 0 : 1;
+    const bNeed = getPurchaseAmount(b) > 0 ? 0 : 1;
     return aNeed - bNeed;
   });
 
@@ -181,7 +213,7 @@ export function renderShoppingList(state) {
   const rangeEl = $('shopping-week-range');
   if (rangeEl) rangeEl.textContent = formatRangeLabel(startDate, 7);
 
-  const missingRows = rows.filter(r => r.missing_amount > 0);
+  const missingRows = rows.filter(r => getPurchaseAmount(r) > 0);
   let totalEst = 0;
   let hasPrice = false;
   missingRows.forEach(r => {
@@ -221,10 +253,22 @@ export function renderShoppingList(state) {
     <p class="ui-disclaimer-note" style="margin: 4px 0 10px;">Giá sản phẩm mang tính chất tham khảo, có thể sai lệch một chút với nơi bạn sống.</p>
   `;
 
-  const tableRowsHtml = rows.length > 0
+ const tableRowsHtml = rows.length > 0
     ? rows.map(r => {
-        const isCovered = r.missing_amount <= 0;
+        const purchaseAmt = getPurchaseAmount(r);
+        const isCovered = purchaseAmt <= 0;
         const isChecked = !isCovered && shopState.checkedKeys.has(r.key);
+
+        // Đồng bộ số hiển thị giữa 3 cột Cần - Đang có - Cần mua để không bị lệch phép trừ do làm tròn 2 chiều
+        let displayNeeded = r.needed_amount;
+        let displayFridge = r.from_fridge_amount;
+        if (isCountableUnit(r.unit)) {
+          const neededInt = roundForShoppingAmount(Number(r.needed_amount || 0), r.unit);
+          displayNeeded = neededInt;
+          displayFridge = isCovered
+            ? Math.max(neededInt, Math.round(Number(r.from_fridge_amount || 0)))
+            : Math.max(0, neededInt - purchaseAmt);
+        }
 
         const leadingHtml = isCovered
           ? `<span class="shop-covered-icon" aria-label="Đã đủ">${CHECK_GREEN_SVG}</span>`
@@ -235,7 +279,7 @@ export function renderShoppingList(state) {
 
         const buyHtml = isCovered
           ? `<span class="shop-buy-dash">-</span>`
-          : `<span class="shop-buy-val">${esc(formatQty(getPurchaseAmount(r), r.unit))}</span>`;
+          : `<span class="shop-buy-val">${esc(formatQty(purchaseAmt, r.unit))}</span>`;
 
         return `
           <div class="shop-table-row">
@@ -246,8 +290,8 @@ export function renderShoppingList(state) {
                 ${expiryNote}
               </div>
             </div>
-            <span class="shop-col-num">${esc(formatQty(r.needed_amount, r.unit))}</span>
-            <span class="shop-col-num">${esc(formatQty(r.from_fridge_amount, r.unit, true))}</span>
+            <span class="shop-col-num">${esc(formatQty(displayNeeded, r.unit))}</span>
+            <span class="shop-col-num">${esc(formatQty(displayFridge, r.unit))}</span>
             <span class="shop-col-buy">${buyHtml}</span>
           </div>
         `;
@@ -332,7 +376,7 @@ export function bindShoppingEvents(state, onFridgeUpdated) {
 
     if (act === 'open-map') {
       const { rows } = computeShoppingRows(state);
-      const missing = rows.filter(r => r.missing_amount > 0);
+      const missing = rows.filter(r => getPurchaseAmount(r) > 0);
       const text = missing.length > 0
         ? missing.map(m => `${m.name} (${formatQty(getPurchaseAmount(m), m.unit)})`).join(', ')
         : 'Bạn đã có đủ nguyên liệu trong tủ!';
@@ -343,7 +387,7 @@ export function bindShoppingEvents(state, onFridgeUpdated) {
     if (act === 'commit-purchased') {
       if (actBtn.disabled) return;
       const { rows } = computeShoppingRows(state);
-      const selectedRows = rows.filter(r => r.missing_amount > 0 && shopState.checkedKeys.has(r.key));
+      const selectedRows = rows.filter(r => getPurchaseAmount(r) > 0 && shopState.checkedKeys.has(r.key));
 
       if (selectedRows.length === 0) {
         shopState.statusMessage = 'Hãy tick chọn các món bạn đã mua ở bảng trên trước nhé.';
@@ -360,18 +404,22 @@ export function bindShoppingEvents(state, onFridgeUpdated) {
       let failedCount = 0;
       selectedRows.forEach(row => {
         try {
+          const buyAmount = getPurchaseAmount(row);
+          if (buyAmount <= 0) return;
+
+          const cleanUnit = String(row.unit || 'g').trim() || 'g';
           if (row.ingredient_id) {
             addFridgeItem({
               ingredient_id: row.ingredient_id,
               name: row.name,
-              amount: getPurchaseAmount(row),
-              unit: row.unit
+              amount: buyAmount,
+              unit: cleanUnit
             }, state.catalog || []);
           } else {
             addFridgeItem({
               name: row.name,
-              amount: getPurchaseAmount(row),
-              unit: row.unit,
+              amount: buyAmount,
+              unit: cleanUnit,
               is_leftover: false
             }, state.catalog || []);
           }

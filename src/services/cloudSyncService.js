@@ -16,6 +16,7 @@ export const SYNC_FIELDS = [
 ];
 
 let syncTimer = null;
+const inFlightSyncByUid = new Map();
 
 function safeJsonParse(raw, fallback) {
   if (!raw) return fallback;
@@ -24,6 +25,35 @@ function safeJsonParse(raw, fallback) {
   } catch {
     return fallback;
   }
+}
+
+function getArrayItemKey(field, item) {
+  if (!item || typeof item !== 'object') return JSON.stringify(item);
+  if (field === 'fridge_items') {
+    return item.item_id || `${item.name || ''}::${item.unit || ''}::${item.expiry_date || ''}`;
+  }
+  if (field === 'shopping_list') {
+    return item.id || item.name || JSON.stringify(item);
+  }
+  if (field === 'activity_log') {
+    return item.id || `${item.timestamp || ''}::${item.action || ''}::${item.item_name || ''}`;
+  }
+  if (field === 'weekly_reports') {
+    return item.week_start || item.id || JSON.stringify(item);
+  }
+  return JSON.stringify(item);
+}
+
+function mergeArrayItems(field, cloudArr, localArr) {
+  const merged = [];
+  const seen = new Set();
+  for (const item of [...localArr, ...cloudArr]) {
+    const key = getArrayItemKey(field, item);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    merged.push(item);
+  }
+  return merged;
 }
 
 /**
@@ -36,15 +66,17 @@ export function collectLocalSyncPayload(storage = getStorageAdapter()) {
     updated_at: new Date().toISOString()
   };
   SYNC_FIELDS.forEach(({ key, field, fallback }) => {
-    payload[field] = safeJsonParse(storage.getItem(key), fallback);
+    const val = safeJsonParse(storage.getItem(key), fallback);
+    if (val !== null && val !== undefined) {
+      payload[field] = val;
+    }
   });
   return payload;
 }
 
 /**
  * Áp dụng dữ liệu tải từ Cloud Firestore vào LocalStorage.
- * Nếu Cloud chưa có dữ liệu của một mục (null hoặc mảng rỗng trong khi local đang có),
- * giữ lại dữ liệu local để không làm mất dữ liệu dùng thử khi lần đầu đăng nhập.
+ * Gộp dữ liệu mảng (như fridge_items) để không làm mất nguyên liệu đang có trên máy trước khi đăng nhập.
  *
  * @param {Object} cloudData
  * @param {Object} [storage=getStorageAdapter()]
@@ -60,10 +92,15 @@ export function applyCloudPayloadToLocal(cloudData, storage = getStorageAdapter(
     const cloudVal = cloudData[field];
     if (cloudVal === undefined || cloudVal === null) return;
 
-    // Nếu là mảng rỗng trên cloud mà local đã có dữ liệu -> giữ local để đẩy ngược lên
-    if (Array.isArray(cloudVal) && cloudVal.length === 0) {
+    if (Array.isArray(cloudVal)) {
       const localVal = safeJsonParse(storage.getItem(key), fallback);
-      if (Array.isArray(localVal) && localVal.length > 0) return;
+      if (Array.isArray(localVal) && localVal.length > 0) {
+        if (cloudVal.length === 0) return;
+        const merged = mergeArrayItems(field, cloudVal, localVal);
+        storage.setItem(key, JSON.stringify(merged));
+        restoredFields.push(field);
+        return;
+      }
     }
 
     storage.setItem(key, JSON.stringify(cloudVal));
@@ -107,22 +144,39 @@ export async function syncOnSignIn(uid = getCurrentAuthUser()?.uid, options = {}
     return { ok: false, source: 'none', restoredFields: [] };
   }
 
-  const { db, firestoreMod } = ctx;
-  const storage = options.storage || getStorageAdapter();
-  const docRef = firestoreMod.doc(db, 'users', uid);
-  const snap = await firestoreMod.getDoc(docRef);
-
-  if (!snap || !snap.exists || !snap.exists()) {
-    await pushLocalToCloud(uid, { firebaseContext: ctx, storage });
-    return { ok: true, source: 'local_pushed', restoredFields: [] };
+  const useLock = !options.firebaseContext && !options.storage;
+  if (useLock && inFlightSyncByUid.has(uid)) {
+    return inFlightSyncByUid.get(uid);
   }
 
-  const cloudData = snap.data();
-  const { restoredFields } = applyCloudPayloadToLocal(cloudData, storage);
+  const runSync = async () => {
+    const { db, firestoreMod } = ctx;
+    const storage = options.storage || getStorageAdapter();
+    const docRef = firestoreMod.doc(db, 'users', uid);
+    const snap = await firestoreMod.getDoc(docRef);
 
-  // Đẩy lại nếu local có dữ liệu dùng thử mà cloud chưa có
-  await pushLocalToCloud(uid, { firebaseContext: ctx, storage });
-  return { ok: true, source: 'cloud', restoredFields };
+    if (!snap || !snap.exists || !snap.exists()) {
+      await pushLocalToCloud(uid, { firebaseContext: ctx, storage });
+      return { ok: true, source: 'local_pushed', restoredFields: [] };
+    }
+
+    const cloudData = snap.data();
+    const { restoredFields } = applyCloudPayloadToLocal(cloudData, storage);
+
+    // Đẩy lại nếu local có dữ liệu dùng thử mà cloud chưa có
+    await pushLocalToCloud(uid, { firebaseContext: ctx, storage });
+    return { ok: true, source: 'cloud', restoredFields };
+  };
+
+  if (!useLock) {
+    return runSync();
+  }
+
+  const promise = runSync().finally(() => {
+    inFlightSyncByUid.delete(uid);
+  });
+  inFlightSyncByUid.set(uid, promise);
+  return promise;
 }
 
 /**
@@ -135,6 +189,8 @@ export function scheduleCloudSync(delayMs = 1200) {
 
   if (syncTimer) clearTimeout(syncTimer);
   syncTimer = setTimeout(() => {
-    pushLocalToCloud(user.uid).catch(() => {});
+    pushLocalToCloud(user.uid).catch(err => {
+      console.warn('Cloud sync failed:', err);
+    });
   }, delayMs);
 }

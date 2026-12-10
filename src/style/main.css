@@ -5513,25 +5513,29 @@ body.keyboard-open .cat-peek-toast {
 }
 
 .hero-meta-pill {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid #cce6cf;
-  border-radius: 12px;
-  padding: 8px 9px;
+  border-radius: 14px;
+  padding: 10px 8px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 3px;
+  box-shadow: 0 2px 8px rgba(27, 94, 32, 0.05);
 }
 
 .hero-meta-k {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   color: #4c7350;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
 }
 
 .hero-meta-v {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
   color: #1b5e20;
   line-height: 1.25;

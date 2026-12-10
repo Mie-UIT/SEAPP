@@ -21,7 +21,7 @@
 import { assertValidServings, scaleAmount } from './recipeScaling.js';
 
 const EPSILON = 1e-9;
-const round2 = value => Math.round(value * 100) / 100;
+const round2 = value => Math.round((value + (value >= 0 ? 1e-9 : -1e-9)) * 100) / 100;
 
 function buildRecipeLookup(recipes, recipesById) {
     if (recipesById instanceof Map) return recipesById;

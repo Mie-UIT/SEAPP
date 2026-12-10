@@ -2595,6 +2595,23 @@ const PATTERN_RULES = [
     re: /^Thiếu (.+)$/,
     en: m => `Need ${m[1]}`,
     ja: m => `不足 ${m[1]}`
+  },
+  {
+    re: /^([^\(]+\([^)]+\)(?:,\s*[^\(]+\([^)]+\))*)$/,
+    en: m => m[1].split(',').map(seg => {
+      const p = seg.trim().match(/^(.+?)\s*\(([^)]+)\)$/);
+      if (!p) return seg.trim();
+      const amtMatch = p[2].trim().match(/^([\d.,]+)\s+([^\d\s]+)$/);
+      const amtText = amtMatch ? `${amtMatch[1]} ${UNIT_TRANS[amtMatch[2].toLowerCase()]?.en || amtMatch[2]}` : p[2];
+      return `${trName(p[1], 'en')} (${amtText})`;
+    }).join(', '),
+    ja: m => m[1].split(',').map(seg => {
+      const p = seg.trim().match(/^(.+?)\s*\(([^)]+)\)$/);
+      if (!p) return seg.trim();
+      const amtMatch = p[2].trim().match(/^([\d.,]+)\s+([^\d\s]+)$/);
+      const amtText = amtMatch ? `${amtMatch[1]} ${UNIT_TRANS[amtMatch[2].toLowerCase()]?.ja || amtMatch[2]}` : p[2];
+      return `${trName(p[1], 'ja')} (${amtText})`;
+    }).join(', ')
   }
 ];
 
@@ -2775,7 +2792,10 @@ function translateString(original, lang) {
   for (const rule of PATTERN_RULES) {
     const match = trimmed.match(rule.re);
     if (match && typeof rule[lang] === 'function') {
-      return `${leading}${rule[lang](match)}${trailing}`;
+      const translated = rule[lang](match);
+      if (translated && translated !== trimmed) {
+        return `${leading}${translated}${trailing}`;
+      }
     }
   }
 
