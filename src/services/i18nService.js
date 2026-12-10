@@ -2439,9 +2439,9 @@ const PATTERN_RULES = [
     ja: m => `ステップ ${m[1]}：${trName(m[2], 'ja')} (${m[3]}分)`
   },
   {
-    re: /^(Hẹn giờ|Bấm giờ)\s+(\d+)\s+phút$/,
-    en: m => `${m[1] === 'Hẹn giờ' ? 'Set timer' : 'Timer'} ${m[2]} min`,
-    ja: m => `${m[2]}分タイマー`
+    re: /^(Hẹn giờ|Bấm giờ|Đặt)\s+(\d+)\s+phút$/,
+    en: m => `${m[1] === 'Hẹn giờ' ? 'Set timer' : m[1] === 'Đặt' ? 'Set' : 'Timer'} ${m[2]} min`,
+    ja: m => `${m[2]}分${m[1] === 'Đặt' ? 'セット' : 'タイマー'}`
   },
   {
     re: /^Đã hết giờ \((.+)\)!$/,
