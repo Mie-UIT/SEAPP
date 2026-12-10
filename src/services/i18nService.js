@@ -791,7 +791,24 @@ const PHRASES = {
   'Mèo ôm cá': { en: 'Fish-hugging cat', ja: 'お魚抱っこ猫' },
   'Mèo vương miện': { en: 'Crown cat', ja: '王冠猫' },
   'Mèo nghe nhạc': { en: 'Music cat', ja: '音楽猫' },
-  'Mèo áo hoodie': { en: 'Hoodie cat', ja: 'パーカー猫' }
+  'Mèo áo hoodie': { en: 'Hoodie cat', ja: 'パーカー猫' },
+  'Không tìm thấy công thức phù hợp. Thử từ khóa khác nhé.': {
+    en: 'No matching recipes found. Try another keyword!',
+    ja: '該当するレシピが見つかりません。別のキーワードをお試しください。'
+  },
+  'Bước 1: Sơ chế nguyên liệu... Bước 2: Chế biến và thưởng thức.': {
+    en: 'Step 1: Prep ingredients...\nStep 2: Cook and enjoy.',
+    ja: 'ステップ1：下ごしらえ...\nステップ2：調理して出来上がり。'
+  },
+  'Thơm (Dứa)': { en: 'Pineapple', ja: 'パイナップル' },
+  'Để trống để tự tính theo hạn bảo quản chuẩn': {
+    en: 'Leave blank to auto-estimate standard shelf life',
+    ja: '空欄で標準の保存期限を自動計算'
+  },
+  'Đây là đồ ăn thừa (chỉ cảnh báo hạn dùng)': {
+    en: 'This is a leftover (expiry alert only)',
+    ja: '残り物（期限通知のみ）'
+  }
 };
 
 const UNIT_TRANS = {

@@ -183,13 +183,13 @@ export function ensureMealPlanState(state, forceRegenerate = false) {
   const nextSeed = forceRegenerate ? ((state.mealPlan?.seed || 1) + 1) : 1;
   const generated = state.recipes && state.recipes.length > 0
     ? buildPlanFromServices(state, {
-        seed: nextSeed,
-        locked,
-        mealServings,
-        previousPlan: forceRegenerate ? prevPlan : null,
-        avoidByMeal,
-        expandBreakfastPool: forceRegenerate
-      })
+      seed: nextSeed,
+      locked,
+      mealServings,
+      previousPlan: forceRegenerate ? prevPlan : null,
+      avoidByMeal,
+      expandBreakfastPool: forceRegenerate
+    })
     : { days: [], summary: { unused_expiring: [] }, warnings: [] };
 
   state.mealPlan = {

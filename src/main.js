@@ -1383,19 +1383,42 @@ async function init() {
         const addIngBtn = $('custom-rec-add-ing');
         if (!modal || !form || !rowsContainer) return;
 
-        const buildIngSelectOptions = () =>
-            (state.catalog || [])
-                .map(c => `<option value="${c.id}">${c.name} (${c.default_unit || 'g'})</option>`)
-                .join('');
-
         const appendIngRow = () => {
             const row = document.createElement('div');
             row.style.cssText = 'display:flex; gap:6px; align-items:center;';
             row.innerHTML = `
-                <select class="input-control custom-ing-id" style="flex:1;">${buildIngSelectOptions()}</select>
-                <input type="number" class="input-control custom-ing-amt" min="1" step="any" value="1" style="width:74px; text-align:center;" enterkeyhint="done" />
+                <div class="autocomplete-wrapper" style="flex:1;">
+                  <input type="hidden" class="custom-ing-id" value="" />
+                  <input type="text" class="input-control custom-ing-name" placeholder="Gõ để chọn, ví dụ: Cà chua" autocomplete="off" enterkeyhint="done" required />
+                  <button type="button" class="autocomplete-arrow" aria-label="Mở danh sách nguyên liệu">▼</button>
+                  <div class="autocomplete-list"></div>
+                </div>
+                <input type="number" class="input-control custom-ing-amt" min="1" step="any" value="1" style="width:68px; text-align:center;" enterkeyhint="done" />
+                <span class="custom-ing-unit" style="font-size:12px; color:#4f5f53; min-width:28px; text-align:center;">g</span>
                 <button type="button" class="btn-meal-tool custom-ing-del" style="padding:6px 10px;">✕</button>
             `;
+            const idEl = row.querySelector('.custom-ing-id');
+            const nameEl = row.querySelector('.custom-ing-name');
+            const arrowEl = row.querySelector('.autocomplete-arrow');
+            const listEl = row.querySelector('.autocomplete-list');
+            const unitEl = row.querySelector('.custom-ing-unit');
+
+            setupAutocomplete({
+                inputEl: nameEl,
+                listEl,
+                arrowEl,
+                getCatalog: () => state.catalog,
+                onSelect: (ing) => {
+                    idEl.value = ing?.id || '';
+                    if (unitEl) unitEl.textContent = ing?.default_unit || 'g';
+                }
+            });
+            nameEl.addEventListener('input', () => {
+                const typed = nameEl.value.trim().toLowerCase();
+                const matched = (state.catalog || []).find(c => c.name.toLowerCase() === typed);
+                idEl.value = matched ? matched.id : '';
+                if (unitEl) unitEl.textContent = matched?.default_unit || 'g';
+            });
             row.querySelector('.custom-ing-del').onclick = () => {
                 if (rowsContainer.children.length > 1) row.remove();
             };
@@ -1403,9 +1426,9 @@ async function init() {
         };
 
         const openModal = () => {
+            form.reset();
             rowsContainer.innerHTML = '';
             appendIngRow();
-            form.reset();
             modal.classList.add('open');
             modal.setAttribute('aria-hidden', 'false');
         };

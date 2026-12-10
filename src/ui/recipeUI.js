@@ -1031,7 +1031,7 @@ export function renderRecipeDetail(state) {
             ${perPersonKcal ? `
             <div class="hero-meta-pill">
               <span class="hero-meta-k">Năng lượng</span>
-              <strong class="hero-meta-v">${perPersonKcal} kcal/người</strong>
+              <strong class="hero-meta-v">${perPersonKcal} kcal</strong>
               ${activeServings > 1 ? `<span class="hero-meta-sub">Cả món ${totalDishKcal} ÷ ${activeServings}</span>` : ""}
             </div>` : ""}
             ${guide && guide.difficulty ? `
