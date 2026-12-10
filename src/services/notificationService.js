@@ -7,6 +7,7 @@
  */
 
 import { buildReminderSchedule } from './reminderSchedule.js';
+import { toDisplayText } from './i18nService.js';
 
 export const ANON_DEVICE_ID_KEY = 'smartbep_anon_device_id';
 export const SHOWN_TAGS_KEY = 'smartbep_shown_notification_tags';
@@ -150,8 +151,11 @@ export async function showLocalPopupNotification({
     if (shown[tag]) return false;
   }
 
+  const displayTitle = toDisplayText(title || 'MiauCook') || 'MiauCook';
+  const displayBody = toDisplayText(body || '');
+
   const options = {
-    body: body || '',
+    body: displayBody,
     tag: tag || undefined,
     icon: './public/icon/icon-192.png',
     badge: './public/icon/badge-cat.png',
@@ -164,7 +168,7 @@ export async function showLocalPopupNotification({
     try {
       const reg = await navigator.serviceWorker.getRegistration();
       if (reg && reg.active && typeof reg.showNotification === 'function') {
-        await reg.showNotification(title || 'MiauCook', options);
+        await reg.showNotification(displayTitle, options);
         displayed = true;
       }
     } catch {
@@ -173,7 +177,7 @@ export async function showLocalPopupNotification({
   }
 
   if (!displayed) {
-    new Notification(title || 'MiauCook', options);
+    new Notification(displayTitle, options);
     displayed = true;
   }
 
@@ -182,7 +186,7 @@ export async function showLocalPopupNotification({
   }
   if (inAppNotifier) {
     try {
-      inAppNotifier({ title: title || 'MiauCook', body: body || '' });
+      inAppNotifier({ title: displayTitle, body: displayBody });
     } catch {}
   }
   return displayed;

@@ -60,7 +60,7 @@ import {
     setBgmVolume,
     BGM_PRESETS
 } from './services/soundService.js';
-import { getLanguage, setLanguage, applyLanguageToDOM, startI18nObserver } from './services/i18nService.js';
+import { getLanguage, setLanguage, applyLanguageToDOM, startI18nObserver, toDisplayText } from './services/i18nService.js';
 import {
     renderMealPlan,
     bindMealPlanEvents,
@@ -764,7 +764,7 @@ function bindEvents() {
         quickAddChips.addEventListener('click', e => {
             const chip = e.target.closest('.quick-add-chip');
             if (!chip || !addNameInput) return;
-            addNameInput.value = chip.dataset.name || '';
+            addNameInput.value = toDisplayText(chip.dataset.name || '');
             onAddNameInput(state);
             const amtEl = $('add-amount');
             if (amtEl && chip.dataset.amount) {

@@ -8,9 +8,7 @@ import {
     HALF_STEP_UNITS
 } from '../services/fridgeService.js';
 import { $, esc, toInputDate, normalizeText } from './domUtils.js';
-import { getLanguage, trName, matchSearchQuery } from '../services/i18nService.js';
-import { matchesDishSearchQuery } from '../services/i18nService.js';
-
+import { getLanguage, trName, matchSearchQuery, matchesDishSearchQuery, toDisplayText, toCanonicalViText } from '../services/i18nService.js';
 
 const UNIT_LABELS = {
     g: 'Gram (g)', kg: 'Kilogram (kg)', ml: 'Ml', l: 'Lít (l)',
@@ -175,7 +173,7 @@ function findCatalogItemByAnyLang(rawValue, catalog = []) {
 }
 
 function findIngredientInState(rawLabel, state) {
-    const label = String(rawLabel || '').trim();
+    const label = toCanonicalViText(String(rawLabel || '').trim());
     if (!label || !state) return null;
 
     if (state.labelToIngredient instanceof Map && state.labelToIngredient.has(label)) {
@@ -337,7 +335,7 @@ export function openEdit(itemId, state) {
     if (!item) return;
     state.editingId = itemId;
     const editNameEl = $('edit-name');
-    editNameEl.value = item.name;
+    editNameEl.value = toDisplayText(item.name);
     delete editNameEl.dataset.prevValue;
     $('edit-amount').value = item.amount;
 
@@ -442,7 +440,6 @@ export function rankIngredientsByQuery(query, catalog = []) {
             if (!normName) return;
             const nameWords = normName.split(/\s+/);
             let score = -1;
-
             if (normName === q) score = 0;
             else if (normName.startsWith(q)) score = 1;
             else if (nameWords.some(w => w.startsWith(q))) score = 2;

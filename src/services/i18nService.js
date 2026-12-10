@@ -1938,7 +1938,53 @@ const PHRASES = {
   'Đây là đồ ăn thừa (chỉ cảnh báo hạn dùng)': {
     en: 'This is a leftover (expiry alert only)',
     ja: '残り物（期限通知のみ）'
-  }
+  },
+  'Chọn ảnh đại diện': { en: 'Choose Avatar', ja: 'アバターを選択' },
+  'Chọn một biểu tượng mặc định của MiauCook': {
+    en: 'Pick a default MiauCook icon',
+    ja: 'MiauCookのデフォルトアイコンを選択'
+  },
+  'Miau': { en: 'Miau', ja: 'ミャオ' },
+  'Mèo': { en: 'Cat', ja: '猫' },
+  'Mèo đầu bếp': { en: 'Chef cat', ja: 'コック猫' },
+  'Chim': { en: 'Bird', ja: 'ことり' },
+  'Gấu trúc': { en: 'Panda', ja: 'パンダ' },
+  'Thỏ': { en: 'Bunny', ja: 'うさぎ' },
+  'Khủng Long': { en: 'Dino', ja: 'きょうりゅう' },
+  'Bird': { en: 'Bird', ja: 'ことり' },
+  'Panda': { en: 'Panda', ja: 'パンダ' },
+  'Bunny': { en: 'Bunny', ja: 'うさぎ' },
+  'Dino': { en: 'Dino', ja: 'きょうりゅう' },
+  'Shiba': { en: 'Shiba', ja: '柴犬' },
+  'Hamster': { en: 'Hamster', ja: 'ハムスター' },
+  'Mèo ngại ngùng': { en: 'Shy cat', ja: '照れ猫' },
+  'Mèo cà rốt': { en: 'Carrot cat', ja: 'にんじん猫' },
+  'Mèo gà con': { en: 'Chick cat', ja: 'ひよこ猫' },
+  'Mèo trong hộp': { en: 'Box cat', ja: '箱入り猫' },
+  'Mèo cài hoa': { en: 'Flower cat', ja: 'お花猫' },
+  'Mèo nằm lười': { en: 'Lazy cat', ja: 'ごろ寝猫' },
+  'Mèo mầm cây': { en: 'Sprout cat', ja: 'ふたば猫' },
+  'Bách Hóa Xanh': { en: 'Bach Hoa Xanh', ja: 'Bach Hoa Xanh' },
+  'Khát vọng 20 - UIT': { en: 'Aspiration 20 - UIT', ja: '希望 20 - UIT' },
+  'Piano Nấu Ăn Nhẹ Nhàng': { en: 'Gentle Cooking Piano', ja: 'やさしいクッキングピアノ' },
+  'Piano Thư Giãn': { en: 'Relaxing Piano', ja: 'リラックスピアノ' },
+  'Cafe Jazz Ấm Cúng': { en: 'Cozy Cafe Jazz', ja: 'ほっこりカフェジャズ' },
+  'Còn lâu': { en: 'Long shelf life', ja: '日持ち良好' },
+  'Rau củ': { en: 'Vegetables', ja: '野菜' },
+  'Thịt': { en: 'Meat', ja: '肉' },
+  'Trứng': { en: 'Eggs', ja: '卵' },
+  'Hải sản': { en: 'Seafood', ja: '魚介類' },
+  'Khác': { en: 'Other', ja: 'その他' },
+  'Nấm': { en: 'Mushrooms', ja: 'きのこ' },
+  'Đồ khô': { en: 'Dry goods', ja: '乾物' },
+  'Hạt': { en: 'Nuts & seeds', ja: 'ナッツ・豆' },
+  'Chọn một món thay thế': { en: 'Choose a replacement dish', ja: '代わりの料理を選択' },
+  'Đã khóa': { en: 'Locked', ja: '固定済み' },
+  'Chúc bạn ăn ngon miệng!': { en: 'Enjoy your meal!', ja: '召し上がれ！' },
+  'Tiền tiết kiệm': { en: 'Money saved', ja: '節約額' },
+  'Calo trung bình': { en: 'Average calories', ja: '平均カロリー' },
+  'Chọn': { en: 'Choose', ja: '選択' },
+  'Cài ứng dụng': { en: 'Install', ja: 'インストール' }
 };
 
 const UNIT_TRANS = {
@@ -1971,6 +2017,17 @@ for (const [dictKey, viText] of Object.entries(DICT.vi)) {
       en: DICT.en[dictKey] || viText,
       ja: DICT.ja[dictKey] || viText
     };
+  }
+}
+
+for (const [unitVi, unitTrans] of Object.entries(UNIT_TRANS)) {
+  const capVi = unitVi.charAt(0).toUpperCase() + unitVi.slice(1);
+  if (!PHRASES[unitVi]) {
+    PHRASES[unitVi] = { en: unitTrans.en, ja: unitTrans.ja };
+  }
+  if (!PHRASES[capVi]) {
+    const capEn = unitTrans.en ? unitTrans.en.charAt(0).toUpperCase() + unitTrans.en.slice(1) : capVi;
+    PHRASES[capVi] = { en: capEn, ja: unitTrans.ja };
   }
 }
 
@@ -2098,6 +2155,31 @@ const PATTERN_RULES = [
     re: /^(\d+)\s+người$/,
     en: m => `${m[1]} ${Number(m[1]) > 1 ? 'people' : 'person'}`,
     ja: m => `${m[1]}人`
+  },
+  {
+    re: /^Tháng (\d{1,2})\/(\d{4})$/,
+    en: m => `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(m[1]) - 1] || m[1]} ${m[2]}`,
+    ja: m => `${m[2]}年${m[1]}月`
+  },
+  {
+    re: /^Mèo Méo nhắc nè:\s*(.+?)\s+sắp hết hạn rồi(?:,\s*nấu ngay nha)?!$/,
+    en: m => `Meo Meo reminds you: ${trList(m[1], 'en')} is expiring soon, cook it now!`,
+    ja: m => `ミャオのお知らせ：${m[1].split(',').map(p => trName(p, 'ja')).join('、')}の期限が近づいています、今すぐ使いましょう！`
+  },
+  {
+    re: /^(Hết hạn|Sắp hết hạn|Dùng sớm|Còn lâu)\s*✕$/,
+    en: m => `${trName(m[1], 'en')} ✕`,
+    ja: m => `${trName(m[1], 'ja')} ✕`
+  },
+  {
+    re: /^(Dùng \d+ nguyên liệu sắp hết hạn|Có sẵn \d+ nguyên liệu|Hợp bữa (?:sáng|trưa|tối))\s*·\s*(\d+)\s*phút\s*·\s*(\d+)\s*kcal$/,
+    en: m => `${translateString(m[1], 'en')} · ${m[2]} min · ${m[3]} kcal`,
+    ja: m => `${translateString(m[1], 'ja')} · ${m[2]}分 · ${m[3]} kcal`
+  },
+  {
+    re: /^(\d+)\/(\d+)\s+lô\s*·\s*(.+)$/,
+    en: m => `${m[1]}/${m[2]} batches · ${m[3]}`,
+    ja: m => `${m[1]}/${m[2]}件 · ${m[3]}`
   },
   {
     re: /^Gia vị:\s*(.+)$/,
@@ -2663,6 +2745,18 @@ export function t(key, lang = getLanguage()) {
   return pack[key] || DICT.vi[key] || key;
 }
 
+export function toDisplayText(viText, lang = getLanguage()) {
+  const clean = String(viText || '').trim();
+  if (!clean || lang === 'vi') return clean;
+  return translateString(clean, lang);
+}
+
+export function toCanonicalViText(text) {
+  const clean = String(text || '').trim();
+  if (!clean) return '';
+  return REVERSE_TO_VI.get(clean.toLowerCase()) || clean;
+}
+
 function translateString(original, lang) {
   if (!original || lang === 'vi') return original;
   const leading = original.match(/^\s*/)?.[0] || '';
@@ -2701,6 +2795,7 @@ function translateElementSubtree(rootEl, lang) {
   while ((node = walker.nextNode())) {
     const parentTag = node.parentElement?.tagName;
     if (parentTag === 'SCRIPT' || parentTag === 'STYLE') continue;
+    if (node.parentElement?.closest('[data-no-i18n], .app-bgm-credits')) continue;
     const curVal = node.nodeValue || '';
     if (!curVal.trim()) continue;
 

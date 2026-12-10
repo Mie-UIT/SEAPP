@@ -8,6 +8,7 @@ import {
   deductFridgeIngredients,
 } from "../services/fridgeService.js";
 import { convertToDefaultUnitApprox } from "../services/unitService.js";
+import { toDisplayText, getLanguage } from "../services/i18nService.js";
 import { scaleAmount } from "../services/recipeScaling.js";
 import { getUserSettings, getServingsForMealSlot } from "../services/userSettingsService.js";
 import { logCookEvent } from "../services/activityLogService.js";
@@ -196,6 +197,37 @@ const FEATURED_CAT_HUGGER_SVG = `
     <line x1="93" y1="57" x2="93" y2="63" stroke="#E5C39C" stroke-width="1.4" stroke-linecap="round"/>
   </svg>
 `;
+
+function getLocalizedYouTubeUrl(recipe, guide, lang = getLanguage()) {
+  const recipeName = String(recipe?.name || "").trim();
+  if (lang === "en") {
+    const enName = toDisplayText(recipeName, "en") || recipeName;
+    return `https://www.youtube.com/results?search_query=${encodeURIComponent(`how to cook ${enName}`)}`;
+  }
+  if (lang === "ja") {
+    const jaName = toDisplayText(recipeName, "ja") || recipeName;
+    return `https://www.youtube.com/results?search_query=${encodeURIComponent(`${jaName} 作り方 レシピ`)}`;
+  }
+  if (guide && guide.video_url) return guide.video_url;
+  return `https://www.youtube.com/results?search_query=${encodeURIComponent(`cách nấu ${recipeName}`)}`;
+}
+
+function renderYouTubeGuideLink(recipe, guide) {
+  if (!guide || !guide.video_url) return "";
+  const url = getLocalizedYouTubeUrl(recipe, guide);
+  return `<a href="${esc(url)}" data-recipe-name="${esc(recipe?.name || "")}" data-vi-url="${esc(guide.video_url)}" target="_blank" rel="noopener noreferrer" class="btn-youtube-guide">${YOUTUBE_PLAY_SVG}<span>Xem video hướng dẫn trên YouTube</span></a>`;
+}
+
+if (typeof document !== "undefined" && !document.__miauYtLangBound) {
+  document.__miauYtLangBound = true;
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest?.(".btn-youtube-guide[data-recipe-name]");
+    if (!link) return;
+    const recipeName = link.dataset.recipeName || "";
+    const viUrl = link.dataset.viUrl || "";
+    link.href = getLocalizedYouTubeUrl({ name: recipeName }, { video_url: viUrl });
+  });
+}
 
 const YOUTUBE_PLAY_SVG = `
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -405,6 +437,13 @@ function matchesAllRecipesFilter(recipe, filter, favSet) {
   return true;
 }
 
+function matchesQueryAllLangs(viText, query) {
+  if (!viText || !query) return false;
+  return [viText, toDisplayText(viText, "en"), toDisplayText(viText, "ja")].some(
+    (cand) => cand && normalizeSearchText(cand).includes(query),
+  );
+}
+
 export function renderAllRecipes(state) {
   const listEl = $("all-recipes-list");
   if (!listEl) return;
@@ -422,13 +461,11 @@ export function renderAllRecipes(state) {
   const filtered = recipes.filter((recipe) => {
     if (!matchesAllRecipesFilter(recipe, activeFilter, favSet)) return false;
     if (!query) return true;
-    const nameMatch = normalizeSearchText(recipe.name).includes(query);
-    if (nameMatch) return true;
-    const typeMatch = normalizeSearchText(recipe.recipe_type).includes(query);
-    if (typeMatch) return true;
+    if (matchesQueryAllLangs(recipe.name, query)) return true;
+    if (matchesQueryAllLangs(recipe.recipe_type, query)) return true;
     return (recipe.ingredients_required || []).some((req) => {
       const info = catalog.find((c) => c.id === req.ingredient_id);
-      return normalizeSearchText(info ? info.name : req.ingredient_id).includes(query);
+      return matchesQueryAllLangs(info ? info.name : req.ingredient_id, query);
     });
   });
 
@@ -796,10 +833,7 @@ function openCookingModePopup(recipe, guide, state) {
 
   const ytWrap = $("cook-popup-youtube-wrap");
   if (ytWrap) {
-    ytWrap.innerHTML =
-      guide && guide.video_url
-        ? `<a href="${esc(guide.video_url)}" target="_blank" rel="noopener noreferrer" class="btn-youtube-guide">${YOUTUBE_PLAY_SVG}<span>Xem video hướng dẫn trên YouTube</span></a>`
-        : "";
+    ytWrap.innerHTML = renderYouTubeGuideLink(recipe, guide);
   }
 
   const defaultMins = Math.max(1, Math.min(60, Math.round(Number(recipe.cook_time_minutes) || 10)));
@@ -1215,7 +1249,7 @@ export function renderRecipeDetail(state) {
 
         ${guide && guide.tips ? `<div class="spice-note" style="background: #FFF8E1; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 13px;"><strong>Mẹo:</strong> <span>${esc(guide.tips)}</span></div>` : ""}
 
-        ${guide && guide.video_url ? `<a href="${esc(guide.video_url)}" target="_blank" rel="noopener noreferrer" class="btn-youtube-guide">${YOUTUBE_PLAY_SVG}<span>Xem video hướng dẫn trên YouTube</span></a>` : ""}
+        ${renderYouTubeGuideLink(recipe, guide)}
 
         ${state.cookMode ? `<button type="button" class="btn-complete-cook" data-act="complete-cook">Hoàn thành món ăn</button>` : ""}
 
