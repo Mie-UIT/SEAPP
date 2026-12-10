@@ -94,7 +94,7 @@ service cloud.firestore {
         'updated_at' in data &&
         isValidUpdatedAt(data.updated_at) &&
         (!('fridge_items' in data) || isValidList(data.fridge_items, 500)) &&
-        (!('user_settings' in data) || isValidMap(data.user_settings, 50)) &&
+        (!('user_settings' in data) || data.user_settings == null || isValidMap(data.user_settings, 50)) &&
         (!('activity_log' in data) || isValidList(data.activity_log, 2000)) &&
         (!('weekly_reports' in data) || isValidList(data.weekly_reports, 200)) &&
         (!('shopping_list' in data) || isValidList(data.shopping_list, 500)) &&

@@ -69,3 +69,49 @@ test('2. syncOnSignIn đẩy dữ liệu dùng thử lên Cloud nếu Cloud tr�
   const pushed = await pushLocalToCloud('uid_123', { firebaseContext: mockCtx, storage: deviceB });
   assert.equal(pushed.ok, true);
 });
+
+test('3. syncOnSignIn gộp nguyên liệu trên máy từ trước với dữ liệu đã có trên Cloud, không ghi đè mất', async () => {
+  const store = new Map([
+    [
+      'users/uid_merge',
+      {
+        fridge_items: [{ item_id: 'cloud_1', name: 'Thịt bò' }],
+        updated_at: '2026-12-01T00:00:00.000Z'
+      }
+    ]
+  ]);
+  const mockCtx = {
+    db: {},
+    firestoreMod: {
+      doc: (_db, col, uid) => `${col}/${uid}`,
+      getDoc: async path => ({
+        exists: () => store.has(path),
+        data: () => store.get(path)
+      }),
+      setDoc: async (path, data) => {
+        store.set(path, data);
+      }
+    }
+  };
+
+  const localBeforeLogin = createMemoryStorage({
+    [STORAGE_KEYS.FRIDGE_ITEMS]: JSON.stringify([{ item_id: 'local_1', name: 'Trứng gà' }])
+  });
+
+  const res = await syncOnSignIn('uid_merge', { firebaseContext: mockCtx, storage: localBeforeLogin });
+  assert.equal(res.ok, true);
+  assert.equal(res.source, 'cloud');
+
+  const mergedLocal = JSON.parse(localBeforeLogin.getItem(STORAGE_KEYS.FRIDGE_ITEMS));
+  assert.deepEqual(
+    mergedLocal.map(i => i.name),
+    ['Trứng gà', 'Thịt bò']
+  );
+
+  const cloudDoc = store.get('users/uid_merge');
+  assert.equal('user_settings' in cloudDoc, false);
+  assert.deepEqual(
+    cloudDoc.fridge_items.map(i => i.name),
+    ['Trứng gà', 'Thịt bò']
+  );
+});
